@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | A1 | f2brefill 3 种子 | `loopformer_v2.py`, run4d, KANH=1, TEACH=1, LOOPN=3（HANDOFF §4.1 原令） | 3种子均值 ≥0.75 → 主行升级；0.73-0.75 双报；val 跌 → 存疑 | CUDA 单跑 45-90min |
 | A1' | （加速替代）f2crefill 3 种子 | 同上但 KANH=0 RESID=2（MLP头，kill-line 已判等价） | 同 A1；与 A1 二选一或双跑 | CUDA 单跑 ~15min |
-| A2 | **f2h1 确认（当前最高优先）** | Mac 单跑 0.7569（HMIX 视野混叠，KAN头+LOOPN=3，run4 帧，s0）——已过 0.75 线但单种子 | s1/s2 补齐后 3 种子均值 vs f2b 3种子均值配对；Δ≥+0.01 升级主张；便宜版先跑 MLP头+HMIX（~25min）测 HMIX 净贡献 | KAN 3h/跑(MPS)，CUDA 更快 |
+| A2 | **f2h1 确认（当前最高优先）** | Mac 单跑 0.7569（HMIX 视野混叠，KAN头+LOOPN=3，run4 帧，s0）——已过 0.75 线但单种子 | s1/s2 补齐后 3 种子均值 vs f2b 3种子均值配对；Δ≥+0.01 仅初筛——**升级主张还需块级配对 CI 排零**（E 节通则在此点名）；便宜版先跑 MLP头+HMIX（~25min）测 HMIX 净贡献 | KAN 3h/跑(MPS)，CUDA 更快 |
 
 ## B. 集成池扩张（冲部署行 0.79）
 
@@ -23,13 +23,13 @@
 
 | # | 任务 | 备注 |
 |---|---|---|
-| C1 | transformer / informer / ridge 正式版 | ridge_tuned 0.6907 已完成 ✓；**informer 三个 P0 先修**（见 D 节） |
+| C1 | transformer / informer / ridge 正式版 | 注意：**ridge_tuned 0.6907（Windows vanilla 特征 ridge）≠ E1b 0.7385（526 维机理特征 ridge）——基线表两行 ridge 必须分名**。ridge_tuned 0.6907 已完成 ✓；**informer 三个 P0 先修**（见 D 节） |
 | C2 | vanilla transformer s0 | 官方默认配置一次，与 tuned 0.5835 配对出 tuning Δ |
 | C3 | DLinear 标准协议主行 | 单PV、mt直出、减窗均值重接，3 种子（对照 Mac 0.4616/0.4383；vanilla 0.3127 留披露行） |
 
 ## D. Windows harness 待修（Mac 审计 12/01 发现，P0 级）
 
-1. `eval_test_only`（run_baseline.py L198）**硬编码 chunk=4096，无视 INFER_BS** → informer seed0 复用 ckpt 评 test 必 OOM。修：读 INFER_BS。
+1. `eval_test_only`（run_baseline.py L187，c-94 勘误）**硬编码 chunk=4096，无视 INFER_BS** → informer seed0 复用 ckpt 评 test 必 OOM。修：读 INFER_BS。
 2. **五个编排器赛跑**（trackA_supervisor/trackA2/chain_informer/chain_A_after_B/final_supervisor 各持独立锁）→ 21:20-21:32 三个编排器并发触发同一批任务。修：统一单一全局锁或只保留 final_supervisor，其余下线。
 3. **VRAM_FRAC 三处不一致**（0.62/0.70/0.78）→ 8GB 卡换页事故复发条件。修：统一一个值（建议 0.62）写进唯一入口。
 4. informer 本身：ProbAttention factor=1 的 K_sample ~2.3GB@bs64 仍 OOM → INFER_BS=16 或 factor=3（后者属配置偏差须披露）或弃 informer（8GB 卡实测跑不动，属诚实结论）。
