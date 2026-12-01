@@ -1,0 +1,121 @@
+{
+ "model": "LSTM(torch.nn.LSTM 256×2, 7ch)",
+ "seed": 0,
+ "n": 20152,
+ "mean_dy30_R2": 0.42868627608289167,
+ "dy30_RMSE": 0.12846456330544667,
+ "dy30_MAE": 0.09295986229285468,
+ "best_val_mean_dy30_R2": 0.32879992238924394,
+ "best_ep": 15,
+ "train_seconds": 269.5,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.066266,
+   "val_mean_dy30_R2": -0.8622
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.009437,
+   "val_mean_dy30_R2": 0.1893
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.007754,
+   "val_mean_dy30_R2": 0.2721
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.007515,
+   "val_mean_dy30_R2": 0.3006
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.007349,
+   "val_mean_dy30_R2": 0.3175
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.007294,
+   "val_mean_dy30_R2": 0.3121
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.007244,
+   "val_mean_dy30_R2": 0.3258
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.007219,
+   "val_mean_dy30_R2": 0.3249
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.007207,
+   "val_mean_dy30_R2": 0.3253
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.007203,
+   "val_mean_dy30_R2": 0.3241
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.007194,
+   "val_mean_dy30_R2": 0.3286
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.007199,
+   "val_mean_dy30_R2": 0.328
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.007193,
+   "val_mean_dy30_R2": 0.328
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.007187,
+   "val_mean_dy30_R2": 0.3285
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.0072,
+   "val_mean_dy30_R2": 0.3288
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.00718,
+   "val_mean_dy30_R2": 0.3287
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.007192,
+   "val_mean_dy30_R2": 0.3287
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.007188,
+   "val_mean_dy30_R2": 0.3286
+  },
+  {
+   "ep": 19,
+   "train_mse_z": 0.007195,
+   "val_mean_dy30_R2": 0.3287
+  }
+ ],
+ "tag": "lstm_s0",
+ "total_seconds": 281.0,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}

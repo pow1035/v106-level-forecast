@@ -1,0 +1,91 @@
+{
+ "model": "LSTM(torch.nn.LSTM 256×2, 7ch)",
+ "seed": 1,
+ "n": 20152,
+ "mean_dy30_R2": 0.4477085594178245,
+ "dy30_RMSE": 0.12630780061259567,
+ "dy30_MAE": 0.0914060294389072,
+ "best_val_mean_dy30_R2": 0.3686784510973842,
+ "best_ep": 9,
+ "train_seconds": 235.3,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.05384,
+   "val_mean_dy30_R2": -0.3417
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.007896,
+   "val_mean_dy30_R2": 0.3384
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.007335,
+   "val_mean_dy30_R2": 0.3475
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.007156,
+   "val_mean_dy30_R2": 0.3583
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.007078,
+   "val_mean_dy30_R2": 0.3439
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.007014,
+   "val_mean_dy30_R2": 0.3563
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.006979,
+   "val_mean_dy30_R2": 0.3656
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.00696,
+   "val_mean_dy30_R2": 0.3669
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.006949,
+   "val_mean_dy30_R2": 0.3687
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.006948,
+   "val_mean_dy30_R2": 0.3592
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.006944,
+   "val_mean_dy30_R2": 0.3668
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.006941,
+   "val_mean_dy30_R2": 0.3669
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.006934,
+   "val_mean_dy30_R2": 0.3679
+  }
+ ],
+ "tag": "lstm_s1",
+ "total_seconds": 247.7,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}

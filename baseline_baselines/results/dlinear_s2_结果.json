@@ -1,0 +1,136 @@
+{
+ "model": "dlinear(TSLib official)",
+ "seed": 2,
+ "n": 20152,
+ "mean_dy30_R2": 0.3140371267110095,
+ "dy30_RMSE": 0.14076553069609016,
+ "dy30_MAE": 0.1009472785382129,
+ "best_val_mean_dy30_R2": 0.2087603321441276,
+ "best_ep": 18,
+ "train_seconds": 10.0,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.011563,
+   "val_mean_dy30_R2": 0.0592
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.008537,
+   "val_mean_dy30_R2": 0.1251
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.008103,
+   "val_mean_dy30_R2": 0.167
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.00793,
+   "val_mean_dy30_R2": 0.1935
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.007849,
+   "val_mean_dy30_R2": 0.1997
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.007812,
+   "val_mean_dy30_R2": 0.2041
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.007792,
+   "val_mean_dy30_R2": 0.2065
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.007781,
+   "val_mean_dy30_R2": 0.2072
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.007776,
+   "val_mean_dy30_R2": 0.2082
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.007773,
+   "val_mean_dy30_R2": 0.2079
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.007772,
+   "val_mean_dy30_R2": 0.2085
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.007772,
+   "val_mean_dy30_R2": 0.2086
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.00777,
+   "val_mean_dy30_R2": 0.2086
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.00777,
+   "val_mean_dy30_R2": 0.2086
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.007771,
+   "val_mean_dy30_R2": 0.2086
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.00777,
+   "val_mean_dy30_R2": 0.2087
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.00777,
+   "val_mean_dy30_R2": 0.2086
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.00777,
+   "val_mean_dy30_R2": 0.2088
+  },
+  {
+   "ep": 19,
+   "train_mse_z": 0.00777,
+   "val_mean_dy30_R2": 0.2087
+  },
+  {
+   "ep": 20,
+   "train_mse_z": 0.00777,
+   "val_mean_dy30_R2": 0.2087
+  },
+  {
+   "ep": 21,
+   "train_mse_z": 0.00777,
+   "val_mean_dy30_R2": 0.2087
+  },
+  {
+   "ep": 22,
+   "train_mse_z": 0.00777,
+   "val_mean_dy30_R2": 0.2087
+  }
+ ],
+ "tag": "dlinear_s2",
+ "total_seconds": 21.4,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}

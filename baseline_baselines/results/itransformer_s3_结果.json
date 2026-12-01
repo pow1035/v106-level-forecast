@@ -1,0 +1,136 @@
+{
+ "model": "itransformer(TSLib official)",
+ "seed": 3,
+ "n": 20152,
+ "mean_dy30_R2": 0.5207106160656966,
+ "dy30_RMSE": 0.117664355792866,
+ "dy30_MAE": 0.0832573879019045,
+ "best_val_mean_dy30_R2": 0.39109311644875844,
+ "best_ep": 18,
+ "train_seconds": 93.0,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.008935,
+   "val_mean_dy30_R2": 0.3041
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.007155,
+   "val_mean_dy30_R2": 0.3632
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.00677,
+   "val_mean_dy30_R2": 0.378
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.006621,
+   "val_mean_dy30_R2": 0.3842
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.006543,
+   "val_mean_dy30_R2": 0.3887
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.006513,
+   "val_mean_dy30_R2": 0.3888
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.006478,
+   "val_mean_dy30_R2": 0.3899
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.006472,
+   "val_mean_dy30_R2": 0.3906
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.006477,
+   "val_mean_dy30_R2": 0.3909
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.006465,
+   "val_mean_dy30_R2": 0.391
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.006479,
+   "val_mean_dy30_R2": 0.3911
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.006467,
+   "val_mean_dy30_R2": 0.3911
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.006474,
+   "val_mean_dy30_R2": 0.3911
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.006471,
+   "val_mean_dy30_R2": 0.3911
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.006483,
+   "val_mean_dy30_R2": 0.3911
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.006477,
+   "val_mean_dy30_R2": 0.3911
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.006473,
+   "val_mean_dy30_R2": 0.3911
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.006464,
+   "val_mean_dy30_R2": 0.3911
+  },
+  {
+   "ep": 19,
+   "train_mse_z": 0.00647,
+   "val_mean_dy30_R2": 0.3911
+  },
+  {
+   "ep": 20,
+   "train_mse_z": 0.006478,
+   "val_mean_dy30_R2": 0.3911
+  },
+  {
+   "ep": 21,
+   "train_mse_z": 0.006476,
+   "val_mean_dy30_R2": 0.3911
+  },
+  {
+   "ep": 22,
+   "train_mse_z": 0.006472,
+   "val_mean_dy30_R2": 0.3911
+  }
+ ],
+ "tag": "itransformer_s3",
+ "total_seconds": 104.8,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}

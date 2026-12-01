@@ -1,0 +1,126 @@
+{
+ "model": "dlinear(TSLib official)",
+ "seed": 3,
+ "n": 20152,
+ "mean_dy30_R2": 0.3105640791148844,
+ "dy30_RMSE": 0.14112143052594206,
+ "dy30_MAE": 0.10136821993174025,
+ "best_val_mean_dy30_R2": 0.2015318645524249,
+ "best_ep": 16,
+ "train_seconds": 9.0,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.011791,
+   "val_mean_dy30_R2": 0.0445
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.008618,
+   "val_mean_dy30_R2": 0.1231
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.008179,
+   "val_mean_dy30_R2": 0.1731
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.007982,
+   "val_mean_dy30_R2": 0.1877
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.007895,
+   "val_mean_dy30_R2": 0.189
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.007856,
+   "val_mean_dy30_R2": 0.197
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.007835,
+   "val_mean_dy30_R2": 0.1994
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.007824,
+   "val_mean_dy30_R2": 0.2004
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.007818,
+   "val_mean_dy30_R2": 0.2009
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.007815,
+   "val_mean_dy30_R2": 0.2011
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.007813,
+   "val_mean_dy30_R2": 0.2013
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.007813,
+   "val_mean_dy30_R2": 0.2013
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.007812,
+   "val_mean_dy30_R2": 0.2015
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.007812,
+   "val_mean_dy30_R2": 0.2015
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.007812,
+   "val_mean_dy30_R2": 0.2015
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.007812,
+   "val_mean_dy30_R2": 0.2015
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.007812,
+   "val_mean_dy30_R2": 0.2015
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.007812,
+   "val_mean_dy30_R2": 0.2015
+  },
+  {
+   "ep": 19,
+   "train_mse_z": 0.007812,
+   "val_mean_dy30_R2": 0.2015
+  },
+  {
+   "ep": 20,
+   "train_mse_z": 0.007812,
+   "val_mean_dy30_R2": 0.2015
+  }
+ ],
+ "tag": "dlinear_s3",
+ "total_seconds": 20.4,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}

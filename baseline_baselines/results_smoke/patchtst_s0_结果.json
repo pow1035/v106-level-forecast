@@ -1,0 +1,31 @@
+{
+ "model": "patchtst(TSLib official)",
+ "seed": 0,
+ "n": 20152,
+ "mean_dy30_R2": 0.3027829514875984,
+ "dy30_RMSE": 0.14191556010749248,
+ "dy30_MAE": 0.10000792768218089,
+ "best_val_mean_dy30_R2": 0.18816529315966635,
+ "best_ep": 1,
+ "train_seconds": 9.6,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.010533,
+   "val_mean_dy30_R2": 0.1882
+  }
+ ],
+ "tag": "patchtst_s0",
+ "total_seconds": 27.1,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}

@@ -1,0 +1,131 @@
+{
+ "model": "dlinear(TSLib official)",
+ "seed": 0,
+ "n": 20152,
+ "mean_dy30_R2": 0.31366172232489964,
+ "dy30_RMSE": 0.14080404354549958,
+ "dy30_MAE": 0.10099275686555335,
+ "best_val_mean_dy30_R2": 0.20823877060992935,
+ "best_ep": 17,
+ "train_seconds": 9.5,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.011724,
+   "val_mean_dy30_R2": 0.0553
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.008564,
+   "val_mean_dy30_R2": 0.1463
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.008121,
+   "val_mean_dy30_R2": 0.1765
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.007936,
+   "val_mean_dy30_R2": 0.1936
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.007855,
+   "val_mean_dy30_R2": 0.2005
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.007815,
+   "val_mean_dy30_R2": 0.2043
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.007796,
+   "val_mean_dy30_R2": 0.2068
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.007786,
+   "val_mean_dy30_R2": 0.2071
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.00778,
+   "val_mean_dy30_R2": 0.2072
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.007777,
+   "val_mean_dy30_R2": 0.2078
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.007777,
+   "val_mean_dy30_R2": 0.2079
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.007775,
+   "val_mean_dy30_R2": 0.208
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.007775,
+   "val_mean_dy30_R2": 0.2081
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.007774,
+   "val_mean_dy30_R2": 0.2082
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.007774,
+   "val_mean_dy30_R2": 0.2082
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.007775,
+   "val_mean_dy30_R2": 0.2082
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.007774,
+   "val_mean_dy30_R2": 0.2082
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.007774,
+   "val_mean_dy30_R2": 0.2081
+  },
+  {
+   "ep": 19,
+   "train_mse_z": 0.007775,
+   "val_mean_dy30_R2": 0.2082
+  },
+  {
+   "ep": 20,
+   "train_mse_z": 0.007774,
+   "val_mean_dy30_R2": 0.2082
+  },
+  {
+   "ep": 21,
+   "train_mse_z": 0.007774,
+   "val_mean_dy30_R2": 0.2082
+  }
+ ],
+ "tag": "dlinear_s0",
+ "total_seconds": 21.0,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}

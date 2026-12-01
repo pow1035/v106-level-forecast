@@ -1,0 +1,36 @@
+{
+ "model": "dlinear(TSLib official)",
+ "seed": 0,
+ "n": 20152,
+ "mean_dy30_R2": 0.26462551679495194,
+ "dy30_RMSE": 0.1457472250178206,
+ "dy30_MAE": 0.1055820692167839,
+ "best_val_mean_dy30_R2": 0.14383200799445361,
+ "best_ep": 2,
+ "train_seconds": 2.4,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.011688,
+   "val_mean_dy30_R2": 0.0534
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.008583,
+   "val_mean_dy30_R2": 0.1438
+  }
+ ],
+ "tag": "dlinear_s0",
+ "total_seconds": 19.3,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}

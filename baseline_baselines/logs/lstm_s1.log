@@ -1,0 +1,17 @@
+C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py:1329: UserWarning: expandable_segments not supported on this platform (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\c10/cuda/CUDAAllocatorConfig.h:28.)
+  return t.to(
+ep1 train_mse=0.053840 val_R2=-0.3417 бя (17.5s)
+ep2 train_mse=0.007896 val_R2=0.3384 бя (17.3s)
+ep3 train_mse=0.007335 val_R2=0.3475 бя (17.8s)
+ep4 train_mse=0.007156 val_R2=0.3583 бя (18.3s)
+ep5 train_mse=0.007078 val_R2=0.3439 (18.1s)
+ep6 train_mse=0.007014 val_R2=0.3563 (18.0s)
+ep7 train_mse=0.006979 val_R2=0.3656 бя (18.2s)
+ep8 train_mse=0.006960 val_R2=0.3669 бя (18.0s)
+ep9 train_mse=0.006949 val_R2=0.3687 бя (18.1s)
+ep10 train_mse=0.006948 val_R2=0.3592 (18.1s)
+ep11 train_mse=0.006944 val_R2=0.3668 (18.2s)
+ep12 train_mse=0.006941 val_R2=0.3669 (18.2s)
+ep13 train_mse=0.006934 val_R2=0.3679 (18.5s)
+early stop
+[lstm_s1] R2=0.4477 RMSE=0.1263 val=0.3687 (247.7s)
