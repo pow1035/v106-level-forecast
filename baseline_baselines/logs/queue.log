@@ -90,3 +90,22 @@
 === FAIL  run_baseline.py --model informer --tune --seed 0 --lr 3e-4 21:15:33 [trackA] ===
 === TUNE PHASE A COMPLETE 21:15:33 ===
 === START final_phase transformer informer 21:15:33 [trackA] ===
+=== [chain] GPU idle, launching informer phase 21:20:54 ===
+=== START run_baseline.py --model informer --tune --seed 0 21:20:54 [trackA2] ===
+=== FAIL  run_baseline.py --model informer --tune --seed 0 21:22:49 [trackA2] ===
+=== START run_baseline.py --model informer --tune --seed 0 --lr 3e-4 21:22:49 [trackA2] ===
+=== FAIL  run_baseline.py --model informer --tune --seed 0 --lr 3e-4 21:24:47 [trackA2] ===
+=== TUNE PHASE A2 COMPLETE 21:24:47 ===
+=== START final_phase informer 21:24:47 [trackA2] ===
+=== TRACK A2 ALL DONE 2026-12-01 21:24:47 ===
+=== [chain] informer phase done, filling transformer s0/s1 21:24:47 ===
+=== [chain] ALL COMPLETE 21:25:38 ===
+=== [final] s0 present=True, 开始 informer 阶段 21:26:27 ===
+=== START run_baseline.py --model informer --tune --seed 0 21:26:27 [final] ===
+=== FAIL  run_baseline.py --model informer --tune --seed 0 21:28:34 [final] ===
+=== START run_baseline.py --model informer --tune --seed 0 --lr 3e-4 21:28:34 [final] ===
+=== FAIL  run_baseline.py --model informer --tune --seed 0 --lr 3e-4 21:30:43 [final] ===
+=== [final] 冻结 informer 21:30:43 ===
+=== [final] 补 transformer 种子 21:30:43 ===
+=== [final] s0 present=True, 开始 informer 阶段 21:32:40 ===
+=== START run_baseline.py --model informer --tune --seed 0 21:32:40 [final] ===

@@ -108,14 +108,15 @@ def train_and_eval(
             return lr if epoch < 3 else lr * (0.9 ** (epoch - 3))
         return lr
 
+    _chunk = int(os.environ.get('INFER_BS', '512'))   # informer 的 ProbAttention K_sample 随 batch 爆炸, 设 64
     @torch.no_grad()
     def infer(X, M, D):
         model.eval()
         outs = []
-        for k in range(0, len(X), 4096):
-            xb = X[k:k + 4096]
-            mb = M[k:k + 4096] if M is not None else None
-            db = D[k:k + 4096] if D is not None else None
+        for k in range(0, len(X), _chunk):
+            xb = X[k:k + _chunk]
+            mb = M[k:k + _chunk] if M is not None else None
+            db = D[k:k + _chunk] if D is not None else None
             with torch.amp.autocast('cuda', enabled=amp, dtype=torch.bfloat16):
                 o = pred_fn(model, xb, mb, db)
             outs.append(o.float().cpu().numpy())

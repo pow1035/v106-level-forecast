@@ -45,7 +45,7 @@ CFG = {
     'transformer': dict(lr=1e-4, d_model=512, d_ff=2048, e_layers=2, n_heads=8,
                         dropout=0.1, lradj='fixed', bs=128),
     'informer': dict(lr=1e-4, d_model=512, d_ff=2048, e_layers=2, n_heads=8,
-                     dropout=0.1, lradj='fixed', bs=128),
+                     dropout=0.1, lradj='fixed', bs=64),   # ProbAttention K_expand 按 batch 线性涨, 64 才安全
     'itransformer': dict(lr=3e-4, d_model=128, d_ff=128, e_layers=2, n_heads=8,
                          dropout=0.1, lradj='fixed', bs=512),
     'patchtst': dict(lr=1e-4, d_model=16, d_ff=128, e_layers=3, n_heads=4,
@@ -229,6 +229,8 @@ def main():
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
+    if args.model == 'informer':
+        os.environ.setdefault('INFER_BS', '64')
     tag = args.tag or f'{args.model}_s{args.seed}'
     t0 = time.time()
     d = common.prepare(with_time=args.model != 'ridge')
