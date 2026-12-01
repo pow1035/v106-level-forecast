@@ -83,3 +83,10 @@
 === START --model transformer --tune --seed 0 --lr 3e-4 20:19:50 [trackA] ===
 === FAIL  --model transformer --tune --seed 0 --lr 3e-4 20:21:59 [trackA] ===
 === START --model informer --tune --seed 0 20:22:00 [trackA] ===
+=== DONE  run_baseline.py --model transformer --tune --seed 0 --lr 3e-4 21:11:29 [trackA] ===
+=== START run_baseline.py --model informer --tune --seed 0 21:11:29 [trackA] ===
+=== FAIL  run_baseline.py --model informer --tune --seed 0 21:13:33 [trackA] ===
+=== START run_baseline.py --model informer --tune --seed 0 --lr 3e-4 21:13:33 [trackA] ===
+=== FAIL  run_baseline.py --model informer --tune --seed 0 --lr 3e-4 21:15:33 [trackA] ===
+=== TUNE PHASE A COMPLETE 21:15:33 ===
+=== START final_phase transformer informer 21:15:33 [trackA] ===
