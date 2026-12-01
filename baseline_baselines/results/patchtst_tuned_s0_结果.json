@@ -1,0 +1,40 @@
+{
+ "model": "patchtst lr0.0003_dm16",
+ "seed": 0,
+ "best_val_mean_dy30_R2": 0.41511909886531084,
+ "best_ep": 19,
+ "train_seconds": 0.0,
+ "config": {
+  "lr": 0.0003,
+  "lradj": "fixed",
+  "patience": 6,
+  "epmax": 30,
+  "d_model": 16,
+  "d_ff": 128,
+  "hidden": null,
+  "loss_mode": "mse_on_pv_zspace_path30",
+  "amp": "bf16-autocast",
+  "norm": "global_z(train_mu_sd) + builtin_instance_norm",
+  "grid_key": "lr0.0003_dm16",
+  "tune_provenance": "frozen: grid=lr0.0003_dm16 val-selected on tune seed0; seed0 ckpt reused; test single-eval"
+ },
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30,
+ "seed_reuse_note": "seed0 = tune 阶段已训练的最优权重, 直接评 test (同一次训练, test 只评这一次)",
+ "mean_dy30_R2": 0.4989683900291456,
+ "dy30_RMSE": 0.12030358787516454,
+ "dy30_MAE": 0.08407189241085097,
+ "n": 20152,
+ "test_eval": "single (frozen config, ckpt from tune seed0)",
+ "tag": "patchtst_tuned_s0",
+ "total_seconds": 12.8
+}
