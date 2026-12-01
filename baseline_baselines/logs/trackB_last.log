@@ -220,3 +220,21 @@ ep20 train_mse=0.005701 val_R2=0.3479 (23.7s)
 ep21 train_mse=0.005668 val_R2=0.3636 (23.6s)
 early stop
 [TUNE patchtst_tune_lr0.0003_dm64_s0] val=0.4092 best_ep=15 (550.1s)
+C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py:1329: UserWarning: expandable_segments not supported on this platform (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\c10/cuda/CUDAAllocatorConfig.h:28.)
+  return t.to(
+ep1 train_mse=0.007007 val_R2=0.4260 бя (8.6s)
+ep2 train_mse=0.005574 val_R2=0.4349 бя (8.7s)
+ep3 train_mse=0.005143 val_R2=0.4481 бя (8.6s)
+ep4 train_mse=0.004851 val_R2=0.4710 бя (8.6s)
+C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py:1329: UserWarning: expandable_segments not supported on this platform (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\c10/cuda/CUDAAllocatorConfig.h:28.)
+  return t.to(
+ep1 train_mse=0.006087 val_R2=0.4091 бя (8.0s)
+ep2 train_mse=0.004836 val_R2=0.4161 бя (7.4s)
+ep3 train_mse=0.004287 val_R2=0.3877 (7.5s)
+ep4 train_mse=0.003890 val_R2=0.4053 (7.7s)
+ep5 train_mse=0.003532 val_R2=0.4026 (7.7s)
+ep6 train_mse=0.003155 val_R2=0.3879 (7.8s)
+ep7 train_mse=0.002937 val_R2=0.4133 (7.9s)
+ep8 train_mse=0.002669 val_R2=0.3946 (8.0s)
+early stop
+[TUNE itransformer_tune_lr0.0003_dm512_s0] val=0.4161 best_ep=2 (72.7s)

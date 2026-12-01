@@ -64,3 +64,22 @@
 === RIDGE ALL DONE Tue Dec  1 17:43:47     2026 ===
 === DONE  --model patchtst --tune --seed 0 --lr 3e-4 --dmodel 64 17:45:50 [trackB] ===
 === START --model itransformer --tune --seed 0 --lr 3e-4 --dmodel 128 17:45:50 [trackB] ===
+=== DONE  --model itransformer --tune --seed 0 --lr 3e-4 --dmodel 128 17:47:30 [trackB] ===
+=== START --model itransformer --tune --seed 0 --lr 3e-4 --dmodel 512 17:47:31 [trackB] ===
+=== DONE  --model itransformer --tune --seed 0 --lr 3e-4 --dmodel 512 17:48:47 [trackB] ===
+=== TUNE PHASE B COMPLETE 17:48:47 ===
+=== TRACK B ALL DONE Tue Dec  1 18:31:59     2026 ===
+=== START --model lstm --tune --seed 0 --lr 1e-3 --hidden 256 18:32:27 [trackA] ===
+=== DONE  --model lstm --tune --seed 0 --lr 1e-3 --hidden 256 18:35:16 [trackA] ===
+=== START --model transformer --tune --seed 0 18:35:17 [trackA] ===
+=== START --model transformer --tune --seed 0 20:07:36 [trackA] ===
+=== START --model transformer --tune --seed 0 20:13:09 [trackA] ===
+=== FAIL  --model transformer --tune --seed 0 20:15:15 [trackA] ===
+=== START --model transformer --tune --seed 0 --lr 3e-4 20:15:15 [trackA] ===
+=== FAIL  --model transformer --tune --seed 0 --lr 3e-4 20:17:25 [trackA] ===
+=== START --model informer --tune --seed 0 20:17:25 [trackA] ===
+=== START --model transformer --tune --seed 0 20:17:43 [trackA] ===
+=== FAIL  --model transformer --tune --seed 0 20:19:50 [trackA] ===
+=== START --model transformer --tune --seed 0 --lr 3e-4 20:19:50 [trackA] ===
+=== FAIL  --model transformer --tune --seed 0 --lr 3e-4 20:21:59 [trackA] ===
+=== START --model informer --tune --seed 0 20:22:00 [trackA] ===

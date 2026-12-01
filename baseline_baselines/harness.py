@@ -70,6 +70,9 @@ def train_and_eval(
     setup_determinism(seed)
     enable_speed()
     dev = torch.device(device if torch.cuda.is_available() else 'cpu')
+    # WDDM: GPU 显存按 ~2x 计入系统提交内存, 必须限制显存来避免换页
+    if torch.cuda.is_available():
+        torch.cuda.set_per_process_memory_fraction(float(os.environ.get('VRAM_FRAC', '0.62')))
     model = model.to(dev)
 
     Xtr = torch.from_numpy(d['Xtr']).to(dev)
@@ -82,6 +85,13 @@ def train_and_eval(
     Dtr = torch.from_numpy(d['Mtr_dec']).to(dev) if uses_decoder else None
     Dva = torch.from_numpy(d['Mva_dec']).to(dev) if uses_decoder else None
     Dte = torch.from_numpy(d['Mte_dec']).to(dev) if uses_decoder else None
+
+    # 释放 host 端大数组 (已拷到 GPU); Windows WDDM 下主机内存同样紧张
+    for _k in ('Xtr', 'Ytr', 'Xva', 'Xte', 'Mtr', 'Mva', 'Mte', 'Mtr_dec', 'Mva_dec', 'Mte_dec',
+               'Ytr_z', 'Yva_z', 'Yte_z', 'Z'):
+        if _k in d:
+            d[_k] = None
+    import gc as _gc; _gc.collect()
 
     ntr = len(Xtr)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
@@ -151,10 +161,13 @@ def train_and_eval(
         else:
             bad += 1
         hist.append({'ep': ep, 'train_mse_z': round(tot / ntr, 6), 'val_mean_dy30_R2': round(v, 4)})
-        print(f'ep{ep} train_mse={tot/ntr:.6f} val_R2={v:.4f}{star} ({time.time()-te:.1f}s)', flush=True)
+        print(f'ep{ep} train_mse={tot/ntr:.6f} val_R2={v:.4f}{star} ({time.time()-te:.1f}s) '
+              f'vram={torch.cuda.max_memory_allocated()/1e9:.1f}G', flush=True)
         if bad >= patience:
             print('early stop', flush=True)
             break
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
         nl = lr_at(ep + 1)
         for g in opt.param_groups:
             g['lr'] = nl
