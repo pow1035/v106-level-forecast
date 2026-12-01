@@ -1,0 +1,131 @@
+{
+ "model": "patchtst(TSLib official)",
+ "seed": 1,
+ "n": 20152,
+ "mean_dy30_R2": 0.40126466144845974,
+ "dy30_RMSE": 0.1315114186044773,
+ "dy30_MAE": 0.092526687781345,
+ "best_val_mean_dy30_R2": 0.3073807784187754,
+ "best_ep": 17,
+ "train_seconds": 299.8,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.011133,
+   "val_mean_dy30_R2": 0.139
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.008797,
+   "val_mean_dy30_R2": 0.253
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.008294,
+   "val_mean_dy30_R2": 0.2874
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.008158,
+   "val_mean_dy30_R2": 0.2971
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.008104,
+   "val_mean_dy30_R2": 0.3024
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.008082,
+   "val_mean_dy30_R2": 0.3045
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.008047,
+   "val_mean_dy30_R2": 0.3059
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.008049,
+   "val_mean_dy30_R2": 0.3068
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.008037,
+   "val_mean_dy30_R2": 0.3068
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.008056,
+   "val_mean_dy30_R2": 0.3068
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.008042,
+   "val_mean_dy30_R2": 0.3073
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.008039,
+   "val_mean_dy30_R2": 0.307
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.008041,
+   "val_mean_dy30_R2": 0.3074
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.008038,
+   "val_mean_dy30_R2": 0.3073
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.008047,
+   "val_mean_dy30_R2": 0.3073
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.008045,
+   "val_mean_dy30_R2": 0.3074
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.008051,
+   "val_mean_dy30_R2": 0.3074
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.008048,
+   "val_mean_dy30_R2": 0.3071
+  },
+  {
+   "ep": 19,
+   "train_mse_z": 0.008042,
+   "val_mean_dy30_R2": 0.3072
+  },
+  {
+   "ep": 20,
+   "train_mse_z": 0.008046,
+   "val_mean_dy30_R2": 0.3074
+  },
+  {
+   "ep": 21,
+   "train_mse_z": 0.008039,
+   "val_mean_dy30_R2": 0.3071
+  }
+ ],
+ "tag": "patchtst_s1",
+ "total_seconds": 312.1,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}
