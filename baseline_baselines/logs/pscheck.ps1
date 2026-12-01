@@ -1,0 +1,1 @@
+Get-CimInstance Win32_Process -Filter "name='python.exe'" | ForEach-Object { "{0}|CPUsec={1}|WS_GB={2}|{3}" -f $_.ProcessId, [math]::Round($_.UserModeTime/10000000,0), [math]::Round($_.WorkingSetSize/1GB,1), ($_.CommandLine -replace '.*run_baseline','run_baseline') }

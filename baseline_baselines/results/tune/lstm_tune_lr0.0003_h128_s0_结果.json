@@ -1,0 +1,146 @@
+{
+ "model": "lstm lr0.0003_h128",
+ "seed": 0,
+ "n": 0,
+ "mean_dy30_R2": null,
+ "dy30_RMSE": null,
+ "dy30_MAE": null,
+ "best_val_mean_dy30_R2": 0.5106404856299094,
+ "best_ep": 17,
+ "train_seconds": 188.4,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.085478,
+   "val_mean_dy30_R2": -0.5615
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.009515,
+   "val_mean_dy30_R2": 0.1626
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.007824,
+   "val_mean_dy30_R2": 0.2621
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.007361,
+   "val_mean_dy30_R2": 0.2993
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.006833,
+   "val_mean_dy30_R2": 0.3762
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.00629,
+   "val_mean_dy30_R2": 0.334
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.005941,
+   "val_mean_dy30_R2": 0.3772
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.00573,
+   "val_mean_dy30_R2": 0.4551
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.005579,
+   "val_mean_dy30_R2": 0.4684
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.005405,
+   "val_mean_dy30_R2": 0.3452
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.005257,
+   "val_mean_dy30_R2": 0.4396
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.005106,
+   "val_mean_dy30_R2": 0.4253
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.004963,
+   "val_mean_dy30_R2": 0.4994
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.004814,
+   "val_mean_dy30_R2": 0.5081
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.004716,
+   "val_mean_dy30_R2": 0.423
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.004631,
+   "val_mean_dy30_R2": 0.4796
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.004544,
+   "val_mean_dy30_R2": 0.5106
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.004501,
+   "val_mean_dy30_R2": 0.4853
+  },
+  {
+   "ep": 19,
+   "train_mse_z": 0.004411,
+   "val_mean_dy30_R2": 0.5022
+  },
+  {
+   "ep": 20,
+   "train_mse_z": 0.004288,
+   "val_mean_dy30_R2": 0.4308
+  },
+  {
+   "ep": 21,
+   "train_mse_z": 0.004249,
+   "val_mean_dy30_R2": 0.493
+  },
+  {
+   "ep": 22,
+   "train_mse_z": 0.00416,
+   "val_mean_dy30_R2": 0.4839
+  },
+  {
+   "ep": 23,
+   "train_mse_z": 0.00408,
+   "val_mean_dy30_R2": 0.4625
+  }
+ ],
+ "test_skipped": true,
+ "tune_run": true,
+ "config": {
+  "lr": 0.0003,
+  "lradj": "fixed",
+  "patience": 6,
+  "epmax": 30,
+  "d_model": null,
+  "d_ff": null,
+  "hidden": 128,
+  "loss_mode": "mse_on_pv_zspace_path30",
+  "amp": "bf16-autocast",
+  "norm": "global_z(train_mu_sd)",
+  "grid_key": "lr0.0003_h128",
+  "tune_provenance": "tune run: grid=lr0.0003_h128, seed0, val-only (test untouched)"
+ },
+ "tag": "lstm_tune_lr0.0003_h128_s0",
+ "total_seconds": 200.3
+}

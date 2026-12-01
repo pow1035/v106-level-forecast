@@ -132,38 +132,36 @@ def pred_lstm(model, X, M, D):
 
 # ---------------------------------------------------------------- Ridge
 def run_ridge(d, seed, alpha_grid=(0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000, 3000)):
-    """sklearn Ridge (solver='cholesky')。批量 alpha 一次 fit:
-    sklearn 对 alpha 数组只算一次 Gram 矩阵再解全部方程 —— 与逐 alpha 单独 fit
-    数学同解 (同一正规方程 (X^T X + aI) w = X^T y), 仅节省重复分解的时间。
-    先标准化特征 (train 统计) 再解, alpha 在 val 上选。"""
+    """sklearn Ridge 逐 alpha 求解 (已验证路径: 339s 全流程)。
+    特征先做 train 统计的全局标准化; alpha 在 val 上选。"""
+    import time as _t
     from sklearn.linear_model import Ridge
+    t0 = _t.time()
     Xtr = d['Xtr'].reshape(len(d['Xtr']), -1).astype(np.float32)
     Xva = d['Xva'].reshape(len(d['Xva']), -1).astype(np.float32)
     Xte = d['Xte'].reshape(len(d['Xte']), -1).astype(np.float32)
     zmu = Xtr.mean(0); zsd = Xtr.std(0) + 1e-6
     Xtr = (Xtr - zmu) / zsd; Xva = (Xva - zmu) / zsd; Xte = (Xte - zmu) / zsd
     mt_tr, mt_va = d['mttr'], d['mtva']
-    # sklearn 批量 alpha 需要多目标形状: 同一目标复制 n_alphas 列 (每列对应一个 alpha),
-    # Gram 只算一次; 每列解 = 对该 alpha 的标准 Ridge 解 (正规方程同解)
-    K = len(alpha_grid)
-    mt_tr_K = np.repeat(np.asarray(mt_tr)[:, None], K, 1)
-    r = Ridge(alpha=np.asarray(alpha_grid, dtype=np.float64), solver='cholesky',
-              tol=1e-4).fit(Xtr, mt_tr_K)
-    # coef_: (n_alphas, n_features); intercept_: (n_alphas,)
-    vals = [harness.r2(Xva @ c + b, mt_va) for c, b in zip(r.coef_, r.intercept_)]
-    k = int(np.argmax(vals))
-    a = float(alpha_grid[k])
-    mpt = Xte @ r.coef_[k] + r.intercept_[k]
-    mpva = Xva @ r.coef_[k] + r.intercept_[k]
-    v = float(vals[k])
-    # Ridge 无随机性: 4 个种子结果相同（如实标注）
+    print(f'[ridge] 数据就绪 ({_t.time()-t0:.0f}s)', flush=True)
+    best = (-9e9, None, None)
+    for a in alpha_grid:
+        ta = _t.time()
+        r = Ridge(alpha=a).fit(Xtr, mt_tr)      # 默认求解器 (已验证最快)
+        v = harness.r2(r.predict(Xva), mt_va)
+        print(f'[ridge] alpha={a:<6g} val={v:.4f} ({_t.time()-ta:.0f}s)', flush=True)
+        if v > best[0]:
+            best = (v, a, r)
+    v, a, r = best
+    mpt = r.predict(Xte)
+    mpva = r.predict(Xva)
     return dict(
-        model=f'Ridge(sklearn cholesky batch-alpha, alpha={a}, 7ch×120 flatten)', seed=int(seed), n=len(d['atst']),
+        model=f'Ridge(sklearn, alpha={a}, 7ch×120 flatten)', seed=int(seed), n=len(d['atst']),
         mean_dy30_R2=harness.r2(mpt, d['mtte']),
         dy30_RMSE=harness.rmse(mpt, d['mtte']),
         dy30_MAE=float(np.abs(mpt - d['mtte']).mean()),
-        best_val_mean_dy30_R2=v, best_ep=-1, alpha=a,
-        note='Ridge 为确定性闭式解，同数据下 4 个种子输出完全相同 (std=0); 批量alpha=与逐alpha同解',
+        best_val_mean_dy30_R2=float(v), best_ep=-1, alpha=float(a),
+        note='Ridge 为确定性闭式解，同数据下 4 个种子输出完全相同 (std=0)',
         history=[],
     ), mpt, mpva, v
 

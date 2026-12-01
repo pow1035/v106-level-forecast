@@ -33,3 +33,34 @@
 === START ridge s0 16:16:35 ===
 === START transformer s0 16:40:38 [GPU track] ===
 === START ridge s0 16:41:32 [CPU track] ===
+=== START --model transformer --tune --seed 0 16:50:15 [trackA] ===
+=== START --model dlinear --tune --seed 0 16:50:15 [trackB] ===
+=== DONE  --model dlinear --tune --seed 0 16:52:16 [trackB] ===
+=== START --model lstm --tune --seed 0 --lr 1e-3 --hidden 128 16:52:16 [trackB] ===
+=== DONE  --model lstm --tune --seed 0 --lr 1e-3 --hidden 128 17:00:17 [trackB] ===
+=== START --model lstm --tune --seed 0 --lr 1e-3 --hidden 256 17:00:17 [trackB] ===
+=== FAIL trackA killed for WDDM contention (restart after trackB) ===
+=== FAIL  --model lstm --tune --seed 0 --lr 1e-3 --hidden 256 17:05:03 [trackB] ===
+=== START --model lstm --tune --seed 0 --lr 3e-4 --hidden 128 17:05:03 [trackB] ===
+=== DONE  --model lstm --tune --seed 0 --lr 3e-4 --hidden 128 17:08:28 [trackB] ===
+=== START --model lstm --tune --seed 0 --lr 3e-4 --hidden 256 17:08:28 [trackB] ===
+=== DONE  --model lstm --tune --seed 0 --lr 3e-4 --hidden 256 17:15:38 [trackB] ===
+=== START --model patchtst --tune --seed 0 --lr 1e-4 --dmodel 16 17:15:38 [trackB] ===
+=== DONE  --model patchtst --tune --seed 0 --lr 1e-4 --dmodel 16 17:22:16 [trackB] ===
+=== START --model patchtst --tune --seed 0 --lr 1e-4 --dmodel 64 17:22:17 [trackB] ===
+=== DONE  --model patchtst --tune --seed 0 --lr 1e-4 --dmodel 64 17:28:15 [trackB] ===
+=== START --model patchtst --tune --seed 0 --lr 3e-4 --dmodel 16 17:28:16 [trackB] ===
+=== START --model ridge --seed 0 17:30:50 [cpu-ridge] ===
+=== DONE  --model patchtst --tune --seed 0 --lr 3e-4 --dmodel 16 17:36:29 [trackB] ===
+=== START --model patchtst --tune --seed 0 --lr 3e-4 --dmodel 64 17:36:30 [trackB] ===
+=== START --model ridge --seed 0 17:37:52 [cpu-ridge] ===
+=== DONE  --model ridge --seed 0 17:39:24 [cpu-ridge] ===
+=== START --model ridge --seed 1 17:39:24 [cpu-ridge] ===
+=== DONE  --model ridge --seed 1 17:40:55 [cpu-ridge] ===
+=== START --model ridge --seed 2 17:40:55 [cpu-ridge] ===
+=== DONE  --model ridge --seed 2 17:42:24 [cpu-ridge] ===
+=== START --model ridge --seed 3 17:42:24 [cpu-ridge] ===
+=== DONE  --model ridge --seed 3 17:43:46 [cpu-ridge] ===
+=== RIDGE ALL DONE Tue Dec  1 17:43:47     2026 ===
+=== DONE  --model patchtst --tune --seed 0 --lr 3e-4 --dmodel 64 17:45:50 [trackB] ===
+=== START --model itransformer --tune --seed 0 --lr 3e-4 --dmodel 128 17:45:50 [trackB] ===

@@ -1,0 +1,156 @@
+{
+ "model": "patchtst lr0.0001_dm16",
+ "seed": 0,
+ "n": 0,
+ "mean_dy30_R2": null,
+ "dy30_RMSE": null,
+ "dy30_MAE": null,
+ "best_val_mean_dy30_R2": 0.40949199402945025,
+ "best_ep": 19,
+ "train_seconds": 381.0,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.009872,
+   "val_mean_dy30_R2": 0.2377
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.008083,
+   "val_mean_dy30_R2": 0.3272
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.007665,
+   "val_mean_dy30_R2": 0.3519
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.007459,
+   "val_mean_dy30_R2": 0.3683
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.007318,
+   "val_mean_dy30_R2": 0.3787
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.007209,
+   "val_mean_dy30_R2": 0.3842
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.00715,
+   "val_mean_dy30_R2": 0.3868
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.007084,
+   "val_mean_dy30_R2": 0.3924
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.007021,
+   "val_mean_dy30_R2": 0.3934
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.006999,
+   "val_mean_dy30_R2": 0.3907
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.006959,
+   "val_mean_dy30_R2": 0.3932
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.006927,
+   "val_mean_dy30_R2": 0.3999
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.006888,
+   "val_mean_dy30_R2": 0.4024
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.006888,
+   "val_mean_dy30_R2": 0.3992
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.006865,
+   "val_mean_dy30_R2": 0.4045
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.006849,
+   "val_mean_dy30_R2": 0.4051
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.00683,
+   "val_mean_dy30_R2": 0.4009
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.006802,
+   "val_mean_dy30_R2": 0.4057
+  },
+  {
+   "ep": 19,
+   "train_mse_z": 0.006792,
+   "val_mean_dy30_R2": 0.4095
+  },
+  {
+   "ep": 20,
+   "train_mse_z": 0.006781,
+   "val_mean_dy30_R2": 0.3992
+  },
+  {
+   "ep": 21,
+   "train_mse_z": 0.006755,
+   "val_mean_dy30_R2": 0.4042
+  },
+  {
+   "ep": 22,
+   "train_mse_z": 0.006755,
+   "val_mean_dy30_R2": 0.3956
+  },
+  {
+   "ep": 23,
+   "train_mse_z": 0.00675,
+   "val_mean_dy30_R2": 0.4049
+  },
+  {
+   "ep": 24,
+   "train_mse_z": 0.00672,
+   "val_mean_dy30_R2": 0.4033
+  },
+  {
+   "ep": 25,
+   "train_mse_z": 0.006721,
+   "val_mean_dy30_R2": 0.4079
+  }
+ ],
+ "test_skipped": true,
+ "tune_run": true,
+ "config": {
+  "lr": 0.0001,
+  "lradj": "fixed",
+  "patience": 6,
+  "epmax": 30,
+  "d_model": 16,
+  "d_ff": 128,
+  "hidden": null,
+  "loss_mode": "mse_on_pv_zspace_path30",
+  "amp": "bf16-autocast",
+  "norm": "global_z(train_mu_sd) + builtin_instance_norm",
+  "grid_key": "lr0.0001_dm16",
+  "tune_provenance": "tune run: grid=lr0.0001_dm16, seed0, val-only (test untouched)"
+ },
+ "tag": "patchtst_tune_lr0.0001_dm16_s0",
+ "total_seconds": 393.4
+}

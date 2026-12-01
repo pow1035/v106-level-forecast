@@ -1,0 +1,136 @@
+{
+ "model": "patchtst lr0.0003_dm64",
+ "seed": 0,
+ "n": 0,
+ "mean_dy30_R2": null,
+ "dy30_RMSE": null,
+ "dy30_MAE": null,
+ "best_val_mean_dy30_R2": 0.4091953399616375,
+ "best_ep": 15,
+ "train_seconds": 528.4,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.007791,
+   "val_mean_dy30_R2": 0.3471
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.00704,
+   "val_mean_dy30_R2": 0.3882
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.006837,
+   "val_mean_dy30_R2": 0.3738
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.006728,
+   "val_mean_dy30_R2": 0.3992
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.006635,
+   "val_mean_dy30_R2": 0.3952
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.006561,
+   "val_mean_dy30_R2": 0.3899
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.006478,
+   "val_mean_dy30_R2": 0.3842
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.006408,
+   "val_mean_dy30_R2": 0.3975
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.006335,
+   "val_mean_dy30_R2": 0.4008
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.006269,
+   "val_mean_dy30_R2": 0.362
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.00619,
+   "val_mean_dy30_R2": 0.3958
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.006127,
+   "val_mean_dy30_R2": 0.3872
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.006074,
+   "val_mean_dy30_R2": 0.3814
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.006022,
+   "val_mean_dy30_R2": 0.399
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.005963,
+   "val_mean_dy30_R2": 0.4092
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.005906,
+   "val_mean_dy30_R2": 0.3876
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.005849,
+   "val_mean_dy30_R2": 0.3834
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.005806,
+   "val_mean_dy30_R2": 0.3849
+  },
+  {
+   "ep": 19,
+   "train_mse_z": 0.005766,
+   "val_mean_dy30_R2": 0.3868
+  },
+  {
+   "ep": 20,
+   "train_mse_z": 0.005701,
+   "val_mean_dy30_R2": 0.3479
+  },
+  {
+   "ep": 21,
+   "train_mse_z": 0.005668,
+   "val_mean_dy30_R2": 0.3636
+  }
+ ],
+ "test_skipped": true,
+ "tune_run": true,
+ "config": {
+  "lr": 0.0003,
+  "lradj": "fixed",
+  "patience": 6,
+  "epmax": 30,
+  "d_model": 64,
+  "d_ff": 128,
+  "hidden": null,
+  "loss_mode": "mse_on_pv_zspace_path30",
+  "amp": "bf16-autocast",
+  "norm": "global_z(train_mu_sd) + builtin_instance_norm",
+  "grid_key": "lr0.0003_dm64",
+  "tune_provenance": "tune run: grid=lr0.0003_dm64, seed0, val-only (test untouched)"
+ },
+ "tag": "patchtst_tune_lr0.0003_dm64_s0",
+ "total_seconds": 550.1
+}
