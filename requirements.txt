@@ -1,0 +1,15 @@
+# V106 正式训练环境 (Windows CUDA)
+# 主环境 (自训模型: LoopFormer/iTransformer/TRL/ridge)
+torch>=2.15          # CUDA 版: pip install torch --index-url https://download.pytorch.org/whl/cu124
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+scipy==1.18.1
+pykan==0.2.8         # KAN 残差头 (F2b/F2b3c 系)
+lightgbm==4.7.0      # 仅非线性对照线需要
+pyarrow==26.0.1      # parquet 读取
+
+# TSFM 环境 (TimesFM 零样本/LoRA/原生协变量; 可与主环境分开建 venv)
+timesfm==3.0.2       # pip install timesfm[torch]
+chronos-forecasting==2.3.2   # 仅红线对照需要; chronos-2-finetuned 权重禁用于正式实验
+# HF 权重自动下载: google/timesfm-3.0 (约数百MB, 首次运行自动拉取; 国内网络建议设 HF_ENDPOINT=https://hf-mirror.com)

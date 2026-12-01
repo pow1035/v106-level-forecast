@@ -1,0 +1,8 @@
+{
+ "model": "testgen回收 f2b_l1",
+ "note": "训练中断后ckpt test前向回收",
+ "n": 20152,
+ "mean_dy30_R2": 0.7092130434823488,
+ "recovered": true,
+ "time": "11-30 22:06"
+}

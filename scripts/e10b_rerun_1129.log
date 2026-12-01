@@ -1,0 +1,11 @@
+E1: val=0.7151 test=0.7383 (17s)
+/tmp/v106_audit2/e10b_final_system.py:87: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(layer, 2)
+TRL512三种子均值: val=0.7163 test=0.7321 (292s)
+A成员val: {'E1': 0.7128, 'trl512': 0.7149, 'timesfm': 0.5701, 'refeat1': 0.5409}
+A val最优权: {'E1': 0.3, 'trl512': 0.5, 'timesfm': 0.15, 'refeat1': 0.05} val=0.7237
+A系统 TEST=0.7521
+B系统(五成员) TEST=0.7478 w={'E1': 0.2, 'trl512': 0.35, 'timesfm': 0.05, 'refeat1': 0.0, 'loop3': 0.4}
+★A+校准: TEST=0.7611 (对照E8+校准=0.7659)
+★B+校准: TEST=0.7666 (对照E8+校准=0.7659)
+DONE 297.59035897254944
