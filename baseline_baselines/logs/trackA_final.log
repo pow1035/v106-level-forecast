@@ -1,0 +1,6 @@
+[SELECT] lstm: grid=lr0.0003_h256 val=0.5232 (from lstm_tune_lr0.0003_h256_s0_结果.json)
+[SKIP] lstm s0: 已有同配置结果
+[SKIP] lstm s1: 已有同配置结果
+[SKIP] lstm s2: 已有同配置结果
+[SKIP] lstm s3: 已有同配置结果
+FINAL PHASE DONE ['lstm']
