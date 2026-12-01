@@ -5,6 +5,14 @@
 > 日期: 2026-12-01。此前 11/29-12/01 全部 Mac 实跑定位为**探索性尝试**，正式数字以 Windows CUDA 重跑为准。
 > 用户总目标: 单模型三种子均值 ≥0.75（当前探索值 0.7281±0.019），部署行（集成+校准）已有 0.7756。
 
+## 0. 协作治理（用户 12/01 定，最高优先级）
+
+1. **任务领取**: 你的具体任务由**用户直接向你布置**（本仓库跑序只作参考）。领取后按本文档协议执行。
+2. **完成即 push**: 每做完一项（哪怕单个 run）立即 commit+push，让用户与 Mac 审计侧实时可见——**禁止攒批**。
+3. **参考代码不信任**: `scripts/` 下的全部代码是 Mac 探索期参考件，你**必须自行审查后再用**，用出的数字责任在你。发现 bug 请 push 修正并在 commit message 注明。
+4. **开源优先**: 模型代码有官方开源实现的一律用开源，**不自己造**（对照清单见 §5.1）。自研部分仅限本项目原创架构（LoopFormer/F2b 系——论文贡献本体，无开源可替）。
+5. **Mac 侧角色**: 只做 pull/审计/复算/协议把关，不下任务、不跑正式实验。
+
 ## 1. 项目 30 秒
 
 预测 V106 液位（DCS 位号 `2203_LIC_1019B.PV`）未来 30 分钟变化量。
@@ -75,15 +83,33 @@ E1b 526 维机理特征 ridge，val 选 α。**教师地板特征在 run4d 上�
 - fam_ens_sig: 家族集成 vs E1b/LoRA 双基线的 iid+块双 CI（blkCI 分母 axis=1 已修）。
 - fuse3: 三方 val 选权融合（权重只在 LoRA val2k 共同锚上选）。成员 pred 载入见脚本内注释；`loop_*_npz` pred 是 level 路径。
 
-## 5. 建议跑序（用户可改; 每阶段完成后 push）
+## 5. 任务清单与参考跑序
 
-- **Phase A（最高优先, 冲 0.75 均值）**: `f2brefill_s0/s1/s2`（同配置仅 DATA=run4d）。预注册判据（判据先于数字已锁死，勿改）:
-  ① 3种子均值≥0.75 且 val 同步涨 → 单模型主行升级 refill 版；② 0.73-0.75 或 val 未同步 → 双帧双报；③ val 跌 → 增益记 test 侧存疑。
-- **Phase B（创新臂, 探索性）**: `f2h1`(HMIX=1,v3) → `f2g3`(RESID=3,v3) → `f2stack`(RESID=3+HMIX+TWEIGHT,v3) → `f2w2`(TWEIGHT=3,v2)。判据（1号预注册）: f2w2 需陡坡段(top10%|mt|) RMSE 低于 f2b 同段且总 R²≥0.74 才收编；f2h1/f2stack ≥+0.01 才升级主张，否则如实负结果。
-- **Phase C（补种子）**: `q28rb1/q28rb2`(REALBAL 真均衡×2) → `refeat1_s1/s2`(DATA=run1) → LoRA s1/s2（20,152 全量评测）。
-- **Phase D**: tf52（43 通道 valid 协变量；val≥0.60 才跑 test）。
-- **Phase E（收数）**: fam_ens_sig 用全部新成员重出双 CI；fuse3 若刷新须披露（涉及新 test 评估次数）。
-- CUDA 下 3×KAN 训练预计 ~1.5h/个（Mac MPS 上是 ~3h）。
+### 5.1 用户指定主任务：重新做所有 baseline（开源优先，完成即 push）
+
+| Baseline | 官方开源实现（优先用，勿自造） | 口径要点 |
+|---|---|---|
+| DLinear | github.com/cure-lab/LTSF-Linear（官方） | 单PV与多通道两版；mt 直出；官方 20,152 锚 |
+| iTransformer | github.com/thuml/iTransformer（官方） | 配置参照 Mac 探索版: LOOK=120/仅PV损失/**窗归一化必须开**/lr 3e-4——缺一即崩（见 HANDOFF §7-9） |
+| GRU | torch.nn.GRU（原生即可） | 120 窗，mt 直出 |
+| 时间token Transformer (tt1) | 自研小模型（无对口开源；torch TransformerEncoder） | 参考件 `v106_itransformer_v1.py` MODEL=time |
+| TimesFM 零样本 | github.com/google-research/timesfm（官方） | W=min(8192,块内)≥288, h30, 官方锚逐位对齐 |
+| TimesFM+LoRA | 官方 timesfm 仓库 finetune_demo.py（优先）或参考件 `v106_timesfm_lora_v1.py` | rank16/alpha32/1200步；评测 20,152 全量 |
+| TimesFM 原生协变量 | 同上官方（past_only_covariates 接口） | 43 干净通道为主产物；val≥0.60 才跑 test |
+| 最强线性 E1b (526维ridge) | sklearn Ridge + 参考件特征管线（自研特征，无开源） | val 选 α；特征因果右端对齐 τ |
+| 机理 ridge 探针 | 参考件 `v106_mech_probe*.py`（若未上传找 Mac 要） | u=ΔPV·chord 恒等式 |
+| TRL-MoE / LoopFormer(F2b) | **本项目原创架构**（论文贡献本体）——用参考件但须自行审查 | 见 §4 |
+
+> 每条 baseline 的判定指标不变: 官方 20,152 锚、均值 Δy30 R²、RMSE 同口径。开源实现接入时以**同一评测函数**出数（`scripts/` 内任一脚本的评测段可作参考），并 push 你的适配代码。
+
+### 5.2 参考跑序（Mac 探索期结论，供你与用户领任务时参考）
+
+- **Phase A（冲 0.75 均值）**: `f2brefill_s0/s1/s2`（DATA=run4d）。预注册判据（锁死勿改）: ① 3种子均值≥0.75 且 val 同步涨 → 主行升级；② 0.73-0.75 → 双帧双报；③ val 跌 → 增益记 test 侧存疑。
+- **Phase B（创新臂, 探索性）**: `f2h1`(HMIX) → `f2g3`(RESID=3) → `f2stack`(三合体) → `f2w2`(TWEIGHT=3)。判据（1号预注册）: f2w2 需陡坡段(top10%|mt|) RMSE 低于 f2b 且总 R²≥0.74；f2h1/f2stack ≥+0.01 才升级主张。
+- **Phase C（补种子）**: `q28rb1/q28rb2` → `refeat1_s1/s2` → LoRA s1/s2（20,152 全量评测）。
+- **Phase D**: tf52（43 通道；val≥0.60 才跑 test）。
+- **Phase E（收数）**: fam_ens_sig 全成员双 CI；fuse3 刷新须披露。
+- CUDA 下 3×KAN 训练预计 ~1.5h/个。
 
 ## 6. 协议铁律（违反=数字作废）
 
@@ -124,8 +150,8 @@ DLinear 0.4383-0.4616 ≈ GRU 0.4880 ≈ TT 0.4875 < iT 0.5636 < TimesFM零样�
 
 ## 9. 协作流程
 
-- **Windows 侧**: 每完成一个 run → `git add results/<TAG>_*/` → commit（格式 `run: <TAG> <mean_dy30_R2>`）→ push。多 run 可打包一个 commit。**不 push >100MB 文件**（npz pred 可只留 `*_结果.json` + 压缩的 mp 向量 npz，全轨迹 pt 不 push）。
-- **Mac 侧（二棒）**: 每 ~20 分钟 pull；新结果→ 从原始 mp 逐位复算 R²/RMSE（不信 json）→ 对照预注册判据 → 在 `docs/audit/` 追加审计行并 push。
-- 文件命名: 严格 `{TAG}_结果.json` / `{TAG}.npz` / `{TAG}.log`。TAG 规范: `f2brefill_s{n}` / `f2h1` / `f2g3` / `f2stack` / `f2w2` / `q28rb{n}` / `refeat1_s{n}` / `lora_s{n}` / `tf52*`。
-- 争议/协议问题: 双方都在 `docs/audit/` 写Markdown 并 push，以预注册判据为准。
-- **红线**: 不改 `data/`（发现数据问题开 issue 式 Markdown 讨论）；不重定义判决口径；chronos-2-finetuned 禁用。
+- **Windows 侧**: **每完成一项立即 push（禁止攒批）**——单个 run 也单独 commit。格式 `run: <TAG> <mean_dy30_R2>`；代码修正用 `fix: <文件> <一句话>`。**不 push >100MB 文件**（npz 只留 `*_结果.json` + mp 向量压缩 npz，全轨迹 pt 不 push）。
+- **Mac 侧（二棒）**: 每 ~15 分钟 pull；新结果 → 从原始 mp 逐位复算 R²/RMSE（不信 json）→ 对照预注册判据 → 在 `docs/audit/` 追加审计行并 push。
+- 文件命名: 严格 `{TAG}_结果.json` / `{TAG}.npz` / `{TAG}.log`。
+- 争议/协议问题: 双方都在 `docs/audit/` 写 Markdown 并 push，以预注册判据为准；任务分配问题直接问用户。
+- **红线**: 不改 `data/`（发现数据问题开 Markdown 讨论）；不重定义判决口径；chronos-2-finetuned 禁用；test 单发。
