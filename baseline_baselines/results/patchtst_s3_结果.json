@@ -1,0 +1,116 @@
+{
+ "model": "patchtst(TSLib official)",
+ "seed": 3,
+ "n": 20152,
+ "mean_dy30_R2": 0.40010207356736716,
+ "dy30_RMSE": 0.1316390371228444,
+ "dy30_MAE": 0.09243273104469076,
+ "best_val_mean_dy30_R2": 0.2988564415013095,
+ "best_ep": 14,
+ "train_seconds": 258.3,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.010558,
+   "val_mean_dy30_R2": 0.1982
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.008656,
+   "val_mean_dy30_R2": 0.2648
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.008318,
+   "val_mean_dy30_R2": 0.2845
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.008195,
+   "val_mean_dy30_R2": 0.2918
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.008145,
+   "val_mean_dy30_R2": 0.2951
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.008109,
+   "val_mean_dy30_R2": 0.2964
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.008098,
+   "val_mean_dy30_R2": 0.2978
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.008083,
+   "val_mean_dy30_R2": 0.298
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.008091,
+   "val_mean_dy30_R2": 0.2982
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.008085,
+   "val_mean_dy30_R2": 0.2986
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.008099,
+   "val_mean_dy30_R2": 0.2985
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.008081,
+   "val_mean_dy30_R2": 0.2985
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.008093,
+   "val_mean_dy30_R2": 0.2987
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.008085,
+   "val_mean_dy30_R2": 0.2989
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.008094,
+   "val_mean_dy30_R2": 0.2986
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.008079,
+   "val_mean_dy30_R2": 0.2988
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.008096,
+   "val_mean_dy30_R2": 0.2987
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.008103,
+   "val_mean_dy30_R2": 0.2987
+  }
+ ],
+ "tag": "patchtst_s3",
+ "total_seconds": 270.9,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}
