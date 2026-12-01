@@ -1,0 +1,130 @@
+{
+ "model": "patchtst lr0.0003_dm16",
+ "seed": 2,
+ "n": 20152,
+ "mean_dy30_R2": 0.5023496532353418,
+ "dy30_RMSE": 0.11989696012089326,
+ "dy30_MAE": 0.08324563730003255,
+ "best_val_mean_dy30_R2": 0.4148086889280861,
+ "best_ep": 12,
+ "train_seconds": 237.1,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.008485,
+   "val_mean_dy30_R2": 0.3697
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.007239,
+   "val_mean_dy30_R2": 0.3743
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.007056,
+   "val_mean_dy30_R2": 0.3977
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.006952,
+   "val_mean_dy30_R2": 0.3993
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.006893,
+   "val_mean_dy30_R2": 0.3928
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.006845,
+   "val_mean_dy30_R2": 0.4058
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.006808,
+   "val_mean_dy30_R2": 0.4062
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.006795,
+   "val_mean_dy30_R2": 0.3975
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.006744,
+   "val_mean_dy30_R2": 0.4093
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.006738,
+   "val_mean_dy30_R2": 0.4088
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.006695,
+   "val_mean_dy30_R2": 0.4035
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.006679,
+   "val_mean_dy30_R2": 0.4148
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.00665,
+   "val_mean_dy30_R2": 0.4084
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.006635,
+   "val_mean_dy30_R2": 0.4026
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.006615,
+   "val_mean_dy30_R2": 0.4084
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.006605,
+   "val_mean_dy30_R2": 0.4108
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.006593,
+   "val_mean_dy30_R2": 0.3996
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.006584,
+   "val_mean_dy30_R2": 0.4126
+  }
+ ],
+ "config": {
+  "lr": 0.0003,
+  "lradj": "fixed",
+  "patience": 6,
+  "epmax": 30,
+  "d_model": 16,
+  "d_ff": 128,
+  "hidden": null,
+  "loss_mode": "mse_on_pv_zspace_path30",
+  "amp": "bf16-autocast",
+  "norm": "global_z(train_mu_sd) + builtin_instance_norm",
+  "grid_key": "lr0.0003_dm16",
+  "tune_provenance": "frozen: grid=lr0.0003_dm16 val-selected on tune seed0; test single-eval"
+ },
+ "tag": "patchtst_tuned_s2",
+ "total_seconds": 248.2,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}
