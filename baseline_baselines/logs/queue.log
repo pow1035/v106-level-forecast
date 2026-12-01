@@ -29,3 +29,7 @@
 === START patchtst s2 16:08:36 ===
 === DONE  patchtst s2 16:11:59 ===
 === START patchtst s3 16:11:59 ===
+=== DONE  patchtst s3 16:16:35 ===
+=== START ridge s0 16:16:35 ===
+=== START transformer s0 16:40:38 [GPU track] ===
+=== START ridge s0 16:41:32 [CPU track] ===

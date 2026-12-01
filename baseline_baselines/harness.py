@@ -58,10 +58,14 @@ def train_and_eval(
     epmax=30, patience=4, lradj='type1', amp=True,
     uses_marks=False, uses_decoder=False, pred_fn=None,
     extra=None,
+    save_best=None, skip_test=False, cfg_meta=None,
 ):
     """统一训练+评测。
 
     pred_fn(model, X, M, M_dec) -> z 空间 PV 水平路径 [B,30]
+    save_best: 若给定, 训练结束把 val 最优 ckpt 存到该路径 (tune 模式用, 供冻结后免重训评 test)
+    skip_test: True 时只算 val (调参阶段: 每个配置只看 val, test 零接触)
+    cfg_meta:  写入 json 的 config 块 (lr/lradj/d_model/loss_mode/norm/amp/tune_provenance)
     """
     setup_determinism(seed)
     enable_speed()
@@ -158,6 +162,24 @@ def train_and_eval(
     if best[1] is None:
         best = (float('nan'), {k_: t_.detach() for k_, t_ in model.state_dict().items()}, -1)
     model.load_state_dict(best[1])
+    if save_best:
+        torch.save({'state_dict': best[1], 'val_R2': float(best[0]), 'best_ep': int(best[2]),
+                    'seed': int(seed)}, save_best)
+
+    if skip_test:
+        # 调参模式: test 零接触, 只留 val 轨迹
+        res = dict(
+            model=name, seed=int(seed), n=0,
+            mean_dy30_R2=None, dy30_RMSE=None, dy30_MAE=None,
+            best_val_mean_dy30_R2=float(best[0]), best_ep=int(best[2]),
+            train_seconds=round(time.time() - t0, 1), history=hist,
+            test_skipped=True, tune_run=True,
+        )
+        if cfg_meta:
+            res['config'] = cfg_meta
+        if extra:
+            res.update(extra)
+        return res, None, best[1]
 
     mpt = mp_of(infer(Xte, Mte, Dte), atst)
     res = dict(
@@ -170,6 +192,8 @@ def train_and_eval(
         train_seconds=round(time.time() - t0, 1),
         history=hist,
     )
+    if cfg_meta:
+        res['config'] = cfg_meta
     if extra:
         res.update(extra)
     return res, mpt, best[1]
