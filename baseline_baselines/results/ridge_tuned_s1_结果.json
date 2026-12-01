@@ -1,0 +1,26 @@
+{
+ "model": "Ridge(sklearn, alpha=0.1, 7ch×120 flatten)",
+ "seed": 1,
+ "n": 20152,
+ "mean_dy30_R2": 0.6907495260890224,
+ "dy30_RMSE": 0.09451510116041649,
+ "dy30_MAE": 0.06723019983003026,
+ "best_val_mean_dy30_R2": 0.6005093670999244,
+ "best_ep": -1,
+ "alpha": 0.1,
+ "note": "Ridge 为确定性闭式解，同数据下 4 个种子输出完全相同 (std=0)",
+ "history": [],
+ "tag": "ridge_tuned_s1",
+ "total_seconds": 85.4,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}
