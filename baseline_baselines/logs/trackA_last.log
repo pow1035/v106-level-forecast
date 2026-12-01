@@ -434,3 +434,4 @@ early stop
 [TUNE transformer_tune_lr0.0001_s0] val=0.3932 best_ep=2 (1014.0s)
 ep1 train_mse=0.061917 val_R2=-0.0468 бя (124.9s) vram=5.3G
 ep2 train_mse=0.009309 val_R2=0.2768 бя (124.0s) vram=5.3G
+ep3 train_mse=0.005842 val_R2=0.1274 (126.3s) vram=5.3G
