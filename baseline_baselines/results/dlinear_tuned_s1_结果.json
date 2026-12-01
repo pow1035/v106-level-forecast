@@ -1,0 +1,190 @@
+{
+ "model": "dlinear lr0.001",
+ "seed": 1,
+ "n": 20152,
+ "mean_dy30_R2": 0.4506958489353188,
+ "dy30_RMSE": 0.12596574427749965,
+ "dy30_MAE": 0.08781972072046026,
+ "best_val_mean_dy30_R2": 0.3744352019079552,
+ "best_ep": 24,
+ "train_seconds": 46.2,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.008753,
+   "val_mean_dy30_R2": 0.2443
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.007324,
+   "val_mean_dy30_R2": 0.3062
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.00715,
+   "val_mean_dy30_R2": 0.3311
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.007051,
+   "val_mean_dy30_R2": 0.2998
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.007005,
+   "val_mean_dy30_R2": 0.338
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.007022,
+   "val_mean_dy30_R2": 0.3169
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.006949,
+   "val_mean_dy30_R2": 0.3523
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.006903,
+   "val_mean_dy30_R2": 0.343
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.006913,
+   "val_mean_dy30_R2": 0.3331
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.00689,
+   "val_mean_dy30_R2": 0.3259
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.006884,
+   "val_mean_dy30_R2": 0.3153
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.006872,
+   "val_mean_dy30_R2": 0.3255
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.006855,
+   "val_mean_dy30_R2": 0.3626
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.006842,
+   "val_mean_dy30_R2": 0.3646
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.00684,
+   "val_mean_dy30_R2": 0.3569
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.006809,
+   "val_mean_dy30_R2": 0.3126
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.006822,
+   "val_mean_dy30_R2": 0.3698
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.006794,
+   "val_mean_dy30_R2": 0.3649
+  },
+  {
+   "ep": 19,
+   "train_mse_z": 0.006816,
+   "val_mean_dy30_R2": 0.2983
+  },
+  {
+   "ep": 20,
+   "train_mse_z": 0.006807,
+   "val_mean_dy30_R2": 0.3657
+  },
+  {
+   "ep": 21,
+   "train_mse_z": 0.006781,
+   "val_mean_dy30_R2": 0.3718
+  },
+  {
+   "ep": 22,
+   "train_mse_z": 0.006768,
+   "val_mean_dy30_R2": 0.3679
+  },
+  {
+   "ep": 23,
+   "train_mse_z": 0.006798,
+   "val_mean_dy30_R2": 0.3611
+  },
+  {
+   "ep": 24,
+   "train_mse_z": 0.006804,
+   "val_mean_dy30_R2": 0.3744
+  },
+  {
+   "ep": 25,
+   "train_mse_z": 0.006786,
+   "val_mean_dy30_R2": 0.3331
+  },
+  {
+   "ep": 26,
+   "train_mse_z": 0.006778,
+   "val_mean_dy30_R2": 0.369
+  },
+  {
+   "ep": 27,
+   "train_mse_z": 0.006731,
+   "val_mean_dy30_R2": 0.3534
+  },
+  {
+   "ep": 28,
+   "train_mse_z": 0.006795,
+   "val_mean_dy30_R2": 0.3271
+  },
+  {
+   "ep": 29,
+   "train_mse_z": 0.006733,
+   "val_mean_dy30_R2": 0.3611
+  },
+  {
+   "ep": 30,
+   "train_mse_z": 0.006766,
+   "val_mean_dy30_R2": 0.3539
+  }
+ ],
+ "config": {
+  "lr": 0.001,
+  "lradj": "fixed",
+  "patience": 6,
+  "epmax": 30,
+  "d_model": 512,
+  "d_ff": 512,
+  "hidden": null,
+  "loss_mode": "mse_on_pv_zspace_path30",
+  "amp": "bf16-autocast",
+  "norm": "global_z(train_mu_sd)",
+  "grid_key": "lr0.001",
+  "tune_provenance": "frozen: grid=lr0.001 val-selected on tune seed0; test single-eval"
+ },
+ "tag": "dlinear_tuned_s1",
+ "total_seconds": 57.0,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}
