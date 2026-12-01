@@ -4,3 +4,179 @@
 [SKIP] lstm s2: 已有同配置结果
 [SKIP] lstm s3: 已有同配置结果
 FINAL PHASE DONE ['lstm']
+[SELECT] transformer: grid=lr0.0001 val=0.3932 (from transformer_tune_lr0.0001_s0_结果.json)
+[RUN] python -I run_baseline.py --model transformer --lr 0.0001 --seed 0 --tag transformer_tuned_s0 --patience 6 --final-from-tune C:\Users\hp\v106-level-forecast\baseline_baselines\results\tune\transformer_tune_lr0.0001_s0_best.pt
+[FAIL] transformer s0
+[RUN] python -I run_baseline.py --model transformer --lr 0.0001 --seed 1 --tag transformer_tuned_s1 --patience 6
+[FAIL] transformer s1
+[RUN] python -I run_baseline.py --model transformer --lr 0.0001 --seed 2 --tag transformer_tuned_s2 --patience 6
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 328, in <module>
+    main()
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 303, in main
+    res, mpt, _ = harness.train_and_eval(
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 153, in train_and_eval
+    ov = infer(Xva, Mva, Dva)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\utils\_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 120, in infer
+    o = pred_fn(model, xb, mb, db)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 87, in pred_transformer
+    o = model(X, M, dec_in, D)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Transformer.py", line 113, in forward
+    dec_out = self.forecast(x_enc, x_mark_enc, x_dec, x_mark_dec)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Transformer.py", line 76, in forecast
+    enc_out, attns = self.encoder(enc_out, attn_mask=None)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 74, in forward
+    x, attn = attn_layer(x, attn_mask=attn_mask, tau=tau, delta=delta)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 40, in forward
+    new_x, attn = self.attention(
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 203, in forward
+    out, attn = self.inner_attention(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 61, in forward
+    scores = torch.einsum("blhe,bshe->bhls", queries, keys)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\functional.py", line 407, in einsum
+    return _VF.einsum(equation, operands)  # type: ignore[attr-defined]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 900.00 MiB. GPU 0 has a total capacity of 8.00 GiB of which 2.26 GiB is free. 4.96 GiB allowed; Of the allocated memory 4.54 GiB is allocated by PyTorch, and 84.52 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[FAIL] transformer s2
+[RUN] python -I run_baseline.py --model transformer --lr 0.0001 --seed 3 --tag transformer_tuned_s3 --patience 6
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 328, in <module>
+    main()
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 303, in main
+    res, mpt, _ = harness.train_and_eval(
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 153, in train_and_eval
+    ov = infer(Xva, Mva, Dva)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\utils\_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 120, in infer
+    o = pred_fn(model, xb, mb, db)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 87, in pred_transformer
+    o = model(X, M, dec_in, D)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Transformer.py", line 113, in forward
+    dec_out = self.forecast(x_enc, x_mark_enc, x_dec, x_mark_dec)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Transformer.py", line 76, in forecast
+    enc_out, attns = self.encoder(enc_out, attn_mask=None)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 74, in forward
+    x, attn = attn_layer(x, attn_mask=attn_mask, tau=tau, delta=delta)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 40, in forward
+    new_x, attn = self.attention(
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 203, in forward
+    out, attn = self.inner_attention(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 61, in forward
+    scores = torch.einsum("blhe,bshe->bhls", queries, keys)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\functional.py", line 407, in einsum
+    return _VF.einsum(equation, operands)  # type: ignore[attr-defined]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 900.00 MiB. GPU 0 has a total capacity of 8.00 GiB of which 2.26 GiB is free. 4.96 GiB allowed; Of the allocated memory 4.54 GiB is allocated by PyTorch, and 84.52 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[FAIL] transformer s3
+[SELECT] informer: 无 tune 结果, 跳过
+FINAL PHASE DONE ['transformer', 'informer']
+[SELECT] informer: 无 tune 结果, 跳过
+FINAL PHASE DONE ['informer']
+[SELECT] transformer: grid=lr0.0001 val=0.3932 (from transformer_tune_lr0.0001_s0_结果.json)
+[RUN] python -I run_baseline.py --model transformer --lr 0.0001 --seed 0 --tag transformer_tuned_s0 --patience 6 --final-from-tune C:\Users\hp\v106-level-forecast\baseline_baselines\results\tune\transformer_tune_lr0.0001_s0_best.pt
+[transformer_tuned_s0] R2=0.5835 RMSE=0.1097 val=0.3932 (68.2s)
+[SELECT] informer: 无 tune 结果, 跳过
+FINAL PHASE DONE ['informer']
+[SELECT] transformer: grid=lr0.0001 val=0.3932 (from transformer_tune_lr0.0001_s0_结果.json)
+[SKIP] transformer s0: 已有同配置结果
+[RUN] python -I run_baseline.py --model transformer --lr 0.0001 --seed 1 --tag transformer_tuned_s1 --patience 6
+[SELECT] informer: grid=lr0.0001 val=0.3521 (from informer_tune_lr0.0001_s0_结果.json)
+[RUN] python -I run_baseline.py --model informer --lr 0.0001 --seed 0 --tag informer_tuned_s0 --patience 6 --final-from-tune C:\Users\hp\v106-level-forecast\baseline_baselines\results\tune\informer_tune_lr0.0001_s0_best.pt
+[informer_tuned_s0] R2=0.6237 RMSE=0.1043 val=0.3521 (89.2s)
+[OK] informer s0
+[RUN] python -I run_baseline.py --model informer --lr 0.0001 --seed 1 --tag informer_tuned_s1 --patience 6
+ep1 train_mse=0.015220 val_R2=0.0997 ★ (354.5s) vram=2.0G
+ep2 train_mse=0.007971 val_R2=0.0944 (350.7s) vram=2.0G
+ep3 train_mse=0.006538 val_R2=0.2228 ★ (346.7s) vram=2.0G
+ep4 train_mse=0.005829 val_R2=0.1541 (342.6s) vram=2.0G
+ep5 train_mse=0.005295 val_R2=0.1230 (342.0s) vram=2.0G
+ep6 train_mse=0.004905 val_R2=-0.0598 (340.6s) vram=2.0G
+ep7 train_mse=0.004532 val_R2=0.2565 ★ (340.9s) vram=2.0G
+ep8 train_mse=0.004199 val_R2=-0.0562 (339.2s) vram=2.0G
+ep9 train_mse=0.003819 val_R2=0.0491 (339.5s) vram=2.0G
+ep10 train_mse=0.003550 val_R2=0.0581 (339.9s) vram=2.0G

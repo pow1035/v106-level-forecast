@@ -188,6 +188,8 @@ def eval_test_only(model, d, name, seed, res_base):
     """从已训好的模型直接评 test 一次 (冻结配置 seed0 复用 tune ckpt 时用)。"""
     import harness as H
     dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    if torch.cuda.is_available():
+        torch.cuda.set_per_process_memory_fraction(float(os.environ.get('VRAM_FRAC', '0.62')))
     model = model.to(dev).eval()
     Xte = torch.from_numpy(d['Xte']).to(dev)
     Mte = torch.from_numpy(d['Mte']).to(dev) if name in MARK_MODELS else None

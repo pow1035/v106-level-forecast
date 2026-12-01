@@ -37,8 +37,7 @@ def main():
         sys.exit(0)
     io.open(LOCK, 'w').write(str(os.getpid()))
     try:
-        run(['run_baseline.py', '--model', 'transformer', '--tune', '--seed', '0'])
-        run(['run_baseline.py', '--model', 'transformer', '--tune', '--seed', '0', '--lr', '3e-4'])
+        # transformer 两个配置已完成 (lr1e-4 val0.3932 胜出); informer 因 OOM 需 bs128 重跑
         run(['run_baseline.py', '--model', 'informer', '--tune', '--seed', '0'])
         run(['run_baseline.py', '--model', 'informer', '--tune', '--seed', '0', '--lr', '3e-4'])
         log(f'=== TUNE PHASE A COMPLETE {time.strftime("%H:%M:%S")} ===')

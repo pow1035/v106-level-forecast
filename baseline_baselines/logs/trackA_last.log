@@ -435,3 +435,472 @@ early stop
 ep1 train_mse=0.061917 val_R2=-0.0468 бя (124.9s) vram=5.3G
 ep2 train_mse=0.009309 val_R2=0.2768 бя (124.0s) vram=5.3G
 ep3 train_mse=0.005842 val_R2=0.1274 (126.3s) vram=5.3G
+ep4 train_mse=0.004666 val_R2=-0.1072 (127.9s) vram=5.3G
+ep5 train_mse=0.003665 val_R2=-0.0107 (125.2s) vram=5.3G
+ep6 train_mse=0.003045 val_R2=0.1644 (125.4s) vram=5.3G
+ep7 train_mse=0.002499 val_R2=-0.0221 (125.7s) vram=5.3G
+ep8 train_mse=0.002049 val_R2=-0.9295 (125.9s) vram=5.3G
+early stop
+[TUNE transformer_tune_lr0.0003_s0] val=0.2768 best_ep=2 (1018.0s)
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 328, in <module>
+    main()
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 271, in main
+    res, _, _ = harness.train_and_eval(
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 153, in train_and_eval
+    ov = infer(Xva, Mva, Dva)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\utils\_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 120, in infer
+    o = pred_fn(model, xb, mb, db)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 92, in pred_informer
+    return pred_transformer(model, X, M, D, label_len)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 87, in pred_transformer
+    o = model(X, M, dec_in, D)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 133, in forward
+    dec_out = self.long_forecast(x_enc, x_mark_enc, x_dec, x_mark_dec)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 80, in long_forecast
+    enc_out, attns = self.encoder(enc_out, attn_mask=None)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 67, in forward
+    x, attn = attn_layer(x, attn_mask=attn_mask, tau=tau, delta=delta)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 40, in forward
+    new_x, attn = self.attention(
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 203, in forward
+    out, attn = self.inner_attention(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 163, in forward
+    scores_top, index = self._prob_QK(
+                        ^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 96, in _prob_QK
+    K_sample = K_expand[:, :, torch.arange(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.34 GiB. GPU 0 has a total capacity of 8.00 GiB of which 2.47 GiB is free. 6.24 GiB allowed; Of the allocated memory 4.22 GiB is allocated by PyTorch, and 189.63 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 328, in <module>
+    main()
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 271, in main
+    res, _, _ = harness.train_and_eval(
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 153, in train_and_eval
+    ov = infer(Xva, Mva, Dva)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\utils\_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 120, in infer
+    o = pred_fn(model, xb, mb, db)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 92, in pred_informer
+    return pred_transformer(model, X, M, D, label_len)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 87, in pred_transformer
+    o = model(X, M, dec_in, D)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 133, in forward
+    dec_out = self.long_forecast(x_enc, x_mark_enc, x_dec, x_mark_dec)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 80, in long_forecast
+    enc_out, attns = self.encoder(enc_out, attn_mask=None)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 67, in forward
+    x, attn = attn_layer(x, attn_mask=attn_mask, tau=tau, delta=delta)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 40, in forward
+    new_x, attn = self.attention(
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 203, in forward
+    out, attn = self.inner_attention(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 163, in forward
+    scores_top, index = self._prob_QK(
+                        ^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 96, in _prob_QK
+    K_sample = K_expand[:, :, torch.arange(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.34 GiB. GPU 0 has a total capacity of 8.00 GiB of which 2.47 GiB is free. 6.24 GiB allowed; Of the allocated memory 4.22 GiB is allocated by PyTorch, and 189.63 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 328, in <module>
+    main()
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 271, in main
+    res, _, _ = harness.train_and_eval(
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 153, in train_and_eval
+    ov = infer(Xva, Mva, Dva)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\utils\_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 120, in infer
+    o = pred_fn(model, xb, mb, db)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 92, in pred_informer
+    return pred_transformer(model, X, M, D, label_len)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 87, in pred_transformer
+    o = model(X, M, dec_in, D)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 133, in forward
+    dec_out = self.long_forecast(x_enc, x_mark_enc, x_dec, x_mark_dec)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 80, in long_forecast
+    enc_out, attns = self.encoder(enc_out, attn_mask=None)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 67, in forward
+    x, attn = attn_layer(x, attn_mask=attn_mask, tau=tau, delta=delta)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 40, in forward
+    new_x, attn = self.attention(
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 203, in forward
+    out, attn = self.inner_attention(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 163, in forward
+    scores_top, index = self._prob_QK(
+                        ^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 96, in _prob_QK
+    K_sample = K_expand[:, :, torch.arange(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.34 GiB. GPU 0 has a total capacity of 8.00 GiB of which 2.47 GiB is free. 6.24 GiB allowed; Of the allocated memory 4.22 GiB is allocated by PyTorch, and 189.63 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 328, in <module>
+    main()
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 271, in main
+    res, _, _ = harness.train_and_eval(
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 153, in train_and_eval
+    ov = infer(Xva, Mva, Dva)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\utils\_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 120, in infer
+    o = pred_fn(model, xb, mb, db)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 92, in pred_informer
+    return pred_transformer(model, X, M, D, label_len)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 87, in pred_transformer
+    o = model(X, M, dec_in, D)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 133, in forward
+    dec_out = self.long_forecast(x_enc, x_mark_enc, x_dec, x_mark_dec)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 80, in long_forecast
+    enc_out, attns = self.encoder(enc_out, attn_mask=None)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 67, in forward
+    x, attn = attn_layer(x, attn_mask=attn_mask, tau=tau, delta=delta)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 40, in forward
+    new_x, attn = self.attention(
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 203, in forward
+    out, attn = self.inner_attention(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 163, in forward
+    scores_top, index = self._prob_QK(
+                        ^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 96, in _prob_QK
+    K_sample = K_expand[:, :, torch.arange(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.34 GiB. GPU 0 has a total capacity of 8.00 GiB of which 2.52 GiB is free. 6.24 GiB allowed; Of the allocated memory 4.23 GiB is allocated by PyTorch, and 142.20 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 328, in <module>
+    main()
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 271, in main
+    res, _, _ = harness.train_and_eval(
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 153, in train_and_eval
+    ov = infer(Xva, Mva, Dva)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\utils\_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 120, in infer
+    o = pred_fn(model, xb, mb, db)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 92, in pred_informer
+    return pred_transformer(model, X, M, D, label_len)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 87, in pred_transformer
+    o = model(X, M, dec_in, D)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 133, in forward
+    dec_out = self.long_forecast(x_enc, x_mark_enc, x_dec, x_mark_dec)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 80, in long_forecast
+    enc_out, attns = self.encoder(enc_out, attn_mask=None)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 67, in forward
+    x, attn = attn_layer(x, attn_mask=attn_mask, tau=tau, delta=delta)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 40, in forward
+    new_x, attn = self.attention(
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 203, in forward
+    out, attn = self.inner_attention(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 163, in forward
+    scores_top, index = self._prob_QK(
+                        ^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 96, in _prob_QK
+    K_sample = K_expand[:, :, torch.arange(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.34 GiB. GPU 0 has a total capacity of 8.00 GiB of which 2.60 GiB is free. 4.96 GiB allowed; Of the allocated memory 4.23 GiB is allocated by PyTorch, and 56.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 328, in <module>
+    main()
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 271, in main
+    res, _, _ = harness.train_and_eval(
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 153, in train_and_eval
+    ov = infer(Xva, Mva, Dva)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\utils\_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\harness.py", line 120, in infer
+    o = pred_fn(model, xb, mb, db)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 92, in pred_informer
+    return pred_transformer(model, X, M, D, label_len)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_baseline.py", line 87, in pred_transformer
+    o = model(X, M, dec_in, D)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 133, in forward
+    dec_out = self.long_forecast(x_enc, x_mark_enc, x_dec, x_mark_dec)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_models\Informer.py", line 80, in long_forecast
+    enc_out, attns = self.encoder(enc_out, attn_mask=None)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 67, in forward
+    x, attn = attn_layer(x, attn_mask=attn_mask, tau=tau, delta=delta)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\Transformer_EncDec.py", line 40, in forward
+    new_x, attn = self.attention(
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 203, in forward
+    out, attn = self.inner_attention(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 163, in forward
+    scores_top, index = self._prob_QK(
+                        ^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\vendor\tslib_layers\SelfAttention_Family.py", line 96, in _prob_QK
+    K_sample = K_expand[:, :, torch.arange(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.34 GiB. GPU 0 has a total capacity of 8.00 GiB of which 2.60 GiB is free. 4.96 GiB allowed; Of the allocated memory 4.23 GiB is allocated by PyTorch, and 56.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+ep1 train_mse=0.014942 val_R2=0.0238 бя (126.7s) vram=2.0G
+ep2 train_mse=0.007678 val_R2=-0.0583 (122.9s) vram=2.0G
+ep3 train_mse=0.006530 val_R2=0.2465 бя (123.1s) vram=2.0G
+ep4 train_mse=0.005820 val_R2=0.3521 бя (122.6s) vram=2.0G
+ep5 train_mse=0.005219 val_R2=0.2702 (122.8s) vram=2.0G
+ep6 train_mse=0.004841 val_R2=0.0027 (123.8s) vram=2.0G
+ep7 train_mse=0.004461 val_R2=0.2220 (125.2s) vram=2.0G
+ep8 train_mse=0.004106 val_R2=0.2184 (157.3s) vram=2.0G
+ep9 train_mse=0.003758 val_R2=0.0300 (189.4s) vram=2.0G
+ep10 train_mse=0.003407 val_R2=0.2172 (174.4s) vram=2.0G
+early stop
+[TUNE informer_tune_lr0.0001_s0] val=0.3521 best_ep=4 (1400.7s)
+ep1 train_mse=0.017777 val_R2=0.1458 бя (175.0s) vram=2.0G
+ep2 train_mse=0.007200 val_R2=0.2320 бя (202.4s) vram=2.0G
+ep3 train_mse=0.006136 val_R2=0.1179 (207.0s) vram=2.0G
+ep4 train_mse=0.005560 val_R2=0.2472 бя (206.1s) vram=2.0G
+ep5 train_mse=0.005087 val_R2=-0.0030 (205.5s) vram=2.0G
+ep6 train_mse=0.004758 val_R2=-0.2727 (209.9s) vram=2.0G
+ep7 train_mse=0.004229 val_R2=-0.2502 (200.6s) vram=2.0G
+ep8 train_mse=0.003864 val_R2=0.0072 (168.6s) vram=2.0G
+ep9 train_mse=0.003453 val_R2=-0.2546 (155.8s) vram=2.0G
+ep10 train_mse=0.003226 val_R2=-0.0524 (156.7s) vram=2.0G
+early stop
+[TUNE informer_tune_lr0.0003_s0] val=0.2472 best_ep=4 (1902.6s)
