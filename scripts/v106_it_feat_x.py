@@ -13,7 +13,9 @@
 # gza臂预注册: vs v2 0.7069 门Δ>=+0.01; 单变量=锚的加法不再乘窗口sd_w(全局z直加); 设计缺陷依据: 窗口sd逐样本剧变(0.05~0.5), ×sd_w把线性可解的岭回归目标变成被1/sdw随机放大的非线性目标→fraw从构造上不可能表达岭回归解; 残差锚本不该拖入窗口z语义(×sd_w是绝对液位重接的约定, 残差无窗口量纲)
 # noattn臂预注册(12-02晚·归因刀, gza2塔顶0.7670之上): 非增益门=归因判据 — 均值|Δ|<0.005→当前attention在干净锚基座贡献≈0(深度+0.016全来自token内FFN, encoder创新需另起炉灶); Δ≤-0.005→当前attention有真实贡献(复活头寸=|Δ|), 创新方向=增强而非替换; 单变量=self_attn→恒等(输出全零, FFN全保留, token零交换)
 # revqk臂预注册(12-02晚·复活刀): vs gza2 0.7670 门Δ>=+0.005; 附加验收=训后探针attention活着(logits std>0.05且q范数>1); 单变量=attention全部参数weight_decay=0(死亡机制=q/k被wd单向压至精确0→softmax(0)=均匀驻点不可逃, gatt死亡复现在案)
-# mstok臂预注册(12-02晚·时序表征刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3种子为正; 单变量=变量token分词器加多尺度深度卷积 bank(k∈{3,7,15,31}×G8→GELU→时间池化→零init线性→512); 依据=noattn归因刀(混合≈0, 深度+0.016全在token内FFN→瓶颈=每通道单把Linear(120→512)静态投影, 时窗局部形态无归纳偏置; PatchTST同型论据); 零init残差=起点≡基线逐位, conv bank创建于共享模块之后(RNG配对)
+# mstok臂预注册(12-02晚·时序表征刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3种子为正; 单变量=变量token分词器加多尺度深度卷积 bank(k∈{3,7,15,31}×G8→GELU→时间池化→零init线性→512); 依据=noattn归因刀(混合≈0, 深度+0.016全在token内FFN→瓶颈=每通道单把Linear(120→512)静态投影, 时窗局部形态无归纳偏置; PatchTST同型论据); 零init残差=起点≡基线逐位, conv bank创建于共享模块之后(RNG配对) 【已裁决: FAIL +0.0001, 池化统计与锚冗余】
+# spattn臂预注册(12-02晚·稀疏注意力刀, 用户指定方向): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 双要素包=softmax→entmax15(α=1.5, 精确0=逐样本通道剔除; Crisp/AST先例但variate token上无人做) + q/k投影wd豁免(探针实证: wd压死q/k权重矩阵→偏置主导→方向恒定→均匀, 不豁免必死; v/out保留wd防revqk式过拟合); 附加验收=训后探针attention必须稀疏且活着(熵<均匀, 有精确0, 跨样本std>0.01)
+# hyft臂预注册(12-02晚·混合注意力刀=特征记忆交叉检索): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 设计=var token为query对fembed(ft)内容8组K/V做cross-attention检索(零init输出投影=起点≡基线; NeurIPS2024 "Are Self-Attentions Effective?" 论据: self-attention弱而cross-attention有价值); 攻击空白: 729维机理特征目前只被fhead/fraw线性使用, 深度栈从未非线性看过它; 附加验收=检索权重跨样本std>0.01
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
 import json,time,os
@@ -133,6 +135,14 @@ MSTOK2='mstok2' in ARMLIST
 if MSTOK2:
     assert not MSTOK, 'mstok2 与 mstok 互斥'
     print('ARM=mstok2: ★时序表征刀v2 — 不池化: 逐尺度conv(3/7/15/31×G8)→GELU→保持120步时间分辨率→共享Linear(120→512)零init→G求和; v1池化版与锚统计冗余(+0.0001), v2保留相位/瞬态等锚表达不了的精确时序结构',flush=True)
+SPATTN='spattn' in ARMLIST
+if SPATTN:
+    assert not (GATT or NOATTN or NOWD), 'spattn 与 gatt/noattn/nowdattn 互斥'
+    print('ARM=spattn: ★稀疏注意力刀 — softmax→entmax15(α=1.5, 精确0=逐样本通道剔除) + q/k投影wd豁免(v/out保留wd); 依据: Crisp/AST稀疏注意力先例+q/k死亡机理探针',flush=True)
+HYFT='hyft' in ARMLIST
+if HYFT:
+    assert FEAT, 'hyft 需要特征token'
+    print('ARM=hyft: ★混合注意力刀 — var token对特征token内容8组K/V交叉检索(零init输出投影=起点≡基线); 依据: NeurIPS2024 self-attention弱/cross-attention有价值 + 729维特征从未被深度路径非线性使用',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -285,9 +295,9 @@ torch.manual_seed(SEED); np.random.seed(SEED)
 DEV=os.environ.get('DEV') or ('mps' if (not SMOKE and torch.backends.mps.is_available()) else ('cuda' if torch.cuda.is_available() else 'cpu'))  # Windows移植: DEV=cuda 环境变量生效 (Mac未设DEV时行为不变)
 print('device',DEV,flush=True)
 class ITF(nn.Module):
-    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False,mstok=False,mstok2=False):
+    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False,mstok=False,mstok2=False,hyft=False):
         super().__init__()
-        self.mstok=mstok; self.mstok2=mstok2; self.L=L
+        self.mstok=mstok; self.mstok2=mstok2; self.hyft=hyft; self.L=L
         self.C=C; self.H=H; self.phys=phys; self.useF=useF
         self.embed=nn.Linear(L,D); self.fembed=nn.Linear(F,D); self.ln=nn.LayerNorm(D); self.lnf=nn.LayerNorm(D)
         if phys:  # C1机理残差解耦头: 闭环核 T̂可学习(初值16.5=开环92.4/(1+K)), α可学习(初值1=init即机理基线)
@@ -317,6 +327,12 @@ class ITF(nn.Module):
             self.ms2_convs=nn.ModuleList([nn.Conv1d(1,_G,k,padding=k//2) for k in self.ms2_ks])
             self.ms2_proj=nn.Linear(L,D)
             nn.init.zeros_(self.ms2_proj.weight); nn.init.zeros_(self.ms2_proj.bias)
+        if hyft:  # ★混合注意力=特征记忆交叉检索(12-02晚): q=var token(ln后), k/v=fembed(ft)内容8组线性投影; 输出投影零init=起点≡基线;
+            # 创建于共享模块之后(RNG配对); 8组=729维特征分8个内容组, 检索权重[query,组]逐样本自适应=深度路径首次非线性接触机理特征
+            self.hy_G=8; self.ln_hy=nn.LayerNorm(D)
+            self.hy_q=nn.Linear(D,D); self.hy_k=nn.Linear(D,self.hy_G*D); self.hy_v=nn.Linear(D,self.hy_G*D)
+            self.hy_o=nn.Linear(D,D)
+            nn.init.zeros_(self.hy_o.weight); nn.init.zeros_(self.hy_o.bias)
     def forward(self,x,mask=None,ft=None):
         dev=x[:,-1,0]-x[:,-1,1]                          # 全局z单位偏差(机理核输入, WN前取出)
         mu_=x.mean(1); sd_=x.std(1,unbiased=False)
@@ -334,6 +350,13 @@ class ITF(nn.Module):
                 h=h.permute(1,0,2).reshape(-1,self.L)              # [G*B*C,L]
                 _feats.append(self.ms2_proj(h).view(-1,x.shape[0]*x.shape[2],self.ms2_proj.out_features))  # [G,B*C,D]
             t=t+torch.stack(_feats,0).sum((0,1)).view(x.shape[0],x.shape[2],-1)  # 审计修复: 必须对(尺度,G)两维求和, 原sum(0)留下[G,B*C,D]再view(B,C,D)元素数不匹配必崩
+        if self.hyft and self.useF:  # ★混合注意力=特征记忆交叉检索: q=var token(ln后), k/v=fembed(ft)内容8组; 检索权重[样本,通道,组]自适应; 零init输出=起点≡基线逐位
+            tfv=self.lnf(self.fembed(ft))
+            qh=self.hy_q(self.ln_hy(t))                                  # [B,C,D]
+            kh=self.hy_k(tfv).view(x.shape[0],self.hy_G,-1)              # [B,G,D]
+            vh=self.hy_v(tfv).view(x.shape[0],self.hy_G,-1)              # [B,G,D]
+            ag=torch.softmax(qh@kh.transpose(1,2)/(t.shape[-1]**0.5),-1) # [B,C,G]
+            t=t+self.hy_o(ag@vh)
         if self.useF:
             tf=self.lnf(self.fembed(ft)).unsqueeze(1)    # [B,1,D] 结构化特征token
             t=torch.cat([t,tf],1)
@@ -363,7 +386,7 @@ def predict(alist,model,Fm,bs=1024):
     return np.concatenate(out)
 XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
 print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
-model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,FF=FF,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK,mstok2=MSTOK2).to(DEV)
+model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,FF=FF,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK,mstok2=MSTOK2,hyft=HYFT).to(DEV)
 if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精确0→softmax(0)=均匀驻点, 梯度无法逃离=死亡螺旋; 余弦式免疫
     import torch.nn.functional as _F
     NH=8
@@ -399,14 +422,53 @@ if NOATTN:  # ★归因刀: 恒等self_attn=输出全零(_sa_block对输出过dr
     for _li in range(len(model.enc.layers)):
         model.enc.layers[_li].self_attn=_IdentAttn(D_MODEL,8).to(DEV)
     print(f'noattn: 已替换{len(model.enc.layers)}层self_attn为恒等映射(zeros_like输出, token零交换)',flush=True)
+def _entmax15(x,dim=-1,iters=30):
+    # α=1.5 Tsallis entmax: p_i=[(x_i-τ)_+]²/9, τ由二分求Σp=1; τ detach(包络定理)梯度经x流动; 可输出精确0=稀疏通道剔除; x全零时=均匀(死亡驻点同softmax, 故必须配q/k wd豁免)
+    xmax=x.max(dim=dim,keepdim=True).values
+    lo=xmax-4.0  # 单坐标质量上界: (4)²/9≈1.78>1 → f(lo)>0
+    hi=xmax      # f(hi)=-1<0
+    for _ in range(iters):
+        mid=(lo+hi)/2
+        p=((x-mid).clamp_min(0))**2/9.0
+        f=p.sum(dim=dim,keepdim=True)-1
+        lo=torch.where(f>0,mid,lo); hi=torch.where(f>0,hi,mid)
+    tau=((lo+hi)/2).detach()
+    p=((x-tau).clamp_min(0))**2/9.0
+    return p/p.sum(dim=dim,keepdim=True).clamp_min(1e-12)
+if SPATTN:  # ★稀疏注意力: entmax15替换softmax; q/k投影单独模块(wd豁免可控), v/out保留wd(过拟合防御); 属性全集=fast-path探测链合同(同CosineAttn教训); 创建于共享模块之后
+    class EntmaxAttn(nn.Module):
+        def __init__(self,Dm,NH):
+            super().__init__()
+            self.q_proj=nn.Linear(Dm,Dm); self.k_proj=nn.Linear(Dm,Dm); self.v_proj=nn.Linear(Dm,Dm); self.out_proj=nn.Linear(Dm,Dm)
+            self.NH=NH; self.dh=Dm//NH
+            self.batch_first=True; self._qkv_same_embed_dim=True; self.in_proj_weight=None; self.in_proj_bias=None
+            self.embed_dim=Dm; self.num_heads=NH; self.dropout=0.0
+        def forward(self,query,key,value,need_weights=False,key_padding_mask=None,attn_mask=None,average_weights=True,is_causal=False):
+            B,T,_=query.shape
+            q=self.q_proj(query).view(B,T,self.NH,self.dh).transpose(1,2)
+            k=self.k_proj(key).view(B,T,self.NH,self.dh).transpose(1,2)
+            v=self.v_proj(value).view(B,T,self.NH,self.dh).transpose(1,2)
+            a=_entmax15(q@k.transpose(-2,-1)/(self.dh**0.5))
+            o=(a@v).transpose(1,2).contiguous().reshape(B,T,-1)
+            return self.out_proj(o),None
+    for _li in range(len(model.enc.layers)):
+        model.enc.layers[_li].self_attn=EntmaxAttn(D_MODEL,8).to(DEV)
+    print(f'spattn: 已替换{len(model.enc.layers)}层self_attn为EntmaxAttn(α=1.5)',flush=True)
 if CSANC:
     for _p in model.fraw_lin.parameters(): _p.requires_grad_(False)  # 审查BLOCKER-1修复: 锚摘出optimizer后grad无主, backward无界累积+全局clip计入陈旧范数→深度梯度被单调掐死; requires_grad=False后clip干净
-_attnp=[]  # revqk: attention全参数单列wd=0组(死亡机制=wd单向压q/k范数→均匀驻点; noattn时该组为空自动退化)
+_attnp=[]  # NOWD: attention全参数wd豁免; SPATTN: 仅q/k豁免(死亡防御), v/out保留wd(过拟合防御, revqk教训)
 for _ly in model.enc.layers: _attnp+=list(_ly.self_attn.parameters())
-_grp1=[p for n,p in model.named_parameters() if not ('fraw_lin' in n and CSANC) and not (NOWD and any(p is _a for _a in _attnp))]
-if NOWD:
-    opt=torch.optim.Adam([{'params':_grp1,'weight_decay':WD},{'params':_attnp,'weight_decay':0.0}],lr=LR)
-    print(f'nowdattn: wd=0组{len(_attnp)}张量(attention全免衰减) / wd={WD}组{len(_grp1)}张量',flush=True)
+_qkp=[]
+for _ly in model.enc.layers:
+    if hasattr(_ly.self_attn,'q_proj'):
+        _qkp+=list(_ly.self_attn.q_proj.parameters())+list(_ly.self_attn.k_proj.parameters())
+_wd0=[]
+if NOWD: _wd0+=_attnp
+if SPATTN: _wd0+=_qkp
+_grp1=[p for n,p in model.named_parameters() if not ('fraw_lin' in n and CSANC) and not any(p is _a for _a in _wd0)]
+if _wd0:
+    opt=torch.optim.Adam([{'params':_grp1,'weight_decay':WD},{'params':_wd0,'weight_decay':0.0}],lr=LR)
+    print(f'wd豁免组{len(_wd0)}张量 / wd={WD}组{len(_grp1)}张量',flush=True)
 elif CSANC:
     opt=torch.optim.Adam(_grp1,lr=LR,weight_decay=WD)
 else:
