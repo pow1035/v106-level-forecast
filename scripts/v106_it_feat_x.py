@@ -24,6 +24,7 @@ HOR=30; SMOKE=os.environ.get('SMOKE')=='1'; LOOK=120
 LR=float(os.environ.get('LR','3e-4')); PAT=int(os.environ.get('PAT','6')); EPMAX=int(os.environ.get('EPMAX','40'))
 D_MODEL=int(os.environ.get('D_MODEL','512')); TAG=os.environ.get('TAG','feat1'); WD=float(os.environ.get('WD','1e-4'))
 EL=int(os.environ.get('EL','2')); DO=float(os.environ.get('DO','0.1')); SEED=int(os.environ.get('SEED','0'))
+FF=int(os.environ.get('FF','512'))  # 12-02修复: FF env此前未解析且未传入构建, nff1k筛查静默无效(bitwise=noattn基线)
 PHYS=os.environ.get('PHYS')=='1'; FEAT=os.environ.get('FEAT','1')=='1'
 ARM=os.environ.get('ARM','base')
 if SMOKE: OUT=os.environ.get('OUTDIR','/tmp')  # Windows移植: SMOKE烟测产物落OUTDIR(原硬编码/tmp在Windows=C:\tmp且未必存在)
@@ -128,6 +129,10 @@ if NOWD:
 MSTOK='mstok' in ARMLIST
 if MSTOK:
     print('ARM=mstok: ★时序表征刀 — 变量token加多尺度深度卷积bank(3/7/15/31×8滤波→GELU→时间均值池化→零init线性→512), 通道内局部形态归纳偏置; 零init残差=起点≡基线',flush=True)
+MSTOK2='mstok2' in ARMLIST
+if MSTOK2:
+    assert not MSTOK, 'mstok2 与 mstok 互斥'
+    print('ARM=mstok2: ★时序表征刀v2 — 不池化: 逐尺度conv(3/7/15/31×G8)→GELU→保持120步时间分辨率→共享Linear(120→512)零init→G求和; v1池化版与锚统计冗余(+0.0001), v2保留相位/瞬态等锚表达不了的精确时序结构',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -280,9 +285,9 @@ torch.manual_seed(SEED); np.random.seed(SEED)
 DEV=os.environ.get('DEV') or ('mps' if (not SMOKE and torch.backends.mps.is_available()) else ('cuda' if torch.cuda.is_available() else 'cpu'))  # Windows移植: DEV=cuda 环境变量生效 (Mac未设DEV时行为不变)
 print('device',DEV,flush=True)
 class ITF(nn.Module):
-    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False,mstok=False):
+    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False,mstok=False,mstok2=False):
         super().__init__()
-        self.mstok=mstok
+        self.mstok=mstok; self.mstok2=mstok2; self.L=L
         self.C=C; self.H=H; self.phys=phys; self.useF=useF
         self.embed=nn.Linear(L,D); self.fembed=nn.Linear(F,D); self.ln=nn.LayerNorm(D); self.lnf=nn.LayerNorm(D)
         if phys:  # C1机理残差解耦头: 闭环核 T̂可学习(初值16.5=开环92.4/(1+K)), α可学习(初值1=init即机理基线)
@@ -307,6 +312,11 @@ class ITF(nn.Module):
             self.ms_convs=nn.ModuleList([nn.Conv1d(1,_G,k,padding=k//2) for k in self.ms_ks])
             self.ms_out=nn.Linear(len(self.ms_ks)*_G,D)
             nn.init.zeros_(self.ms_out.weight); nn.init.zeros_(self.ms_out.bias)
+        if mstok2:  # ★v2不池化(12-02晚): 逐尺度conv→GELU→[B*C,G,L]→逐G展平进共享Linear(L→D)→G与尺度求和→token残差; 保留时间分辨率
+            _G=8; self.ms2_ks=(3,7,15,31)
+            self.ms2_convs=nn.ModuleList([nn.Conv1d(1,_G,k,padding=k//2) for k in self.ms2_ks])
+            self.ms2_proj=nn.Linear(L,D)
+            nn.init.zeros_(self.ms2_proj.weight); nn.init.zeros_(self.ms2_proj.bias)
     def forward(self,x,mask=None,ft=None):
         dev=x[:,-1,0]-x[:,-1,1]                          # 全局z单位偏差(机理核输入, WN前取出)
         mu_=x.mean(1); sd_=x.std(1,unbiased=False)
@@ -316,6 +326,14 @@ class ITF(nn.Module):
             xw=x.permute(0,2,1).reshape(-1,1,x.shape[1])
             _ms=[nn.functional.gelu(cv(xw)).mean(-1) for cv in self.ms_convs]  # torch2.6: Tensor无.gelu方法(仅函数版), 用nn.functional
             t=t+self.ms_out(torch.cat(_ms,-1).view(x.shape[0],x.shape[2],-1))
+        if self.mstok2:  # ★v2不池化: conv→GELU→[B*C,G,L]→[G*B*C,L]→共享零init Linear(L→D)→[B*C,G,D]→G求和→[B,C,D]; 时间分辨率全保留
+            xw=x.permute(0,2,1).reshape(-1,1,self.L)
+            _feats=[]
+            for cv in self.ms2_convs:
+                h=nn.functional.gelu(cv(xw))                       # [B*C,G,L]
+                h=h.permute(1,0,2).reshape(-1,self.L)              # [G*B*C,L]
+                _feats.append(self.ms2_proj(h).view(-1,x.shape[0]*x.shape[2],self.ms2_proj.out_features))  # [G,B*C,D]
+            t=t+torch.stack(_feats,0).sum((0,1)).view(x.shape[0],x.shape[2],-1)  # 审计修复: 必须对(尺度,G)两维求和, 原sum(0)留下[G,B*C,D]再view(B,C,D)元素数不匹配必崩
         if self.useF:
             tf=self.lnf(self.fembed(ft)).unsqueeze(1)    # [B,1,D] 结构化特征token
             t=torch.cat([t,tf],1)
@@ -345,7 +363,7 @@ def predict(alist,model,Fm,bs=1024):
     return np.concatenate(out)
 XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
 print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
-model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK).to(DEV)
+model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,FF=FF,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK,mstok2=MSTOK2).to(DEV)
 if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精确0→softmax(0)=均匀驻点, 梯度无法逃离=死亡螺旋; 余弦式免疫
     import torch.nn.functional as _F
     NH=8
