@@ -8,7 +8,8 @@
 # fpost臂预注册: vs v2 0.7069 门Δ>=+0.01 (贪心: 叠加在当前塔顶上) 【已裁决: 未过门, 均值0.7110 Δ=+0.0041, 披露行留档】
 # dAux臂预注册: vs v2 0.7069 门Δ>=+0.01; ★披露: 损失函数改动(偏离Mac正典纯PV-path-MSE), 单变量=训练目标对准判据(岭回归0.7507的训练条件), β=DAUX_BETA默认1为设计常数 【已裁决: 否决, 三种子-0.006/-0.022/-0.015 全负】
 # newtok臂预注册: vs v2 0.7069 门Δ>=+0.01; 单变量=run5b新13通道从78维统计摘要升格为完整120min变量token(ft不动); 依据: 诊断diag_表征线性天花板(v2表征线性上限仅0.286→深度通路才是主体→给attention直接看新通道原始曲线)
-# gatt臂预注册: vs v2 0.7069 门Δ>=+0.01; 附加验收=训后探针attention必须活着(至少一层logits std>0.01且跨样本std>0.001); 依据: diag_attention_probe(v2的q/k被wd驱动到精确0=均匀驻点死亡; softmax死亡不可逆, 余弦式按构造免疫: q/k L2归一化后范数恒1, wd压力经τ指向远离均匀)
+# gatt臂预注册: vs v2 0.7069 门Δ>=+0.01; 附加验收=训后探针attention必须活着(至少一层logits std>0.01且跨样本std>0.001); 依据: diag_attention_probe(v2的q/k被wd驱动到精确0=均匀驻点死亡; softmax死亡不可逆, 余弦式按构造免疫: q/k L2归一化后范数恒1, wd压力经τ指向远离均匀) 【已裁决: 双门FAIL, 死亡复现(权重被归零矩阵), 三形态定谳=交互贡献≤0】
+# csanc臂预注册: vs v2 0.7069 门Δ>=+0.01; 单变量=线性锚的训练方式(SGD共训→交替闭式重解); 设计缺陷依据: 同一729特征同一漂移目标, 独立闭式解=0.747-0.7507 vs fraw联合SGD版≈0.70 — 差的0.04是SGD共训(非平稳目标互追)偷走的, 线性分量永远到不了凸最优
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
 import json,time,os
@@ -104,6 +105,10 @@ if DAUX:
 GATT='gatt' in ARMLIST
 if GATT:
     print('ARM=gatt: ★余弦注意力 — L2归一化q/k + 可学习逐头温度(死亡免疫: q/k范数恒1不受wd收缩, wd经τ指向远离均匀)',flush=True)
+CSANC='csanc' in ARMLIST
+if CSANC:
+    assert 'fraw' in ARMLIST, 'csanc 需要 fraw 提供原生线性锚(Linear(NFEAT→H))'
+    print('ARM=csanc: ★交替闭式锚 — fraw线性锚每epoch对当前深度残差闭式重解(岭回归式), SGD只训深度栈',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -334,7 +339,11 @@ if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精�
     for _li in range(len(model.enc.layers)):
         model.enc.layers[_li].self_attn=CosineAttn(D_MODEL,8).to(DEV)
     print(f'gatt: 已替换{len(model.enc.layers)}层self_attn为CosineAttn (q/k/v/out各{D_MODEL}×{D_MODEL}+逐头τ)',flush=True)
-opt=torch.optim.Adam(model.parameters(),lr=LR,weight_decay=WD)
+if CSANC:
+    _anc=[p for n,p in model.named_parameters() if 'fraw_lin' in n]
+    opt=torch.optim.Adam([p for n,p in model.named_parameters() if 'fraw_lin' not in n],lr=LR,weight_decay=WD)
+else:
+    opt=torch.optim.Adam(model.parameters(),lr=LR,weight_decay=WD)
 EPOCHS=1 if SMOKE else EPMAX; BS=256
 best=-1e9; bad=0
 def val_score():
@@ -345,6 +354,28 @@ def val_score():
     a,b=pdl.mean(1),tdl.mean(1)
     s=((b-b.mean())**2).sum()
     return float(1-((a-b)**2).sum()/s)
+def csanc_solve():
+    # 交替闭式锚: 置零锚→前向取当前深度基路径→对窗口z残差做岭回归闭式解→写回fraw_lin (SGD从此不碰锚)
+    W0=model.fraw_lin.weight.data.clone(); b0=model.fraw_lin.bias.data.clone()
+    model.fraw_lin.weight.data.zero_(); model.fraw_lin.bias.data.zero_()
+    outs=[]
+    with torch.no_grad():
+        for k in range(0,len(AT),1024):
+            X=torch.from_numpy(XT[k:k+1024]).to(DEV); M=torch.from_numpy(MT[k:k+1024]).to(DEV); Fb=torch.from_numpy(Ftr[k:k+1024]).to(DEV)
+            outs.append(model(X,M,Fb)[:,:,0].cpu().numpy())
+    model.fraw_lin.weight.data.copy_(W0); model.fraw_lin.bias.data.copy_(b0)
+    base=np.concatenate(outs,0)
+    sdw=XT[:,:,0].astype(np.float64).std(1)+1e-6
+    T=(YT[:,:,0].astype(np.float64)-base.astype(np.float64))/sdw[:,None]
+    X=Ftr.astype(np.float64); Xm=X.mean(0); Tm=T.mean(0); Xc=X-Xm; Tc=T-Tm
+    A=Xc.T@Xc/len(X)+1.0*np.eye(NFEAT)
+    W=np.linalg.solve(A,(Xc.T@Tc)/len(X))
+    bias=Tm-Xm@W
+    with torch.no_grad():
+        model.fraw_lin.weight.copy_(torch.from_numpy(W.T.astype(np.float32)))
+        model.fraw_lin.bias.copy_(torch.from_numpy(bias.astype(np.float32)))
+if CSANC:
+    csanc_solve()  # 初始解: 模型起点=闭式线性最优+未训练深度栈
 for ep in range(EPOCHS):
     te=time.time(); tl=0.0
     perm=np.random.permutation(len(AT))
@@ -358,6 +389,7 @@ for ep in range(EPOCHS):
         opt.zero_grad(); loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(),1.0)
         opt.step(); tl+=float(loss.detach())*len(sel)
+    if CSANC: csanc_solve()  # epoch末先重解锚, val与checkpoint都反映已解状态
     v=val_score()
     mark=''
     if v>best: best=v; bad=0; torch.save(model.state_dict(),f'{OUT}/itrfeat_{TAG}.pt'); mark=' ★'
