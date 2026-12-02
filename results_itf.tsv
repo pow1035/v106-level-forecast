@@ -15,3 +15,4 @@ itfhq_q0_s0	消融:关qteach(HQRY=1)	设计	0.7425309	−0.0299	vs itfhq_s0配�
 itfhq_nofloor_s0	消融:拆地板(第4格,FORCEHQ)	设计	0.7366518	−0.0357	vs itfhq_s0配对; 地板=最大单组分+0.0357, f2d先例在查询读出形态复现; 2×2矩阵闭合
 itfhq_nofeat_s0(tp)	消融:拆特征token(test域定价,ckpt重出)	设计	0.7313669	−0.0410	vs itfhq_s0配对CI跨零(6块分辨率); test域组分定价+0.041
 itffloor_s0(tp)	消融:线性残差头替代查询读出(test域定价,ckpt重出)	设计	0.7377250	−0.0347	vs itfhq_s0配对; test域读出机制定价+0.0347
+itfspa_s0	架构创新:FAiT(I−A)V谱门控	设计	0.7649624	−0.0074	gh激活[0.44,0.59]非零但净负, CI跨零; 高通分量与地板争抢方差份额(预注册风险⑤b兑现); 设计层封卷, gh范数已落盘
