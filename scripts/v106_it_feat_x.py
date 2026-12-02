@@ -145,6 +145,14 @@ HYFT='hyft' in ARMLIST
 if HYFT:
     assert FEAT, 'hyft 需要特征token'
     print('ARM=hyft: ★混合注意力刀 — var token对特征token内容8组K/V交叉检索(零init输出投影=起点≡基线); 依据: NeurIPS2024 self-attention弱/cross-attention有价值 + 729维特征从未被深度路径非线性使用',flush=True)
+HYFT2='hyft2' in ARMLIST
+if HYFT2:
+    assert FEAT and not HYFT, 'hyft2 需要 feat 且与 hyft 互斥'
+    print('ARM=hyft2: ★混合注意力刀v2(尸检修复) — hy_o改随机init+标量门g零init在外(x+g·F(x), 门豁免wd); 修复: 零init矩阵层窒息上游(链式dL/dhy_q=hy_oᵀ·(·)=0)+耦合Adam-wd碾压→v1分支死产(权重1.67→1e-6), 裁决作废重测',flush=True)
+MSTOK3='mstok3' in ARMLIST
+if MSTOK3:
+    assert not (MSTOK or MSTOK2), 'mstok3 与 mstok/mstok2 互斥'
+    print('ARM=mstok3: ★时序表征刀v3(尸检修复) — 不池化conv+随机init线性+标量门在外; 修复同hyft2: mstok/mstok2的conv被冷启动绞杀(1.67→0.001), 旧裁决作废重测',flush=True)
 RFFA='rffa' in ARMLIST
 RDIM=int(os.environ.get('RDIM','256'))
 if RFFA:
@@ -336,9 +344,9 @@ torch.manual_seed(SEED); np.random.seed(SEED)
 DEV=os.environ.get('DEV') or ('mps' if (not SMOKE and torch.backends.mps.is_available()) else ('cuda' if torch.cuda.is_available() else 'cpu'))  # Windows移植: DEV=cuda 环境变量生效 (Mac未设DEV时行为不变)
 print('device',DEV,flush=True)
 class ITF(nn.Module):
-    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False,mstok=False,mstok2=False,hyft=False,rffa=False,rdim=0):
+    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False,mstok=False,mstok2=False,hyft=False,rffa=False,rdim=0,mstok3=False,hyft2=False):
         super().__init__()
-        self.mstok=mstok; self.mstok2=mstok2; self.hyft=hyft; self.rffa=rffa; self.L=L
+        self.mstok=mstok; self.mstok2=mstok2; self.hyft=hyft; self.rffa=rffa; self.mstok3=mstok3; self.hyft2=hyft2; self.L=L
         self.C=C; self.H=H; self.phys=phys; self.useF=useF
         self.embed=nn.Linear(L,D); self.fembed=nn.Linear(F,D); self.ln=nn.LayerNorm(D); self.lnf=nn.LayerNorm(D)
         if phys:  # C1机理残差解耦头: 闭环核 T̂可学习(初值16.5=开环92.4/(1+K)), α可学习(初值1=init即机理基线)
@@ -380,6 +388,17 @@ class ITF(nn.Module):
             self.hy_q=nn.Linear(D,D); self.hy_k=nn.Linear(D,self.hy_G*D); self.hy_v=nn.Linear(D,self.hy_G*D)
             self.hy_o=nn.Linear(D,D)
             nn.init.zeros_(self.hy_o.weight); nn.init.zeros_(self.hy_o.bias)
+        if hyft2:  # ★v2尸检修复(12-02晚): 门在外模式——hy_o随机init(不再零init窒息上游), 标量门hy_g零init, out=g·hy_o(u);
+            # g梯度<dL/dt,hy_o(u)>≠0恒真→g先开路→上游解窒息; g豁免wd; 起点等价: g=0→输出0≡基线
+            self.hy_G=8; self.ln_hy=nn.LayerNorm(D)
+            self.hy_q=nn.Linear(D,D); self.hy_k=nn.Linear(D,self.hy_G*D); self.hy_v=nn.Linear(D,self.hy_G*D)
+            self.hy_o=nn.Linear(D,D)
+            self.hy_g=nn.Parameter(torch.zeros(1))
+        if mstok3:  # ★v3尸检修复: conv随机init+线性随机init+标量门ms_g零init在外(同hyft2模式); 不池化保时间分辨率
+            _G=8; self.ms3_ks=(3,7,15,31)
+            self.ms3_convs=nn.ModuleList([nn.Conv1d(1,_G,k,padding=k//2) for k in self.ms3_ks])
+            self.ms3_out=nn.Linear(L,D)
+            self.ms3_g=nn.Parameter(torch.zeros(1))
     def forward(self,x,mask=None,ft=None):
         dev=x[:,-1,0]-x[:,-1,1]                          # 全局z单位偏差(机理核输入, WN前取出)
         mu_=x.mean(1); sd_=x.std(1,unbiased=False)
@@ -404,6 +423,21 @@ class ITF(nn.Module):
             vh=self.hy_v(tfv).view(x.shape[0],self.hy_G,-1)              # [B,G,D]
             ag=torch.softmax(qh@kh.transpose(1,2)/(t.shape[-1]**0.5),-1) # [B,C,G]
             t=t+self.hy_o(ag@vh)
+        if self.mstok3:  # ★v3门在外: conv→GELU→[G*B*C,L]→随机init Linear(L→D)→门控求和→token残差
+            xw=x.permute(0,2,1).reshape(-1,1,self.L)
+            _feats=[]
+            for cv in self.ms3_convs:
+                h=nn.functional.gelu(cv(xw))
+                h=h.permute(1,0,2).reshape(-1,self.L)
+                _feats.append(self.ms3_out(h).view(-1,x.shape[0]*x.shape[2],self.ms3_out.out_features))
+            t=t+self.ms3_g*torch.stack(_feats,0).sum((0,1)).view(x.shape[0],x.shape[2],-1)
+        if self.hyft2 and self.useF:  # ★v2门在外: 检索分支随机init, 标量门零init
+            tfv=self.lnf(self.fembed(ft))
+            qh=self.hy_q(self.ln_hy(t))
+            kh=self.hy_k(tfv).view(x.shape[0],self.hy_G,-1)
+            vh=self.hy_v(tfv).view(x.shape[0],self.hy_G,-1)
+            ag=torch.softmax(qh@kh.transpose(1,2)/(t.shape[-1]**0.5),-1)
+            t=t+self.hy_g*self.hy_o(ag@vh)
         if self.useF:
             tf=self.lnf(self.fembed(ft)).unsqueeze(1)    # [B,1,D] 结构化特征token
             t=torch.cat([t,tf],1)
@@ -439,7 +473,7 @@ def predict(alist,model,Fm,bs=1024):
     return np.concatenate(out)
 XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
 print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
-model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,FF=FF,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK,mstok2=MSTOK2,hyft=HYFT,rffa=RFFA,rdim=(RDIM if RFFA else 0)).to(DEV)
+model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,FF=FF,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK,mstok2=MSTOK2,hyft=HYFT,rffa=RFFA,rdim=(RDIM if RFFA else 0),mstok3=MSTOK3,hyft2=HYFT2).to(DEV)
 if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精确0→softmax(0)=均匀驻点, 梯度无法逃离=死亡螺旋; 余弦式免疫
     import torch.nn.functional as _F
     NH=8
@@ -538,6 +572,7 @@ _wd0=[]
 if NOWD: _wd0+=_attnp
 if SPATTN: _wd0+=_qkp
 if GRA: _wd0+=[p for n,p in model.named_parameters() if '.gate' in n]  # 仅门豁免wd; attention本体保留wd(过拟合防御)
+if HYFT2 or MSTOK3: _wd0+=[p for n,p in model.named_parameters() if n.endswith('_g')]  # 标量门豁免wd(防压死, 同gra模式)
 _grp1=[p for n,p in model.named_parameters() if not ('fraw_lin' in n and CSANC) and not any(p is _a for _a in _wd0)]
 if _wd0:
     opt=torch.optim.Adam([{'params':_grp1,'weight_decay':WD},{'params':_wd0,'weight_decay':0.0}],lr=LR)
