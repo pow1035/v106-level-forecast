@@ -19,7 +19,11 @@
 # rffa臂预注册(12-02晚·闭式锚非线性升级刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 单变量=闭式锚解空间[729→729+256RFF](随机傅里叶特征固定映射, 种子相关不训练, σ带宽4候选val闭式解自动选定); 依据: SGD容量三刀全灭(mstok/nel3/nlr3=饱和是SGD不可及的非线性), 闭式路径每次精确交付→把RBF核岭回归装进ITF(Deep hybrid neural-kernel networks同构; RFF-KRR ICML2017保证); 锚仍requires_grad=False+每epoch交替重解(五bug教训全适用)【已裁决: FAIL −0.0119, 核非线性无泛化价值】
 # r5f臂预注册(12-02深夜·信息杠杆刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 单变量=run5b全部55ch(去重vs run1宇宙21ch)×6统计入ft→闭式锚解空间扩容(~729→933), 温度通道首次进入特征宇宙;
 # 依据: 尸检后确认缺口=信息缺口, 而温度通道(oracle 0.8232宇宙的核心成分)就在本地run5b_data.npz中, r5b只用了13条新通道, 其余从未被使用; 锚闭式解直接消化新维度(无SGD陷阱), 交替重解照旧
-# gra臂预注册(12-02晚·门控残差注意力, 用户硬约束"必须有attention"): 非劣性门 Δ>=-0.003 vs gza2; 设计=原标准MHA保留+逐层×逐头零init门乘attention输出(起点≡无注意力行为; 门梯度<dL/dout,attn>恒非零→有用才开, ReZero/LayerScale原理); 门豁免wd(防压死), attention本体保留wd(防过拟合, revqk教训); 训后读门值=attention是否挣到存在证据; 战略=让attention以诚实受控形式留在正典
+# gra臂预注册(12-02晚·门控残差注意力, 用户硬约束"必须有attention"): 非劣性门 Δ>=-0.003 vs gza2; 设计=原标准MHA保留+逐层×逐头零init门乘attention输出(起点≡无注意力行为; 门梯度<dL/dout,attn>恒非零→有用才开, ReZero/LayerScale原理); 门豁免wd(防压死), attention本体保留wd(防过拟合, revqk教训); 训后读门值=attention是否挣到存在证据; 战略=让attention以诚实受控形式留在正典【已裁决: 非劣PASS −0.0016, 门≈0.002关闭】
+# pcattn臂预注册(12-02深夜·PV中心化物理拓扑注意力, 用户指令"改attention"): 双门=非劣Δ>=-0.003 / 增益Δ>=+0.005且≥2/3正 vs gza2;
+# 设计=拓扑对齐读出通路: head只读PV token→旧活attention有害机制假设=解释通道互相污染(它们内容不经head直接影响输出);
+# 拓扑: PV行→全允许(目标聚合一切解释源) | 其他变量行→{自己,PV,特征token}(物理因果: 流量阀位→液位, 液位→操作反馈) | 特征token行→仅自己(已有fhead独立读出);
+# 配套防过拟合: attention权重dropout=0.4 + q/k wd豁免保活 + v/out保留wd(revqk/spattn教训); 附加验收=探针attention活着且拓扑服从(mask外权重=0)
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
 import json,time,os
@@ -164,6 +168,10 @@ GRA='gra' in ARMLIST
 if GRA:
     assert not (GATT or NOATTN or NOWD or SPATTN), 'gra 与其他attention替换臂互斥'
     print('ARM=gra: ★门控残差注意力 — 原MHA保留+逐层×逐头零init门(起点≡无注意力, 有用才开); 门豁免wd; 非劣性门Δ>=-0.003',flush=True)
+PCATTN='pcattn' in ARMLIST
+if PCATTN:
+    assert not (GATT or NOATTN or NOWD or SPATTN or GRA), 'pcattn 与其他attention臂互斥'
+    print('ARM=pcattn: ★PV中心化物理拓扑注意力 — PV行看全部/其他变量行看{自己,PV,ft}/ft行自环; attn-dropout0.4; q/k免wd',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -581,6 +589,34 @@ if GRA:  # ★门控残差注意力: 包装原MHA, 输出乘零init逐头门; �
     for _li in range(len(model.enc.layers)):
         model.enc.layers[_li].self_attn=GatedAttn(model.enc.layers[_li].self_attn,NH_).to(DEV)
     print(f'gra: 已包装{len(model.enc.layers)}层self_attn为零init门控(逐头门{NH_}×{len(model.enc.layers)}=2*{NH_}参数, wd豁免)',flush=True)
+if PCATTN:  # ★PV中心化物理拓扑注意力: 拓扑mask+attn权重dropout0.4; q/k wd豁免(经SPATTN同款_qkp机制); 属性合同=CosineAttn全集+in_proj_bias=None禁fast path(gra教训)
+    _C_=len(CH)
+    class PVCAttn(nn.Module):
+        def __init__(self,Dm,NH,C):
+            super().__init__()
+            self.q_proj=nn.Linear(Dm,Dm); self.k_proj=nn.Linear(Dm,Dm); self.v_proj=nn.Linear(Dm,Dm); self.out_proj=nn.Linear(Dm,Dm)
+            self.NH=NH; self.dh=Dm//NH; self.C=C
+            self.adrop=nn.Dropout(0.4)  # attention权重dropout(训练期), 防活attention过拟合(revqk/spattn教训)
+            self.batch_first=True; self._qkv_same_embed_dim=True; self.in_proj_weight=None; self.in_proj_bias=None
+            self.embed_dim=Dm; self.num_heads=NH; self.dropout=0.0
+        def forward(self,query,key,value,need_weights=False,key_padding_mask=None,attn_mask=None,average_weights=True,is_causal=False):
+            B,T,_=query.shape
+            q=self.q_proj(query).view(B,T,self.NH,self.dh).transpose(1,2)
+            k=self.k_proj(key).view(B,T,self.NH,self.dh).transpose(1,2)
+            v=self.v_proj(value).view(B,T,self.NH,self.dh).transpose(1,2)
+            lg=q@k.transpose(-2,-1)/(self.dh**0.5)
+            m=torch.zeros(T,T,device=lg.device,dtype=torch.bool)
+            m[0,:]=True                                  # PV行: 聚合全部(目标读一切解释源)
+            m[1:self.C,0]=True; m[1:self.C,self.C]=True  # 其他变量行: {PV, 特征token(last)}
+            m[torch.arange(T),torch.arange(T)]=True      # 全部行: 自环
+            lg=lg.masked_fill(~m,-1e9)
+            a=torch.softmax(lg,-1)
+            a=self.adrop(a)
+            o=(a@v).transpose(1,2).contiguous().reshape(B,T,-1)
+            return self.out_proj(o),None
+    for _li in range(len(model.enc.layers)):
+        model.enc.layers[_li].self_attn=PVCAttn(D_MODEL,8,_C_).to(DEV)
+    print(f'pcattn: 已替换{len(model.enc.layers)}层self_attn为PVCAttn(PV中心拓扑+attn-dropout0.4)',flush=True)
 if CSANC:
     for _p in model.fraw_lin.parameters(): _p.requires_grad_(False)  # 审查BLOCKER-1修复: 锚摘出optimizer后grad无主, backward无界累积+全局clip计入陈旧范数→深度梯度被单调掐死; requires_grad=False后clip干净
 _attnp=[]  # NOWD: attention全参数wd豁免; SPATTN: 仅q/k豁免(死亡防御), v/out保留wd(过拟合防御, revqk教训)
@@ -591,7 +627,7 @@ for _ly in model.enc.layers:
         _qkp+=list(_ly.self_attn.q_proj.parameters())+list(_ly.self_attn.k_proj.parameters())
 _wd0=[]
 if NOWD: _wd0+=_attnp
-if SPATTN: _wd0+=_qkp
+if SPATTN or PCATTN: _wd0+=_qkp  # q/k免wd保活(spattn/pcattn), v/out保留wd(过拟合防御)
 if GRA: _wd0+=[p for n,p in model.named_parameters() if '.gate' in n]  # 仅门豁免wd; attention本体保留wd(过拟合防御)
 # ★尸检二次修复(12-02晚): 标量门豁免不够——g开路前分支体梯度精确为0, 耦合Adam把wd梯度归一化成每步~lr恒速碾压→分支体在冷启动窗口被灭(hyft2_s0实测hy_o.weight→0)。
 # 根治=分支体+门全部wd豁免: grad=0时Adam完全不更新→分支体冻结在init等门开, 门开后真实梯度流动。此机制也解释最初q/k→精确0死亡(同型wd归一化碾压)。
