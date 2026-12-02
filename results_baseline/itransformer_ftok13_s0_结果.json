@@ -1,0 +1,141 @@
+{
+ "model": "itransformer 12ch+ftok s0",
+ "seed": 0,
+ "n": 20152,
+ "mean_dy30_R2": 0.5705554346926605,
+ "dy30_RMSE": 0.11137804027627272,
+ "dy30_MAE": 0.07921984071872319,
+ "best_val_mean_dy30_R2": 0.45802486402632214,
+ "best_ep": 7,
+ "train_seconds": 22.4,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.008549,
+   "val_mean_dy30_R2": 0.381
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.006658,
+   "val_mean_dy30_R2": 0.4285
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.006316,
+   "val_mean_dy30_R2": 0.4511
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.006179,
+   "val_mean_dy30_R2": 0.4498
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.006112,
+   "val_mean_dy30_R2": 0.4538
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.006091,
+   "val_mean_dy30_R2": 0.4561
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.006082,
+   "val_mean_dy30_R2": 0.458
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.006066,
+   "val_mean_dy30_R2": 0.4575
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.006069,
+   "val_mean_dy30_R2": 0.4573
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.006065,
+   "val_mean_dy30_R2": 0.4575
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.006064,
+   "val_mean_dy30_R2": 0.4576
+  }
+ ],
+ "config": {
+  "lr": 0.0001,
+  "lradj": "type1",
+  "patience": 4,
+  "epmax": 30,
+  "d_model": 128,
+  "d_ff": 128,
+  "e_layers": 2,
+  "n_heads": 8,
+  "bs": 512,
+  "wd": 0.0001,
+  "look": 120,
+  "hor": 30,
+  "loss_mode": "mse_on_pv_zspace_path30 (仅PV)",
+  "feat_token": {
+   "n_var_tokens": 12,
+   "n_feat_tokens": 1,
+   "mechanism": "LoopFormer v2 同源: fembed+lnf+cat (L206/L224)",
+   "fembed": "nn.Linear(66→d_model) + LayerNorm (LayerNorm 在 Linear 后, 对齐参考 L224)",
+   "stats": "last, d15, d30, d60, m30, s30 (每通道; 通道=7基础+4机理, 不含dPV)",
+   "stats_def": "d*=(last−x[-16/-31/-61])/15/30/60 (每分钟速率); m30/s30=x[-31:]均值/总体std(ddof=0)",
+   "stats_space": "全局z空间窗口统计 → per-stat train 锚 z-score; 对物理统计等价 (正系数仿射), json披露",
+   "stat_norm_mu_head": [
+    -0.005,
+    -0.0051,
+    0.0121,
+    0.009,
+    0.0099,
+    0.0052
+   ],
+   "stat_norm_sd_head": [
+    0.9951,
+    0.9962,
+    0.9463,
+    0.9653,
+    0.9795,
+    0.9673
+   ],
+   "token_out": "projection 输出丢弃 (同 LoopFormer), 仅作 encoder 上下文"
+  },
+  "channels": [
+   "2203_LIC_1019B.PV",
+   "2203_LIC_1019B.SV",
+   "2203_LIC_1019B.MV",
+   "2203_FT_1040.PV",
+   "2203_FIC_1009.PV",
+   "2203_FT_1037.PV",
+   "2203_TIC_1285.PV",
+   "mech_dev",
+   "mech_u",
+   "mech_devI9",
+   "mech_devI18",
+   "mech_dPV"
+  ],
+  "provenance": "13tok = 12ch 基底 + 特征 token; 其余冻结=首批97dae0a配置; 预注册: 3种子(0,1,2) ΔR²(13tok−12ch) >= +0.01 → 正结果"
+ },
+ "tag": "itransformer_ftok13_s0",
+ "total_seconds": 27.1,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV",
+  "mech_dev",
+  "mech_u",
+  "mech_devI9",
+  "mech_devI18",
+  "mech_dPV"
+ ],
+ "mean_dy30_R2_mp32": 0.570555434828627
+}
