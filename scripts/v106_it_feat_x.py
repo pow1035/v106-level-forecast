@@ -144,6 +144,24 @@ if 'e1b' in ARMLIST:
             print(f'E1b特征总维数 {E1B["F"].shape[1]}',flush=True)
         return E1B['F'][np.asarray(alist)].astype(np.float32)
     Ftr=np.concatenate([Ftr,_ext_e1b(AT)],1); Fva=np.concatenate([Fva,_ext_e1b(AV)],1); Fte=np.concatenate([Fte,_ext_e1b(A)],1)
+if 'r5b' in ARMLIST:
+    print('ARM=r5b: +run5b 新通道×6统计 (55ch宇宙增量)',flush=True)
+    _D5b=np.load(os.path.join(os.path.dirname(os.environ.get('DATA','/tmp/v106_run1_data.npz')),'run5b_data.npz'), allow_pickle=True)
+    _c5=[str(c) for c in _D5b['cols']]
+    _D3h=np.load(os.path.join(os.path.dirname(os.environ.get('DATA','/tmp/v106_run1_data.npz')),'v106_run3_data.npz'), allow_pickle=True)
+    _have=set(str(c) for c in _D3h['cols'])
+    _newc=[c for c in _c5 if c not in _have]
+    print(f'  新通道 {len(_newc)}: {_newc}',flush=True)
+    def _ext_r5b(alist):
+        fs=[]
+        for c in _newc:
+            a=_D5b[c].astype(np.float32)
+            w=sliding_window_view(a,121)[np.asarray(alist)-120].astype(np.float32)
+            last=w[:,-1]
+            fs+=[last,(last-w[:,-16])/15,(last-w[:,-31])/30,(last-w[:,-61])/60,w[:,-31:].mean(1),w[:,-31:].std(1)]
+            del w
+        return np.stack(fs,axis=1).astype(np.float32)
+    Ftr=np.concatenate([Ftr,_ext_r5b(AT)],1); Fva=np.concatenate([Fva,_ext_r5b(AV)],1); Fte=np.concatenate([Fte,_ext_r5b(A)],1)
 fm,fs_=Ftr.mean(0),Ftr.std(0)+1e-6
 Ftr=((Ftr-fm)/fs_).astype(np.float32); Fva=((Fva-fm)/fs_).astype(np.float32); Fte=((Fte-fm)/fs_).astype(np.float32)
 TEACH=os.environ.get('TEACH')=='1'

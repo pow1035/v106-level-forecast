@@ -5,12 +5,14 @@
 # =============================================================================
 import numpy as np, json, time
 t0 = time.time()
-R5B  = '/tmp/v106_newresearch/run5/run5b_data.npz'
-R5   = '/tmp/v106_newresearch/run5/run5_data.npz'
-R4D  = '/tmp/v106_run4d_data.npz'
-R3   = '/tmp/v106_run3_data.npz'
-WS   = '/tmp/v106_widescan/aligned_162k.npz'
-ANCH = '/Users/c/Desktop/v106 new/v1切分/时序大模型_test_v1/timesfm3_run2_all.npz'
+# Windows 移植: 全部路径支持环境变量覆盖 (Mac 默认值不变)
+DATA = os.environ.get('DATA_DIR', '/tmp/v106_newresearch/run5')
+R5B  = os.environ.get('R5B',  f'{DATA}/run5b_data.npz')
+R5   = os.environ.get('R5',   f'{DATA}/run5_data.npz')
+R4D  = os.environ.get('R4D',  '/tmp/v106_run4d_data.npz')
+R3   = os.environ.get('R3',   '/tmp/v106_run3_data.npz')
+WS   = os.environ.get('WS',   '/tmp/v106_widescan/aligned_162k.npz')
+ANCH = os.environ.get('ANCH', '/Users/c/Desktop/v106 new/v1切分/时序大模型_test_v1/timesfm3_run2_all.npz')
 MV1  = '2203_LIC_1019_SPLIT.MV1'
 
 results = []
