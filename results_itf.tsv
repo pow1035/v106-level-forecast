@@ -5,3 +5,6 @@ e1run5b_s2	同上种子配对	设计	0.6841511	+0.0160	vs w_r1_s2; 3/3同向PASS
 e1run5b_ens3	三种子等权集成(无选型,部署行)	设计	0.7092826	—	超全部单种子; 单次test读数已披露
 itffloor_s0	R729r斜坡地板+零初始化残差头(变量token线性读出)	设计	None(判死)	—	val门拦截: best_val 0.739664<0.7416205, test未读; 证据=ITF-ctrl读出弱于expAB证据链预测
 itfhq_s0	HQRY逐horizon查询+教师条件化+R729r地板(encoder内部机制)	设计	0.7723936	+0.0231	vs born floor配对; CI跨零GRAY→补种子; 超0.7531原纪录→待s1/s2+独立审计确认
+itfhq_s1	HQRY+教师条件化+R729r地板	设计	0.7641631	+0.0149	vs floor配对; 3/3同向第2种子
+itfhq_s2	同上	设计	0.7704160	+0.0211	vs floor配对; 3/3同向第3种子, mean 0.7690±0.0035
+itfhq_ens3	三种子等权集成(部署行前身,无选型)	设计	0.7736038	—	超旧裸融合0.7661; 单次test读数披露
