@@ -1,0 +1,10 @@
+{
+ "model": "LoopFormer(L1M0R1) (d512, INTG=0, FEATSET=all126, MTAUX=0.3, 9通道, 语义修复版, HGBT=1v2-ABTree(树列禁入fembed,λ门斜坡单通道))",
+ "note": "vs 冠军0.5636/机理ridge 0.6730",
+ "n": 20152,
+ "mean_dy30_R2": 0.7366681570566449,
+ "delta_R2_h30": 0.5615596252989192,
+ "dy30_MAE": 0.06561895946181222,
+ "dy30_RMSE": 0.08721630950592113,
+ "train_min": 959.2
+}

@@ -8,9 +8,9 @@
 ### A 区主行正典（单模型行）
 | 臂 | test (3种子) | val | 判决 | 配方 |
 |---|---|---|---|---|
-| **LoopFormer-AB**（expAB：逐horizon条件化查询×patch轴） | s0 0.7480 / s1 0.7476 / s2 0.7423 | s0 0.7390 / s1 0.7366 / s2 0.7390 | **wave-2 通过**（test 2/2 同向 s1 CI排零；blk36 +0.0165；h30 −0.06 让位已披露） | `scripts/v106_loopformer_expab.py` |
+| **LoopFormer-AB**（expAB：逐horizon条件化查询×patch轴，**正典主行**） | s0 0.7480 / s1 0.7476 / s2 0.7423（**均值 0.7460±0.003**） | 3种子均值 0.7382 | **wave-2 通过，3/3 test 同向**（Δ +0.0187/+0.0141/+0.0095 vs 同种子 ctrl 0.7293/0.7335/0.7328，ctrl 均值 0.7319；s0 val CI 与 s1 test CI 各自排零；池化 CI 受块间异质性边缘跨零——正典行以方向一致性+分种子排零立论） | `scripts/v106_loopformer_expab.py` |
 | **hgbt1v2**（树λ门斜坡，树列禁入fembed） | s0 **0.7531（项目单模型历史新高）** / s1 0.7283 | s0 0.7499 / s1 **0.7548（val新高）** | 存活线 2/2 通过；**val 硬柱**（双CI排零）/ **test 弱柱**（池化CI跨零）；λ 0.955/1.18 全开 | `scripts/v106_loopformer_hgbt1v2.py` |
-| **ABTree**（expAB×树λ门 三层级同网，架构创新臂） | s0 0.7419 | **s0 0.7577（val再破新高）** | s0: vs expAB Δval **+0.0187** ✓ / Δtest −0.0061；s1 判决今晚出 | `scripts/v106_loopformer_abtree.py` |
+| **ABTree**（expAB×树λ门 三层级同网，架构创新臂） | s0 0.7419 / s1 0.7367 | **s0 0.7577 / s1 0.7523** | **val系臂**（2种子：vs expAB Δval +0.0187/+0.0157 2/2 正，Δtest −0.0061/−0.0109 2/2 负 → 组合增益 test 域未实证；**边界条件：val 可加 ≠ test 可加**） | `scripts/v106_loopformer_abtree.py` |
 | mret5（两段式检索） | 2/2 种子正小（+0.005/+0.003） | s0 +0.0106 | solo 判死；**集成成员资格保留**（err corr 0.912） | `scripts/v106_loopformer_slope.py` |
 
 **关键负结果（Windows 不要再走这些路）**：直喂特征（view1/mret3b）、naive 残差叠加、无门注入（hgbt1v1 泄漏形态）——"无门直加→val↑test崩"家族六案全部判死。**消费者家族错配**：同一特征空间 HGB 树 +0.024 / MLP 头 −0.02~−0.08，平滑 MLP 族消费不了轴对齐条件结构。
