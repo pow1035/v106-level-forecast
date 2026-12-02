@@ -11,6 +11,9 @@
 # gatt臂预注册: vs v2 0.7069 门Δ>=+0.01; 附加验收=训后探针attention必须活着(至少一层logits std>0.01且跨样本std>0.001); 依据: diag_attention_probe(v2的q/k被wd驱动到精确0=均匀驻点死亡; softmax死亡不可逆, 余弦式按构造免疫: q/k L2归一化后范数恒1, wd压力经τ指向远离均匀) 【已裁决: 双门FAIL, 死亡复现(权重被归零矩阵), 三形态定谳=交互贡献≤0】
 # csanc臂预注册: vs v2 0.7069 门Δ>=+0.01; 单变量=线性锚的训练方式(SGD共训→交替闭式重解); 设计缺陷依据: 同一729特征同一漂移目标, 独立闭式解=0.747-0.7507 vs fraw联合SGD版≈0.70 — 差的0.04是SGD共训(非平稳目标互追)偷走的, 线性分量永远到不了凸最优 【已裁决: 三种子0.50-0.56横盘阵亡, 且暴露更深层bug——见gza】
 # gza臂预注册: vs v2 0.7069 门Δ>=+0.01; 单变量=锚的加法不再乘窗口sd_w(全局z直加); 设计缺陷依据: 窗口sd逐样本剧变(0.05~0.5), ×sd_w把线性可解的岭回归目标变成被1/sdw随机放大的非线性目标→fraw从构造上不可能表达岭回归解; 残差锚本不该拖入窗口z语义(×sd_w是绝对液位重接的约定, 残差无窗口量纲)
+# noattn臂预注册(12-02晚·归因刀, gza2塔顶0.7670之上): 非增益门=归因判据 — 均值|Δ|<0.005→当前attention在干净锚基座贡献≈0(深度+0.016全来自token内FFN, encoder创新需另起炉灶); Δ≤-0.005→当前attention有真实贡献(复活头寸=|Δ|), 创新方向=增强而非替换; 单变量=self_attn→恒等(输出全零, FFN全保留, token零交换)
+# revqk臂预注册(12-02晚·复活刀): vs gza2 0.7670 门Δ>=+0.005; 附加验收=训后探针attention活着(logits std>0.05且q范数>1); 单变量=attention全部参数weight_decay=0(死亡机制=q/k被wd单向压至精确0→softmax(0)=均匀驻点不可逃, gatt死亡复现在案)
+# mstok臂预注册(12-02晚·时序表征刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3种子为正; 单变量=变量token分词器加多尺度深度卷积 bank(k∈{3,7,15,31}×G8→GELU→时间池化→零init线性→512); 依据=noattn归因刀(混合≈0, 深度+0.016全在token内FFN→瓶颈=每通道单把Linear(120→512)静态投影, 时窗局部形态无归纳偏置; PatchTST同型论据); 零init残差=起点≡基线逐位, conv bank创建于共享模块之后(RNG配对)
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
 import json,time,os
@@ -23,7 +26,7 @@ D_MODEL=int(os.environ.get('D_MODEL','512')); TAG=os.environ.get('TAG','feat1');
 EL=int(os.environ.get('EL','2')); DO=float(os.environ.get('DO','0.1')); SEED=int(os.environ.get('SEED','0'))
 PHYS=os.environ.get('PHYS')=='1'; FEAT=os.environ.get('FEAT','1')=='1'
 ARM=os.environ.get('ARM','base')
-if SMOKE: OUT='/tmp'
+if SMOKE: OUT=os.environ.get('OUTDIR','/tmp')  # Windows移植: SMOKE烟测产物落OUTDIR(原硬编码/tmp在Windows=C:\tmp且未必存在)
 TGT=os.environ.get('TGT','2203_LIC_1019B.PV')
 CHS_=os.environ.get('CH')
 CH=([TGT]+[c.strip() for c in CHS_.split(',')]) if CHS_ else [TGT,'2203_LIC_1019B.SV','2203_FT_1040.PV','2203_TIC_1285.PV','2203_FIC_1009.PV']
@@ -114,6 +117,17 @@ CSANC_RESOLVE_EVERY=int(os.environ.get('CSANC_RESOLVE_EVERY','1'))  # 每K个epo
 if CSANC:
     assert 'fraw' in ARMLIST, 'csanc 需要 fraw 提供原生线性锚(Linear(NFEAT→H))'
     print(f'ARM=csanc: ★交替闭式锚 — 初始闭式解+每{CSANC_RESOLVE_EVERY or "∞(冻结)"}epoch对当前深度残差重解(岭回归式), SGD只训深度栈',flush=True)
+NOATTN='noattn' in ARMLIST
+NOWD='nowdattn' in ARMLIST
+if NOATTN:
+    assert not GATT, 'noattn 与 gatt 互斥(替换对象都是self_attn)'
+    print('ARM=noattn: ★归因刀 — self_attn→恒等(输出全零, FFN全保留, token间零交换); 测当前attention在干净锚基座上的真实贡献',flush=True)
+if NOWD:
+    assert not NOATTN, 'nowdattn 需要真实attention在场'
+    print('ARM=nowdattn: ★复活刀 — attention全部参数wd=0; 依据: q/k被wd单向压至精确0=均匀驻点死亡(gatt死亡复现在案), 摘除压力看交互是否自发挣值',flush=True)
+MSTOK='mstok' in ARMLIST
+if MSTOK:
+    print('ARM=mstok: ★时序表征刀 — 变量token加多尺度深度卷积bank(3/7/15/31×8滤波→GELU→时间均值池化→零init线性→512), 通道内局部形态归纳偏置; 零init残差=起点≡基线',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -266,8 +280,9 @@ torch.manual_seed(SEED); np.random.seed(SEED)
 DEV=os.environ.get('DEV') or ('mps' if (not SMOKE and torch.backends.mps.is_available()) else ('cuda' if torch.cuda.is_available() else 'cpu'))  # Windows移植: DEV=cuda 环境变量生效 (Mac未设DEV时行为不变)
 print('device',DEV,flush=True)
 class ITF(nn.Module):
-    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False):
+    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False,mstok=False):
         super().__init__()
+        self.mstok=mstok
         self.C=C; self.H=H; self.phys=phys; self.useF=useF
         self.embed=nn.Linear(L,D); self.fembed=nn.Linear(F,D); self.ln=nn.LayerNorm(D); self.lnf=nn.LayerNorm(D)
         if phys:  # C1机理残差解耦头: 闭环核 T̂可学习(初值16.5=开环92.4/(1+K)), α可学习(初值1=init即机理基线)
@@ -286,11 +301,21 @@ class ITF(nn.Module):
         if fpost:  # ★attention后读出: encoder混合后的特征token直通输出; 零init残差
             self.fpost_lin=nn.Linear(D,H)
             nn.init.zeros_(self.fpost_lin.weight); nn.init.zeros_(self.fpost_lin.bias)
+        if mstok:  # ★多尺度卷积通道分词器(12-02晚): 每通道120步窗→k∈{3,7,15,31}深度卷积×G8滤波→GELU→时间均值池化→[B,C,4G]→线性→D;
+            # 创建于全部共享模块之后(RNG配对规则); 末层零init=起点≡基线逐位(残差语义); conv层自身梯度经零线性首步为0, 线性先行一步后conv跟进(标准零init残差瓶颈)
+            _G=8; self.ms_ks=(3,7,15,31)
+            self.ms_convs=nn.ModuleList([nn.Conv1d(1,_G,k,padding=k//2) for k in self.ms_ks])
+            self.ms_out=nn.Linear(len(self.ms_ks)*_G,D)
+            nn.init.zeros_(self.ms_out.weight); nn.init.zeros_(self.ms_out.bias)
     def forward(self,x,mask=None,ft=None):
         dev=x[:,-1,0]-x[:,-1,1]                          # 全局z单位偏差(机理核输入, WN前取出)
         mu_=x.mean(1); sd_=x.std(1,unbiased=False)
         x=(x-mu_[:,None,:])/(sd_[:,None,:]+1e-5)
         t=self.ln(self.embed(x.permute(0,2,1)))          # [B,C,D] 变量token
+        if self.mstok:  # ★多尺度卷积残差: [B*C,1,L]逐尺度conv→GELU→时间池化→[B,C,4G]→零init线性→token残差 (通道内时间形态)
+            xw=x.permute(0,2,1).reshape(-1,1,x.shape[1])
+            _ms=[nn.functional.gelu(cv(xw)).mean(-1) for cv in self.ms_convs]  # torch2.6: Tensor无.gelu方法(仅函数版), 用nn.functional
+            t=t+self.ms_out(torch.cat(_ms,-1).view(x.shape[0],x.shape[2],-1))
         if self.useF:
             tf=self.lnf(self.fembed(ft)).unsqueeze(1)    # [B,1,D] 结构化特征token
             t=torch.cat([t,tf],1)
@@ -320,7 +345,7 @@ def predict(alist,model,Fm,bs=1024):
     return np.concatenate(out)
 XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
 print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
-model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST).to(DEV)
+model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK).to(DEV)
 if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精确0→softmax(0)=均匀驻点, 梯度无法逃离=死亡螺旋; 余弦式免疫
     import torch.nn.functional as _F
     NH=8
@@ -344,10 +369,28 @@ if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精�
     for _li in range(len(model.enc.layers)):
         model.enc.layers[_li].self_attn=CosineAttn(D_MODEL,8).to(DEV)
     print(f'gatt: 已替换{len(model.enc.layers)}层self_attn为CosineAttn (q/k/v/out各{D_MODEL}×{D_MODEL}+逐头τ)',flush=True)
+if NOATTN:  # ★归因刀: 恒等self_attn=输出全零(_sa_block对输出过dropout1, 返回query本体会把dropout噪声注入残差流→必须zeros_like才是干净no-op);
+    # 属性全集=fast-path探测链合同(transformer.py L934调用签名, 同CosineAttn教训); 创建于共享模块之后(RNG配对规则), 无参数不消耗RNG
+    class _IdentAttn(nn.Module):
+        def __init__(self,Dm,NH):
+            super().__init__()
+            self.embed_dim=Dm; self.num_heads=NH; self.dropout=0.0; self.batch_first=True
+            self._qkv_same_embed_dim=True; self.in_proj_weight=None; self.in_proj_bias=None
+        def forward(self,query,key,value,need_weights=False,key_padding_mask=None,attn_mask=None,average_weights=True,is_causal=False):
+            return torch.zeros_like(query),None
+    for _li in range(len(model.enc.layers)):
+        model.enc.layers[_li].self_attn=_IdentAttn(D_MODEL,8).to(DEV)
+    print(f'noattn: 已替换{len(model.enc.layers)}层self_attn为恒等映射(zeros_like输出, token零交换)',flush=True)
 if CSANC:
     for _p in model.fraw_lin.parameters(): _p.requires_grad_(False)  # 审查BLOCKER-1修复: 锚摘出optimizer后grad无主, backward无界累积+全局clip计入陈旧范数→深度梯度被单调掐死; requires_grad=False后clip干净
-    _anc=[p for n,p in model.named_parameters() if 'fraw_lin' in n]
-    opt=torch.optim.Adam([p for n,p in model.named_parameters() if 'fraw_lin' not in n],lr=LR,weight_decay=WD)
+_attnp=[]  # revqk: attention全参数单列wd=0组(死亡机制=wd单向压q/k范数→均匀驻点; noattn时该组为空自动退化)
+for _ly in model.enc.layers: _attnp+=list(_ly.self_attn.parameters())
+_grp1=[p for n,p in model.named_parameters() if not ('fraw_lin' in n and CSANC) and not (NOWD and any(p is _a for _a in _attnp))]
+if NOWD:
+    opt=torch.optim.Adam([{'params':_grp1,'weight_decay':WD},{'params':_attnp,'weight_decay':0.0}],lr=LR)
+    print(f'nowdattn: wd=0组{len(_attnp)}张量(attention全免衰减) / wd={WD}组{len(_grp1)}张量',flush=True)
+elif CSANC:
+    opt=torch.optim.Adam(_grp1,lr=LR,weight_decay=WD)
 else:
     opt=torch.optim.Adam(model.parameters(),lr=LR,weight_decay=WD)
 EPOCHS=1 if SMOKE else EPMAX; BS=256

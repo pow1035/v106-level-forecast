@@ -1,0 +1,114 @@
+{
+ "基座": "gza2 0.767 (e1b+r5b+fhead+fraw+gza+csanc)",
+ "R1569岭回归": 0.7507,
+ "noattn判据": "归因(非增益): |Δ|mean<0.005→attention贡献≈0; Δ≤-0.005→有真实贡献; Δ≥+0.005→有害",
+ "revqk门": "Δmean>=+0.005 vs gza2 → 复活PASS + 探针活着(logits std>0.05, q范数>1)",
+ "noattn": {
+  "s0": {
+   "test": 0.7694,
+   "gza2": 0.7647,
+   "delta": 0.0047,
+   "delta_ridge": 0.0187,
+   "delta_ci95": [
+    -0.0016,
+    0.0025
+   ],
+   "train_s": 42.0,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s1": {
+   "test": 0.7642,
+   "gza2": 0.7702,
+   "delta": -0.006,
+   "delta_ridge": 0.0135,
+   "delta_ci95": [
+    -0.0038,
+    -0.0014
+   ],
+   "train_s": 38.3,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s2": {
+   "test": 0.7627,
+   "gza2": 0.7661,
+   "delta": -0.0034,
+   "delta_ridge": 0.012,
+   "delta_ci95": [
+    -0.0044,
+    -0.0017
+   ],
+   "train_s": 45.9,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "均值": 0.7654,
+  "种子std": 0.0035,
+  "Δgza2均值": -0.0016
+ },
+ "revqk": {
+  "s0": {
+   "test": 0.7527,
+   "gza2": 0.7647,
+   "delta": -0.012,
+   "delta_ridge": 0.002,
+   "delta_ci95": [
+    -0.0381,
+    -0.0022
+   ],
+   "train_s": 138.0,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s1": {
+   "test": 0.7549,
+   "gza2": 0.7702,
+   "delta": -0.0153,
+   "delta_ridge": 0.0042,
+   "delta_ci95": [
+    -0.0518,
+    -0.0072
+   ],
+   "train_s": 168.8,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s2": {
+   "test": 0.7414,
+   "gza2": 0.7661,
+   "delta": -0.0246,
+   "delta_ridge": -0.0093,
+   "delta_ci95": [
+    -0.0459,
+    0.0015
+   ],
+   "train_s": 166.4,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "均值": 0.7497,
+  "种子std": 0.0072,
+  "Δgza2均值": -0.0173
+ },
+ "noattn_裁决": "attention贡献≈0 → 深度+0.016来自token内FFN; encoder创新=时序表征(每通道单线性映射是瓶颈)",
+ "revqk_裁决": "wd摘除不足以复活"
+}

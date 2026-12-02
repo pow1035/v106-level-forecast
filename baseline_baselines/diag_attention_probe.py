@@ -111,8 +111,7 @@ mu_ = xt.mean(1); sd_ = xt.std(1, unbiased=False)
 xn = (xt - mu_[:, None, :]) / (sd_[:, None, :] + 1e-5)
 Tk = 6; ENT = float(np.log(Tk))
 out = {}
-for CKPT in ['itrfeat_ftx_gatt_s0.pt', 'itrfeat_ftx_gatt_s1.pt', 'itrfeat_ftx_gatt_s2.pt',
-             'itrfeat_ftx_fheadv2_s0.pt', 'itrfeat_ftx_e1br5b_s0.pt']:
+for CKPT in ['itrfeat_ftx_gza2_s0.pt', 'itrfeat_revqk_s0.pt', 'itrfeat_revqk_s1.pt', 'itrfeat_revqk_s2.pt']:
     ck = torch.load(os.path.join(ROOT, 'results_baseline', 'ftx_logs', CKPT), map_location='cpu')
     model = ITF(C, LOOK, HORD, 729)
     if any(k.startswith('enc.layers.0.self_attn.q_proj') for k in ck):  # gatt 臂: 先重建 CosineAttn 再 load, 否则静默失配
