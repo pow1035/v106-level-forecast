@@ -118,8 +118,7 @@ for b in sorted(set(blk)):
     rb = 1 - ((pt1[m] - mt_t[m]) ** 2).sum() / ((mt_t[m] - mt_t[m].mean()) ** 2).sum()
     print('  block %d n=%d R²=%.4f' % (b, m.sum(), rb), flush=True)
 v2, t2, a2, pt2, _ = run(X2, 'E1b再拉满')
-np.save('/tmp/v106_audit2/e1b_pred_val.npy', r.predict(Xz[ntr:ntr + nva])) if False else None
-    json.dump({'E1': {'val': v1, 'test': t1, 'alpha': a1},
+json.dump({'E1': {'val': v1, 'test': t1, 'alpha': a1},
            'E1b': {'val': v2, 'test': t2, 'alpha': a2, 'dim': int(X2.shape[1])}},
           open('/tmp/v106_audit2/e1b_实验.json', 'w'))
 np.save('/tmp/v106_audit2/e1b_pred_test.npy', pt2)
