@@ -1,0 +1,96 @@
+{
+ "model": "itransformer abV5 s1",
+ "seed": 1,
+ "n": 20152,
+ "mean_dy30_R2": 0.6156044575928452,
+ "dy30_RMSE": 0.105374417761005,
+ "dy30_MAE": 0.07606933868441573,
+ "best_val_mean_dy30_R2": 0.48862415882293686,
+ "best_ep": 8,
+ "train_seconds": 38.6,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.008401,
+   "val_mean_dy30_R2": 0.4235
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.005994,
+   "val_mean_dy30_R2": 0.4717
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.005661,
+   "val_mean_dy30_R2": 0.4727
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.00553,
+   "val_mean_dy30_R2": 0.4841
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.005467,
+   "val_mean_dy30_R2": 0.486
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.005444,
+   "val_mean_dy30_R2": 0.4865
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.005418,
+   "val_mean_dy30_R2": 0.4878
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.005423,
+   "val_mean_dy30_R2": 0.4886
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.005406,
+   "val_mean_dy30_R2": 0.4883
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.005401,
+   "val_mean_dy30_R2": 0.4883
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.005414,
+   "val_mean_dy30_R2": 0.4883
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.005415,
+   "val_mean_dy30_R2": 0.4884
+  }
+ ],
+ "config": {
+  "lr": 0.0001,
+  "lradj": "type1",
+  "patience": 4,
+  "epmax": 30,
+  "d_model": 128,
+  "d_ff": 128,
+  "e_layers": 2,
+  "n_heads": 8,
+  "bs": 512,
+  "wd": 0.0001,
+  "look": 120,
+  "hor": 30,
+  "loss_mode": "mse_on_pv_zspace_path30 (仅PV)",
+  "arm": "V5",
+  "var_tokens": "Mac冠军5ch ['2203_LIC_1019B.PV', '2203_LIC_1019B.SV', '2203_FT_1040.PV', '2203_TIC_1285.PV', '2203_FIC_1009.PV']",
+  "feat_token": "126维 = run1 21ch 物理值 × 6 因果统计 (Mac 同式同布局, train 锚 z-score)",
+  "input_note": "33ch 窗口 = run1 21 物理值 (ft统计源, Mac 同式) + 7基础z + 5派生z; 变量 token 按 var_idx gather; 引擎=d128 (已排除嫌疑)",
+  "provenance": "双臂消融定位 refeat1 差距: A21=特征宇宙臂, V5=变量集臂; 判据 Δ>=+0.01 vs ftok13_d128"
+ },
+ "tag": "itransformer_abV5_s1",
+ "total_seconds": 43.7,
+ "mean_dy30_R2_mp32": 0.6156044578522113
+}

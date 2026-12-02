@@ -1,0 +1,114 @@
+ep1 train_mse=0.008582 val_R2=0.4378 ¡ï (4.4s) vram=3.0G
+ep2 train_mse=0.005944 val_R2=0.4918 ¡ï (3.9s) vram=3.0G
+ep3 train_mse=0.005542 val_R2=0.5220 ¡ï (3.9s) vram=3.0G
+ep4 train_mse=0.005401 val_R2=0.5285 ¡ï (3.9s) vram=3.0G
+ep5 train_mse=0.005334 val_R2=0.5303 ¡ï (3.9s) vram=3.0G
+ep6 train_mse=0.005298 val_R2=0.5325 ¡ï (3.9s) vram=3.0G
+ep7 train_mse=0.005285 val_R2=0.5349 ¡ï (3.9s) vram=3.0G
+ep8 train_mse=0.005282 val_R2=0.5345 (4.0s) vram=3.0G
+ep9 train_mse=0.005284 val_R2=0.5344 (3.9s) vram=3.0G
+ep10 train_mse=0.005288 val_R2=0.5344 (3.9s) vram=3.0G
+ep11 train_mse=0.005276 val_R2=0.5345 (3.9s) vram=3.0G
+early stop
+[itransformer_abA21_s0] R2=0.6441 RMSE=0.1014 val=0.5349 best_ep=7 (50.1s)
+ep1 train_mse=0.008462 val_R2=0.4651 ¡ï (3.9s) vram=3.0G
+ep2 train_mse=0.005872 val_R2=0.5271 ¡ï (3.9s) vram=3.0G
+ep3 train_mse=0.005484 val_R2=0.5306 ¡ï (3.9s) vram=3.0G
+ep4 train_mse=0.005352 val_R2=0.5388 ¡ï (3.9s) vram=3.0G
+ep5 train_mse=0.005284 val_R2=0.5424 ¡ï (4.0s) vram=3.0G
+ep6 train_mse=0.005249 val_R2=0.5428 ¡ï (4.0s) vram=3.0G
+ep7 train_mse=0.005230 val_R2=0.5443 ¡ï (4.0s) vram=3.0G
+ep8 train_mse=0.005237 val_R2=0.5447 ¡ï (4.0s) vram=3.0G
+ep9 train_mse=0.005222 val_R2=0.5446 (3.9s) vram=3.0G
+ep10 train_mse=0.005219 val_R2=0.5447 (3.9s) vram=3.0G
+ep11 train_mse=0.005228 val_R2=0.5447 (3.9s) vram=3.0G
+ep12 train_mse=0.005219 val_R2=0.5447 ¡ï (4.0s) vram=3.0G
+ep13 train_mse=0.005218 val_R2=0.5447 (3.9s) vram=3.0G
+ep14 train_mse=0.005217 val_R2=0.5447 (3.9s) vram=3.0G
+ep15 train_mse=0.005218 val_R2=0.5447 (4.0s) vram=3.0G
+ep16 train_mse=0.005224 val_R2=0.5447 (4.0s) vram=3.0G
+early stop
+[itransformer_abA21_s1] R2=0.6523 RMSE=0.1002 val=0.5447 best_ep=12 (69.2s)
+ep1 train_mse=0.008260 val_R2=0.4581 ¡ï (3.9s) vram=3.0G
+ep2 train_mse=0.005810 val_R2=0.5055 ¡ï (4.0s) vram=3.0G
+ep3 train_mse=0.005453 val_R2=0.5241 ¡ï (4.0s) vram=3.0G
+ep4 train_mse=0.005324 val_R2=0.5308 ¡ï (3.9s) vram=3.0G
+ep5 train_mse=0.005255 val_R2=0.5356 ¡ï (3.9s) vram=3.0G
+ep6 train_mse=0.005230 val_R2=0.5353 (4.0s) vram=3.0G
+ep7 train_mse=0.005211 val_R2=0.5357 ¡ï (4.0s) vram=3.0G
+ep8 train_mse=0.005215 val_R2=0.5365 ¡ï (4.0s) vram=3.0G
+ep9 train_mse=0.005212 val_R2=0.5368 ¡ï (4.0s) vram=3.0G
+ep10 train_mse=0.005202 val_R2=0.5367 (3.9s) vram=3.0G
+ep11 train_mse=0.005202 val_R2=0.5367 (3.9s) vram=3.0G
+ep12 train_mse=0.005213 val_R2=0.5368 ¡ï (3.9s) vram=3.0G
+ep13 train_mse=0.005195 val_R2=0.5368 ¡ï (3.9s) vram=3.0G
+ep14 train_mse=0.005205 val_R2=0.5368 (4.0s) vram=3.0G
+ep15 train_mse=0.005202 val_R2=0.5368 ¡ï (4.0s) vram=3.0G
+ep16 train_mse=0.005205 val_R2=0.5368 (4.0s) vram=3.0G
+ep17 train_mse=0.005203 val_R2=0.5368 (4.0s) vram=3.0G
+ep18 train_mse=0.005197 val_R2=0.5368 (4.0s) vram=3.0G
+ep19 train_mse=0.005202 val_R2=0.5368 (4.0s) vram=3.0G
+early stop
+[itransformer_abA21_s2] R2=0.6489 RMSE=0.1007 val=0.5368 best_ep=15 (80.8s)
+[pair s0] abA21=0.6441 ftok13_d128=0.5706 ¦¤=+0.0736
+[pair s1] abA21=0.6523 ftok13_d128=0.5695 ¦¤=+0.0827
+[pair s2] abA21=0.6489 ftok13_d128=0.5670 ¦¤=+0.0819
+{"verdict": "å«Œç–‘æˆç«‹: è¯¥å› ç´ å¸¦æ¥ >=+0.01", "delta": 0.0794, "ci": [0.0641, 0.0745]}
+ep1 train_mse=0.008377 val_R2=0.4143 ¡ï (3.7s) vram=2.9G
+ep2 train_mse=0.005998 val_R2=0.4643 ¡ï (3.2s) vram=2.9G
+ep3 train_mse=0.005646 val_R2=0.4878 ¡ï (3.2s) vram=2.9G
+ep4 train_mse=0.005499 val_R2=0.4932 ¡ï (3.2s) vram=2.9G
+ep5 train_mse=0.005436 val_R2=0.4954 ¡ï (3.2s) vram=2.9G
+ep6 train_mse=0.005403 val_R2=0.4951 (3.2s) vram=2.9G
+ep7 train_mse=0.005387 val_R2=0.4968 ¡ï (3.2s) vram=2.9G
+ep8 train_mse=0.005392 val_R2=0.4973 ¡ï (3.2s) vram=2.9G
+ep9 train_mse=0.005377 val_R2=0.4975 ¡ï (3.2s) vram=2.9G
+ep10 train_mse=0.005378 val_R2=0.4975 ¡ï (3.2s) vram=2.9G
+ep11 train_mse=0.005372 val_R2=0.4976 ¡ï (3.2s) vram=2.9G
+ep12 train_mse=0.005376 val_R2=0.4977 ¡ï (3.2s) vram=2.9G
+ep13 train_mse=0.005375 val_R2=0.4977 ¡ï (3.2s) vram=2.9G
+ep14 train_mse=0.005376 val_R2=0.4977 (3.2s) vram=2.9G
+ep15 train_mse=0.005364 val_R2=0.4977 (3.2s) vram=2.9G
+ep16 train_mse=0.005377 val_R2=0.4977 (3.2s) vram=2.9G
+ep17 train_mse=0.005369 val_R2=0.4977 (3.2s) vram=2.9G
+early stop
+[itransformer_abV5_s0] R2=0.6144 RMSE=0.1055 val=0.4977 best_ep=13 (61.3s)
+ep1 train_mse=0.008401 val_R2=0.4235 ¡ï (3.2s) vram=2.9G
+ep2 train_mse=0.005994 val_R2=0.4717 ¡ï (3.2s) vram=2.9G
+ep3 train_mse=0.005661 val_R2=0.4727 ¡ï (3.2s) vram=2.9G
+ep4 train_mse=0.005530 val_R2=0.4841 ¡ï (3.2s) vram=2.9G
+ep5 train_mse=0.005467 val_R2=0.4860 ¡ï (3.2s) vram=2.9G
+ep6 train_mse=0.005444 val_R2=0.4865 ¡ï (3.2s) vram=2.9G
+ep7 train_mse=0.005418 val_R2=0.4878 ¡ï (3.2s) vram=2.9G
+ep8 train_mse=0.005423 val_R2=0.4886 ¡ï (3.2s) vram=2.9G
+ep9 train_mse=0.005406 val_R2=0.4883 (3.2s) vram=2.9G
+ep10 train_mse=0.005401 val_R2=0.4883 (3.2s) vram=2.9G
+ep11 train_mse=0.005414 val_R2=0.4883 (3.2s) vram=2.9G
+ep12 train_mse=0.005415 val_R2=0.4884 (3.2s) vram=2.9G
+early stop
+[itransformer_abV5_s1] R2=0.6156 RMSE=0.1054 val=0.4886 best_ep=8 (43.7s)
+ep1 train_mse=0.008227 val_R2=0.4128 ¡ï (3.2s) vram=2.9G
+ep2 train_mse=0.005969 val_R2=0.4669 ¡ï (3.2s) vram=2.9G
+ep3 train_mse=0.005627 val_R2=0.4761 ¡ï (3.2s) vram=2.9G
+ep4 train_mse=0.005493 val_R2=0.4853 ¡ï (3.2s) vram=2.9G
+ep5 train_mse=0.005432 val_R2=0.4882 ¡ï (3.2s) vram=2.9G
+ep6 train_mse=0.005405 val_R2=0.4909 ¡ï (3.2s) vram=2.9G
+ep7 train_mse=0.005382 val_R2=0.4915 ¡ï (3.2s) vram=2.9G
+ep8 train_mse=0.005380 val_R2=0.4912 (3.2s) vram=2.9G
+ep9 train_mse=0.005382 val_R2=0.4915 (3.2s) vram=2.9G
+ep10 train_mse=0.005374 val_R2=0.4915 ¡ï (3.2s) vram=2.9G
+ep11 train_mse=0.005382 val_R2=0.4915 (3.3s) vram=2.9G
+ep12 train_mse=0.005381 val_R2=0.4915 (3.3s) vram=2.9G
+ep13 train_mse=0.005374 val_R2=0.4916 ¡ï (3.2s) vram=2.9G
+ep14 train_mse=0.005378 val_R2=0.4915 (3.2s) vram=2.9G
+ep15 train_mse=0.005373 val_R2=0.4916 ¡ï (3.2s) vram=2.9G
+ep16 train_mse=0.005368 val_R2=0.4915 (3.2s) vram=2.9G
+ep17 train_mse=0.005382 val_R2=0.4915 (3.2s) vram=2.9G
+ep18 train_mse=0.005362 val_R2=0.4915 (3.2s) vram=2.9G
+ep19 train_mse=0.005377 val_R2=0.4915 (3.2s) vram=2.9G
+early stop
+[itransformer_abV5_s2] R2=0.6134 RMSE=0.1057 val=0.4916 best_ep=15 (66.2s)
+[pair s0] abV5=0.6144 ftok13_d128=0.5706 ¦¤=+0.0439
+[pair s1] abV5=0.6156 ftok13_d128=0.5695 ¦¤=+0.0461
+[pair s2] abV5=0.6134 ftok13_d128=0.5670 ¦¤=+0.0464
+{"verdict": "å«Œç–‘æˆç«‹: è¯¥å› ç´ å¸¦æ¥ >=+0.01", "delta": 0.0454, "ci": [0.031, 0.0339]}
