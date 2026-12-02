@@ -1,0 +1,115 @@
+ep1 train_mse=0.008672 val_R2=0.3757 бя (8.1s) vram=1.4G
+ep2 train_mse=0.006642 val_R2=0.4199 бя (3.2s) vram=1.4G
+ep3 train_mse=0.006316 val_R2=0.4445 бя (4.2s) vram=1.4G
+ep4 train_mse=0.006185 val_R2=0.4445 бя (2.3s) vram=1.4G
+ep5 train_mse=0.006124 val_R2=0.4480 бя (2.3s) vram=1.4G
+ep6 train_mse=0.006100 val_R2=0.4503 бя (2.3s) vram=1.4G
+ep7 train_mse=0.006093 val_R2=0.4527 бя (2.2s) vram=1.4G
+ep8 train_mse=0.006070 val_R2=0.4526 (2.2s) vram=1.4G
+ep9 train_mse=0.006070 val_R2=0.4526 (2.4s) vram=1.4G
+ep10 train_mse=0.006080 val_R2=0.4525 (2.5s) vram=1.4G
+ep11 train_mse=0.006066 val_R2=0.4526 (2.4s) vram=1.4G
+early stop
+[itransformer_mech12_s0] R2=0.5756 RMSE=0.1107 val=0.4527 best_ep=7 (41.2s)
+ep1 train_mse=0.008682 val_R2=0.3756 бя (2.5s) vram=1.4G
+ep2 train_mse=0.006729 val_R2=0.4296 бя (2.3s) vram=1.4G
+ep3 train_mse=0.006402 val_R2=0.4344 бя (2.4s) vram=1.4G
+ep4 train_mse=0.006269 val_R2=0.4477 бя (2.3s) vram=1.4G
+ep5 train_mse=0.006198 val_R2=0.4491 бя (2.2s) vram=1.4G
+ep6 train_mse=0.006169 val_R2=0.4499 бя (2.3s) vram=1.4G
+ep7 train_mse=0.006160 val_R2=0.4520 бя (2.3s) vram=1.4G
+ep8 train_mse=0.006157 val_R2=0.4520 бя (2.2s) vram=1.4G
+ep9 train_mse=0.006155 val_R2=0.4522 бя (2.3s) vram=1.4G
+ep10 train_mse=0.006148 val_R2=0.4523 бя (2.3s) vram=1.4G
+ep11 train_mse=0.006137 val_R2=0.4524 бя (2.2s) vram=1.4G
+ep12 train_mse=0.006151 val_R2=0.4524 бя (2.4s) vram=1.4G
+ep13 train_mse=0.006139 val_R2=0.4524 бя (2.4s) vram=1.4G
+ep14 train_mse=0.006140 val_R2=0.4524 бя (2.5s) vram=1.4G
+ep15 train_mse=0.006144 val_R2=0.4524 бя (2.5s) vram=1.4G
+ep16 train_mse=0.006150 val_R2=0.4524 бя (2.3s) vram=1.4G
+ep17 train_mse=0.006146 val_R2=0.4524 (2.3s) vram=1.4G
+ep18 train_mse=0.006152 val_R2=0.4524 (2.3s) vram=1.4G
+ep19 train_mse=0.006139 val_R2=0.4524 (2.3s) vram=1.4G
+ep20 train_mse=0.006136 val_R2=0.4524 (2.3s) vram=1.4G
+early stop
+[itransformer_mech12_s1] R2=0.5711 RMSE=0.1113 val=0.4524 best_ep=16 (50.6s)
+ep1 train_mse=0.008519 val_R2=0.3904 бя (2.2s) vram=1.4G
+ep2 train_mse=0.006663 val_R2=0.4340 бя (2.2s) vram=1.4G
+ep3 train_mse=0.006328 val_R2=0.4498 бя (2.3s) vram=1.4G
+ep4 train_mse=0.006197 val_R2=0.4559 бя (2.3s) vram=1.4G
+ep5 train_mse=0.006140 val_R2=0.4611 бя (2.3s) vram=1.4G
+ep6 train_mse=0.006116 val_R2=0.4593 (2.4s) vram=1.4G
+ep7 train_mse=0.006085 val_R2=0.4607 (2.4s) vram=1.4G
+ep8 train_mse=0.006080 val_R2=0.4612 бя (2.4s) vram=1.4G
+ep9 train_mse=0.006089 val_R2=0.4612 бя (2.3s) vram=1.4G
+ep10 train_mse=0.006073 val_R2=0.4613 бя (2.4s) vram=1.4G
+ep11 train_mse=0.006085 val_R2=0.4613 бя (2.3s) vram=1.4G
+ep12 train_mse=0.006080 val_R2=0.4613 (2.3s) vram=1.4G
+ep13 train_mse=0.006079 val_R2=0.4613 (2.3s) vram=1.4G
+ep14 train_mse=0.006079 val_R2=0.4613 бя (2.6s) vram=1.4G
+ep15 train_mse=0.006083 val_R2=0.4613 бя (2.5s) vram=1.4G
+ep16 train_mse=0.006082 val_R2=0.4613 (2.5s) vram=1.4G
+ep17 train_mse=0.006081 val_R2=0.4613 (2.5s) vram=1.4G
+ep18 train_mse=0.006072 val_R2=0.4613 (2.4s) vram=1.4G
+ep19 train_mse=0.006084 val_R2=0.4613 (2.6s) vram=1.4G
+early stop
+[itransformer_mech12_s2] R2=0.5748 RMSE=0.1108 val=0.4613 best_ep=15 (49.4s)
+ep1 train_mse=0.008717 val_R2=0.3775 бя (2.3s) vram=1.4G
+ep2 train_mse=0.006749 val_R2=0.4152 бя (2.3s) vram=1.4G
+ep3 train_mse=0.006416 val_R2=0.4291 бя (2.3s) vram=1.4G
+ep4 train_mse=0.006284 val_R2=0.4383 бя (2.3s) vram=1.4G
+ep5 train_mse=0.006223 val_R2=0.4358 (2.3s) vram=1.4G
+ep6 train_mse=0.006196 val_R2=0.4414 бя (2.3s) vram=1.4G
+ep7 train_mse=0.006183 val_R2=0.4419 бя (2.3s) vram=1.4G
+ep8 train_mse=0.006177 val_R2=0.4419 (2.5s) vram=1.4G
+ep9 train_mse=0.006166 val_R2=0.4421 бя (2.5s) vram=1.4G
+ep10 train_mse=0.006165 val_R2=0.4422 бя (2.4s) vram=1.4G
+ep11 train_mse=0.006169 val_R2=0.4421 (2.3s) vram=1.4G
+ep12 train_mse=0.006169 val_R2=0.4421 (2.3s) vram=1.4G
+ep13 train_mse=0.006173 val_R2=0.4421 (2.5s) vram=1.4G
+ep14 train_mse=0.006182 val_R2=0.4421 (2.4s) vram=1.4G
+early stop
+[itransformer_mech12_s3] R2=0.5662 RMSE=0.1119 val=0.4422 best_ep=10 (37.2s)
+ep1 train_mse=0.008731 val_R2=0.3784 бя (2.3s) vram=1.4G
+ep2 train_mse=0.006766 val_R2=0.4247 бя (2.4s) vram=1.4G
+ep3 train_mse=0.006401 val_R2=0.4316 бя (2.4s) vram=1.4G
+ep4 train_mse=0.006274 val_R2=0.4442 бя (2.4s) vram=1.4G
+ep5 train_mse=0.006204 val_R2=0.4508 бя (2.4s) vram=1.4G
+ep6 train_mse=0.006174 val_R2=0.4502 (2.2s) vram=1.4G
+ep7 train_mse=0.006163 val_R2=0.4509 бя (2.2s) vram=1.4G
+ep8 train_mse=0.006151 val_R2=0.4510 бя (2.3s) vram=1.4G
+ep9 train_mse=0.006154 val_R2=0.4511 бя (2.2s) vram=1.4G
+ep10 train_mse=0.006148 val_R2=0.4510 (2.3s) vram=1.4G
+ep11 train_mse=0.006150 val_R2=0.4512 бя (2.3s) vram=1.4G
+ep12 train_mse=0.006148 val_R2=0.4512 бя (2.2s) vram=1.4G
+ep13 train_mse=0.006142 val_R2=0.4512 (2.2s) vram=1.4G
+ep14 train_mse=0.006150 val_R2=0.4512 бя (2.1s) vram=1.4G
+ep15 train_mse=0.006148 val_R2=0.4512 бя (2.2s) vram=1.4G
+ep16 train_mse=0.006138 val_R2=0.4512 (2.3s) vram=1.4G
+ep17 train_mse=0.006141 val_R2=0.4512 (2.4s) vram=1.4G
+ep18 train_mse=0.006151 val_R2=0.4512 (2.6s) vram=1.4G
+ep19 train_mse=0.006155 val_R2=0.4512 (2.6s) vram=1.4G
+early stop
+[itransformer_mech12_s4] R2=0.5668 RMSE=0.1119 val=0.4512 best_ep=15 (48.3s)
+ep1 train_mse=0.008589 val_R2=0.3898 бя (2.4s) vram=1.4G
+ep2 train_mse=0.006626 val_R2=0.4366 бя (2.4s) vram=1.4G
+ep3 train_mse=0.006296 val_R2=0.4516 бя (2.4s) vram=1.4G
+ep4 train_mse=0.006168 val_R2=0.4566 бя (2.4s) vram=1.4G
+ep5 train_mse=0.006103 val_R2=0.4586 бя (2.4s) vram=1.4G
+ep6 train_mse=0.006082 val_R2=0.4611 бя (2.4s) vram=1.4G
+ep7 train_mse=0.006078 val_R2=0.4599 (2.2s) vram=1.4G
+ep8 train_mse=0.006072 val_R2=0.4607 (2.2s) vram=1.4G
+ep9 train_mse=0.006061 val_R2=0.4609 (2.2s) vram=1.4G
+ep10 train_mse=0.006067 val_R2=0.4610 (2.2s) vram=1.4G
+early stop
+[itransformer_mech12_s5] R2=0.5678 RMSE=0.1117 val=0.4611 best_ep=6 (27.3s)
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_it_mech12.py", line 246, in <module>
+    main()
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_it_mech12.py", line 200, in main
+    r12, r7, r11 = r2_of(p12, mtte), r2_of(p7, mtte), r2_of(p11, mtte)
+                   ^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_it_mech11.py", line 196, in r2_of
+    return 1 - ((p - t) ** 2).sum() / ((t - t.mean()) ** 2).sum()
+                 ~~^~~
+TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'

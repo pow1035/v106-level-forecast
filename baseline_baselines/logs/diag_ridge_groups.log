@@ -1,0 +1,7 @@
+[redundancy] max|dev-rec| = 0.0 | max|devI9-rec9| = 1.8762769116165146e-14 | max|devI18-rec18| = 1.584843367652411e-14
+[A_7ch] alpha=0.1 val=0.6005 test=0.6907 (35s)
+[B_7ch+dev] alpha=0.1 val=0.5991 test=0.6920 (55s)
+[C_7ch+u] alpha=0.1 val=0.6194 test=0.6931 (56s)
+[D_7ch+devI9+devI18] alpha=0.1 val=0.5998 test=0.6912 (59s)
+[E_7ch+u+devI9+devI18] alpha=0.1 val=0.6203 test=0.6935 (76s)
+DONE
