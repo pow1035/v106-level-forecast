@@ -76,13 +76,14 @@ def _ext_svev(alist):  # 4 全局列: 距上次SV改变分钟数, 30min内SV改�
     n30=cs[np.asarray(alist)]-cs[np.maximum(np.asarray(alist)-30,0)]
     return np.stack([lastch[np.asarray(alist)].astype(np.float64)-np.asarray(alist),
                      n30.astype(np.float64), pers[np.asarray(alist)], devv[np.asarray(alist)]],1).astype(np.float32)
-if ARM=='mscale':
+ARMLIST=ARM.split('+')
+if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
-elif ARM=='svev':
+if 'svev' in ARMLIST:
     print(f'ARM=svev: +4 SV事件/dev持续列',flush=True)
     Ftr=np.concatenate([Ftr,_ext_svev(AT)],1); Fva=np.concatenate([Fva,_ext_svev(AV)],1); Fte=np.concatenate([Fte,_ext_svev(A)],1)
-elif ARM=='e1b':
+if 'e1b' in ARMLIST:
     print(f'ARM=e1b: +E1b ~526维机理特征 (run3宽包, Mac 0.7385 同构)',flush=True)
     import os as _os
     D3=np.load(_os.environ['DATA3'], allow_pickle=True)
