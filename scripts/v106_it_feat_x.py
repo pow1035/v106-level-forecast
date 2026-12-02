@@ -16,7 +16,9 @@
 # mstok臂预注册(12-02晚·时序表征刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3种子为正; 单变量=变量token分词器加多尺度深度卷积 bank(k∈{3,7,15,31}×G8→GELU→时间池化→零init线性→512); 依据=noattn归因刀(混合≈0, 深度+0.016全在token内FFN→瓶颈=每通道单把Linear(120→512)静态投影, 时窗局部形态无归纳偏置; PatchTST同型论据); 零init残差=起点≡基线逐位, conv bank创建于共享模块之后(RNG配对) 【已裁决: FAIL +0.0001, 池化统计与锚冗余】
 # spattn臂预注册(12-02晚·稀疏注意力刀, 用户指定方向): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 双要素包=softmax→entmax15(α=1.5, 精确0=逐样本通道剔除; Crisp/AST先例但variate token上无人做) + q/k投影wd豁免(探针实证: wd压死q/k权重矩阵→偏置主导→方向恒定→均匀, 不豁免必死; v/out保留wd防revqk式过拟合); 附加验收=训后探针attention必须稀疏且活着(熵<均匀, 有精确0, 跨样本std>0.01)
 # hyft臂预注册(12-02晚·混合注意力刀=特征记忆交叉检索): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 设计=var token为query对fembed(ft)内容8组K/V做cross-attention检索(零init输出投影=起点≡基线; NeurIPS2024 "Are Self-Attentions Effective?" 论据: self-attention弱而cross-attention有价值); 攻击空白: 729维机理特征目前只被fhead/fraw线性使用, 深度栈从未非线性看过它; 附加验收=检索权重跨样本std>0.01
-# rffa臂预注册(12-02晚·闭式锚非线性升级刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 单变量=闭式锚解空间[729→729+256RFF](随机傅里叶特征固定映射, 种子相关不训练, σ带宽4候选val闭式解自动选定); 依据: SGD容量三刀全灭(mstok/nel3/nlr3=饱和是SGD不可及的非线性), 闭式路径每次精确交付→把RBF核岭回归装进ITF(Deep hybrid neural-kernel networks同构; RFF-KRR ICML2017保证); 锚仍requires_grad=False+每epoch交替重解(五bug教训全适用)
+# rffa臂预注册(12-02晚·闭式锚非线性升级刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 单变量=闭式锚解空间[729→729+256RFF](随机傅里叶特征固定映射, 种子相关不训练, σ带宽4候选val闭式解自动选定); 依据: SGD容量三刀全灭(mstok/nel3/nlr3=饱和是SGD不可及的非线性), 闭式路径每次精确交付→把RBF核岭回归装进ITF(Deep hybrid neural-kernel networks同构; RFF-KRR ICML2017保证); 锚仍requires_grad=False+每epoch交替重解(五bug教训全适用)【已裁决: FAIL −0.0119, 核非线性无泛化价值】
+# r5f臂预注册(12-02深夜·信息杠杆刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 单变量=run5b全部55ch(去重vs run1宇宙21ch)×6统计入ft→闭式锚解空间扩容(~729→933), 温度通道首次进入特征宇宙;
+# 依据: 尸检后确认缺口=信息缺口, 而温度通道(oracle 0.8232宇宙的核心成分)就在本地run5b_data.npz中, r5b只用了13条新通道, 其余从未被使用; 锚闭式解直接消化新维度(无SGD陷阱), 交替重解照旧
 # gra臂预注册(12-02晚·门控残差注意力, 用户硬约束"必须有attention"): 非劣性门 Δ>=-0.003 vs gza2; 设计=原标准MHA保留+逐层×逐头零init门乘attention输出(起点≡无注意力行为; 门梯度<dL/dout,attn>恒非零→有用才开, ReZero/LayerScale原理); 门豁免wd(防压死), attention本体保留wd(防过拟合, revqk教训); 训后读门值=attention是否挣到存在证据; 战略=让attention以诚实受控形式留在正典
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
@@ -24,7 +26,7 @@ import json,time,os
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 ND='/Users/c/Desktop/v106 new'; OUT=os.environ.get('OUTDIR',f'{ND}/v1切分/时序大模型_test_v1')
-HOR=30; SMOKE=os.environ.get('SMOKE')=='1'; LOOK=120
+HOR=30; SMOKE=os.environ.get('SMOKE')=='1'; LOOK=int(os.environ.get('LOOK','120'))  # 12-02深夜参数化: 温度等慢变量或需长窗
 LR=float(os.environ.get('LR','3e-4')); PAT=int(os.environ.get('PAT','6')); EPMAX=int(os.environ.get('EPMAX','40'))
 D_MODEL=int(os.environ.get('D_MODEL','512')); TAG=os.environ.get('TAG','feat1'); WD=float(os.environ.get('WD','1e-4'))
 EL=int(os.environ.get('EL','2')); DO=float(os.environ.get('DO','0.1')); SEED=int(os.environ.get('SEED','0'))
@@ -59,7 +61,7 @@ def build_feats(alist):  # 126维: 21通道×[last,d15,d30,d60,m30,s30] 原始�
     fs=[]
     for c in cols:
         a=f[c].astype(np.float32)
-        w=sliding_window_view(a,121)[alist-120].astype(np.float32)
+        w=sliding_window_view(a,LOOK+1)[alist-LOOK].astype(np.float32)
         last=w[:,-1]
         fs += [last,(w[:,-1]-w[:,-16])/15,(w[:,-1]-w[:,-31])/30,(w[:,-1]-w[:,-61])/60,w[:,-31:].mean(1),w[:,-31:].std(1)]
         del w
@@ -71,7 +73,7 @@ def _ext_mscale(alist):  # 每通道追加 7 统计: d5,d10,m120,s120,p10,p90,re
     t=np.arange(31,dtype=np.float64); tc=(t-t.mean()); den=(tc*tc).sum()
     for c in cols:
         a=f[c].astype(np.float32)
-        w=sliding_window_view(a,121)[alist-120].astype(np.float32)
+        w=sliding_window_view(a,LOOK+1)[alist-LOOK].astype(np.float32)
         last=w[:,-1]
         sl=w[:,-31:]; ym=sl.mean(1,keepdims=True)
         fs += [(last-w[:,-6])/5,(last-w[:,-11])/10,w.mean(1),w.std(1),
@@ -241,12 +243,31 @@ if 'r5b' in ARMLIST:
         fs=[]
         for c in _newc:
             a=_D5b[c].astype(np.float32)
-            w=sliding_window_view(a,121)[np.asarray(alist)-120].astype(np.float32)
+            w=sliding_window_view(a,LOOK+1)[np.asarray(alist)-LOOK].astype(np.float32)
             last=w[:,-1]
             fs+=[last,(last-w[:,-16])/15,(last-w[:,-31])/30,(last-w[:,-61])/60,w[:,-31:].mean(1),w[:,-31:].std(1)]
             del w
         return np.stack(fs,axis=1).astype(np.float32)
     Ftr=np.concatenate([Ftr,_ext_r5b(AT)],1); Fva=np.concatenate([Fva,_ext_r5b(AV)],1); Fte=np.concatenate([Fte,_ext_r5b(A)],1)
+if 'r5f' in ARMLIST:  # ★信息杠杆刀: run5b中既不在run1宇宙也不在r5b已加13ch的通道×6统计入ft (即run3宇宙内的温度等通道), PV逐位断言保索引对齐
+    _D5f=np.load(os.path.join(os.path.dirname(os.environ.get('DATA','/tmp/v106_run1_data.npz')),'run5b_data.npz'), allow_pickle=True)
+    _c5f=[str(c) for c in _D5f['cols']]
+    assert np.array_equal(_D5f[TGT].astype(np.float64), pv.astype(np.float64)), 'run5f: run5b PV 与 run1 不逐位一致, 拒绝(索引对齐前提)'
+    _D3f=np.load(os.path.join(os.path.dirname(os.environ.get('DATA','/tmp/v106_run1_data.npz')),'v106_run3_data.npz'), allow_pickle=True)
+    _have3f=set(str(c) for c in _D3f['cols'])
+    _newf=[c for c in _c5f if c not in set(cols) and c not in _have3f]  # 去重: 排除run1宇宙与r5b已加的run3外13ch
+    print(f'ARM=r5f: ★run5全宇宙统计 — 新增{len(_newf)}通道×6统计入ft (温度通道首次进入)',flush=True)
+    print(f'  r5f通道: {_newf}',flush=True)
+    def _ext_r5f(alist):
+        fs=[]
+        for c in _newf:
+            a=_D5f[c].astype(np.float32)
+            w=sliding_window_view(a,LOOK+1)[np.asarray(alist)-LOOK].astype(np.float32)
+            last=w[:,-1]
+            fs+=[last,(last-w[:,-16])/15,(last-w[:,-31])/30,(last-w[:,-61])/60,w[:,-31:].mean(1),w[:,-31:].std(1)]
+            del w
+        return np.stack(fs,axis=1).astype(np.float32)
+    Ftr=np.concatenate([Ftr,_ext_r5f(AT)],1); Fva=np.concatenate([Fva,_ext_r5f(AV)],1); Fte=np.concatenate([Fte,_ext_r5f(A)],1)
 if 'newtok' in ARMLIST:  # ★升格变量token: run5b新13通道进完整120min变量token(不再只是78统计), 深度路径信息口粮扩容; PV必须逐位一致才允许
     _D5n=np.load(os.path.join(os.path.dirname(os.environ.get('DATA','/tmp/v106_run1_data.npz')),'run5b_data.npz'), allow_pickle=True)
     _c5=[str(c) for c in _D5n['cols']]
