@@ -94,7 +94,7 @@ def windows(alist):
     return X,ok,Y.astype(np.float32)
 import torch, torch.nn as nn
 torch.manual_seed(SEED); np.random.seed(SEED)
-DEV=os.environ.get('DEV','mps') if (not SMOKE and torch.backends.mps.is_available()) else 'cpu'
+DEV=os.environ.get('DEV') or ('mps' if (not SMOKE and torch.backends.mps.is_available()) else ('cuda' if torch.cuda.is_available() else 'cpu'))  # Windows移植: DEV=cuda 环境变量生效 (Mac未设DEV时行为不变)
 print('device',DEV,flush=True)
 class ITF(nn.Module):
     def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True):
