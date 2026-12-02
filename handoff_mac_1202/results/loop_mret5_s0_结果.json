@@ -1,0 +1,10 @@
+{
+ "model": "LoopFormer(L1M0R2) (d512, INTG=0, FEATSET=all126, MTAUX=0.3, 9通道, 语义修复版, RESID=2(MLP残差头), MRET5=1(两段式检索,learned重排消费))",
+ "note": "vs 冠军0.5636/机理ridge 0.6730",
+ "n": 20152,
+ "mean_dy30_R2": 0.749407522181222,
+ "delta_R2_h30": 0.6386322995749418,
+ "dy30_MAE": 0.06115270555014605,
+ "dy30_RMSE": 0.08508049966282238,
+ "train_min": 1516.3
+}
