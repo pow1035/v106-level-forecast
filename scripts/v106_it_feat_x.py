@@ -8,6 +8,7 @@
 # fpost臂预注册: vs v2 0.7069 门Δ>=+0.01 (贪心: 叠加在当前塔顶上) 【已裁决: 未过门, 均值0.7110 Δ=+0.0041, 披露行留档】
 # dAux臂预注册: vs v2 0.7069 门Δ>=+0.01; ★披露: 损失函数改动(偏离Mac正典纯PV-path-MSE), 单变量=训练目标对准判据(岭回归0.7507的训练条件), β=DAUX_BETA默认1为设计常数 【已裁决: 否决, 三种子-0.006/-0.022/-0.015 全负】
 # newtok臂预注册: vs v2 0.7069 门Δ>=+0.01; 单变量=run5b新13通道从78维统计摘要升格为完整120min变量token(ft不动); 依据: 诊断diag_表征线性天花板(v2表征线性上限仅0.286→深度通路才是主体→给attention直接看新通道原始曲线)
+# gatt臂预注册: vs v2 0.7069 门Δ>=+0.01; 附加验收=训后探针attention必须活着(至少一层logits std>0.01且跨样本std>0.001); 依据: diag_attention_probe(v2的q/k被wd驱动到精确0=均匀驻点死亡; softmax死亡不可逆, 余弦式按构造免疫: q/k L2归一化后范数恒1, wd压力经τ指向远离均匀)
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
 import json,time,os
@@ -100,6 +101,9 @@ DAUX='dAux' in ARMLIST
 DAUX_BETA=float(os.environ.get('DAUX_BETA','1'))
 if DAUX:
     print(f'ARM=dAux: ★Δ辅助损失 loss += {DAUX_BETA}*E[:,:,0].mean(1)² (30步均值Δ=判据mp的全局z形式直接进训练目标; 复刻岭回归训练条件; 披露=损失改动)',flush=True)
+GATT='gatt' in ARMLIST
+if GATT:
+    print('ARM=gatt: ★余弦注意力 — L2归一化q/k + 可学习逐头温度(死亡免疫: q/k范数恒1不受wd收缩, wd经τ指向远离均匀)',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -307,6 +311,25 @@ def predict(alist,model,Fm,bs=1024):
 XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
 print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
 model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST).to(DEV)
+if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精确0→softmax(0)=均匀驻点, 梯度无法逃离=死亡螺旋; 余弦式免疫
+    import torch.nn.functional as _F
+    class CosineAttn(nn.Module):
+        def __init__(self,Dm,NH):
+            super().__init__()
+            self.q_proj=nn.Linear(Dm,Dm); self.k_proj=nn.Linear(Dm,Dm); self.v_proj=nn.Linear(Dm,Dm); self.out_proj=nn.Linear(Dm,Dm)
+            self.neg_log_tau=nn.Parameter(torch.zeros(NH))  # logits=cos·exp(-nlt); τ=exp(nlt) init=1; nlt受wd→0中性(不像q/k范数被单向推向死亡)
+        def forward(self,query,key,value,need_weights=False,key_padding_mask=None,attn_mask=None,average_weights=True):
+            B,T,_=query.shape
+            q=self.q_proj(query).view(B,T,NH,-1).transpose(1,2)
+            k=self.k_proj(key).view(B,T,NH,-1).transpose(1,2)
+            q=_F.normalize(q,dim=-1); k=_F.normalize(k,dim=-1)   # ★范数恒1: wd只能改方向改不了死亡
+            a=torch.softmax((q@k.transpose(-2,-1))*torch.exp(-self.neg_log_tau)[None,:,None,None],-1)
+            v=self.v_proj(value).view(B,T,NH,-1).transpose(1,2)
+            o=(a@v).transpose(1,2).contiguous().reshape(B,T,-1)
+            return self.out_proj(o), None
+    for _li in range(len(model.enc.layers)):
+        model.enc.layers[_li].self_attn=CosineAttn(D_MODEL,8).to(DEV)
+    print(f'gatt: 已替换{len(model.enc.layers)}层self_attn为CosineAttn (q/k/v/out各{D_MODEL}×{D_MODEL}+逐头τ)',flush=True)
 opt=torch.optim.Adam(model.parameters(),lr=LR,weight_decay=WD)
 EPOCHS=1 if SMOKE else EPMAX; BS=256
 best=-1e9; bad=0
