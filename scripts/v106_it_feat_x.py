@@ -106,9 +106,10 @@ GATT='gatt' in ARMLIST
 if GATT:
     print('ARM=gatt: ★余弦注意力 — L2归一化q/k + 可学习逐头温度(死亡免疫: q/k范数恒1不受wd收缩, wd经τ指向远离均匀)',flush=True)
 CSANC='csanc' in ARMLIST
+CSANC_RESOLVE_EVERY=int(os.environ.get('CSANC_RESOLVE_EVERY','1'))  # 每K个epoch重解一次; 0=仅初始解+冻结(稳定残差目标)
 if CSANC:
     assert 'fraw' in ARMLIST, 'csanc 需要 fraw 提供原生线性锚(Linear(NFEAT→H))'
-    print('ARM=csanc: ★交替闭式锚 — fraw线性锚每epoch对当前深度残差闭式重解(岭回归式), SGD只训深度栈',flush=True)
+    print(f'ARM=csanc: ★交替闭式锚 — 初始闭式解+每{CSANC_RESOLVE_EVERY or "∞(冻结)"}epoch对当前深度残差重解(岭回归式), SGD只训深度栈',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -389,7 +390,7 @@ for ep in range(EPOCHS):
         opt.zero_grad(); loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(),1.0)
         opt.step(); tl+=float(loss.detach())*len(sel)
-    if CSANC: csanc_solve()  # epoch末先重解锚, val与checkpoint都反映已解状态
+    if CSANC and CSANC_RESOLVE_EVERY>0 and (ep+1)%CSANC_RESOLVE_EVERY==0: csanc_solve()  # epoch末先重解锚, val与checkpoint都反映已解状态
     v=val_score()
     mark=''
     if v>best: best=v; bad=0; torch.save(model.state_dict(),f'{OUT}/itrfeat_{TAG}.pt'); mark=' ★'
