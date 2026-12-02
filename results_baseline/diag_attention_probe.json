@@ -1,7 +1,7 @@
 {
  "note": "E1b 525维以0近似(不影响q/k死亡判定); 手工前向与torch原生逐位对照=0",
  "checkpoints": {
-  "itrfeat_ftx_gatt_s0.pt": {
+  "itrfeat_ftx_gza2_s0.pt": {
    "qk范数": [
     [
      0.0,
@@ -17,7 +17,7 @@
     "uniform_ent": 1.7918,
     "feat_share": 0.1667,
     "sample_adaptivity": 0.0,
-    "rel_change": 0.0111,
+    "rel_change": 0.002,
     "pv_row": [
      0.167,
      0.167,
@@ -32,7 +32,7 @@
     "uniform_ent": 1.7918,
     "feat_share": 0.1667,
     "sample_adaptivity": 0.0,
-    "rel_change": 0.0111,
+    "rel_change": 0.002,
     "pv_row": [
      0.167,
      0.167,
@@ -43,171 +43,129 @@
     ]
    }
   },
-  "itrfeat_ftx_gatt_s1.pt": {
+  "itrfeat_revqk_s0.pt": {
    "qk范数": [
     [
-     0.0,
-     0.0
+     20.333632,
+     18.30842
     ],
     [
-     0.0,
-     0.0
+     19.832685,
+     17.927923
     ]
    ],
    "L0": {
-    "entropy": 1.7918,
+    "entropy": 1.1939,
     "uniform_ent": 1.7918,
-    "feat_share": 0.1667,
-    "sample_adaptivity": 0.0,
-    "rel_change": 0.0115,
+    "feat_share": 0.1784,
+    "sample_adaptivity": 0.180381,
+    "rel_change": 0.2687,
     "pv_row": [
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167
+     0.152,
+     0.17,
+     0.175,
+     0.163,
+     0.126,
+     0.213
     ]
    },
    "L1": {
-    "entropy": 1.7918,
+    "entropy": 1.2515,
     "uniform_ent": 1.7918,
-    "feat_share": 0.1667,
-    "sample_adaptivity": 0.0,
-    "rel_change": 0.0116,
+    "feat_share": 0.2006,
+    "sample_adaptivity": 0.169468,
+    "rel_change": 0.2327,
     "pv_row": [
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167
+     0.155,
+     0.183,
+     0.14,
+     0.181,
+     0.135,
+     0.207
     ]
    }
   },
-  "itrfeat_ftx_gatt_s2.pt": {
+  "itrfeat_revqk_s1.pt": {
    "qk范数": [
     [
-     0.0,
-     0.0
+     20.810642,
+     18.834309
     ],
     [
-     0.0,
-     0.0
+     19.060354,
+     17.692694
     ]
    ],
    "L0": {
-    "entropy": 1.7918,
+    "entropy": 1.1671,
     "uniform_ent": 1.7918,
-    "feat_share": 0.1667,
-    "sample_adaptivity": 0.0,
-    "rel_change": 0.0118,
+    "feat_share": 0.1953,
+    "sample_adaptivity": 0.183854,
+    "rel_change": 0.2704,
     "pv_row": [
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167
+     0.144,
+     0.19,
+     0.186,
+     0.141,
+     0.128,
+     0.211
     ]
    },
    "L1": {
-    "entropy": 1.7918,
+    "entropy": 1.3075,
     "uniform_ent": 1.7918,
-    "feat_share": 0.1667,
-    "sample_adaptivity": 0.0,
-    "rel_change": 0.0118,
+    "feat_share": 0.2,
+    "sample_adaptivity": 0.16217,
+    "rel_change": 0.221,
     "pv_row": [
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167
+     0.143,
+     0.166,
+     0.157,
+     0.17,
+     0.129,
+     0.235
     ]
    }
   },
-  "itrfeat_ftx_fheadv2_s0.pt": {
+  "itrfeat_revqk_s2.pt": {
    "qk范数": [
     [
-     0.0,
-     0.0
+     20.778656,
+     18.590639
     ],
     [
-     0.0,
-     0.0
+     19.886086,
+     17.330376
     ]
    ],
    "L0": {
-    "entropy": 1.7918,
+    "entropy": 1.1613,
     "uniform_ent": 1.7918,
-    "feat_share": 0.1667,
-    "sample_adaptivity": 0.0,
-    "rel_change": 0.0097,
+    "feat_share": 0.1622,
+    "sample_adaptivity": 0.182129,
+    "rel_change": 0.2791,
     "pv_row": [
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167
+     0.154,
+     0.2,
+     0.208,
+     0.135,
+     0.119,
+     0.184
     ]
    },
    "L1": {
-    "entropy": 1.7918,
+    "entropy": 1.3056,
     "uniform_ent": 1.7918,
-    "feat_share": 0.1667,
-    "sample_adaptivity": 0.0,
-    "rel_change": 0.0097,
+    "feat_share": 0.19,
+    "sample_adaptivity": 0.161955,
+    "rel_change": 0.2234,
     "pv_row": [
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167,
-     0.167
-    ]
-   }
-  },
-  "itrfeat_ftx_e1br5b_s0.pt": {
-   "qk范数": [
-    [
-     2.400211,
-     1.602466
-    ],
-    [
-     2.324725,
-     2.154336
-    ]
-   ],
-   "L0": {
-    "entropy": 1.7801,
-    "uniform_ent": 1.7918,
-    "feat_share": 0.1739,
-    "sample_adaptivity": 0.009818,
-    "rel_change": 0.257,
-    "pv_row": [
-     0.166,
-     0.166,
-     0.166,
-     0.166,
-     0.165,
-     0.171
-    ]
-   },
-   "L1": {
-    "entropy": 1.7598,
-    "uniform_ent": 1.7918,
-    "feat_share": 0.1959,
-    "sample_adaptivity": 0.009511,
-    "rel_change": 0.3489,
-    "pv_row": [
-     0.159,
-     0.16,
-     0.161,
-     0.162,
-     0.161,
-     0.196
+     0.19,
+     0.176,
+     0.145,
+     0.151,
+     0.124,
+     0.214
     ]
    }
   }

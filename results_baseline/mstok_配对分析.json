@@ -1,0 +1,58 @@
+{
+ "基座": "gza2 0.767",
+ "R1569岭回归": 0.7507,
+ "门": "均值Δ>=+0.005 且 ≥2/3种子为正 vs gza2",
+ "依据": "noattn归因(混合≈0→token内FFN是价值所在→升级时序表征) + ICML2025 tokenization>attention",
+ "mstok": {
+  "s0": {
+   "test": 0.7704,
+   "gza2": 0.7702,
+   "delta": 0.0002,
+   "delta_ridge": 0.0197,
+   "delta_ci95": [
+    -0.0,
+    0.0004
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s1": {
+   "test": 0.7661,
+   "gza2": 0.7661,
+   "delta": -0.0,
+   "delta_ridge": 0.0154,
+   "delta_ci95": [
+    -0.0,
+    0.0
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s2": {
+   "test": 0.7648,
+   "gza2": 0.7647,
+   "delta": 0.0002,
+   "delta_ridge": 0.0141,
+   "delta_ci95": [
+    -0.0001,
+    0.0003
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  }
+ },
+ "均值": 0.7671,
+ "种子std": 0.0029,
+ "Δgza2均值": 0.0001,
+ "正种子数": 2,
+ "门判定": "FAIL"
+}

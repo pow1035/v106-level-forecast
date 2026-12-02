@@ -30,8 +30,8 @@ def r2_of(pred):
     m = (pred - y[:, None]).mean(1)
     return 1 - ((m - mt) ** 2).sum() / ((mt - mt.mean()) ** 2).sum()
 
-GZA2 = {0: 0.7646795692313544, 1: 0.7702183099580776, 2: 0.7660834835758368}
-GZA2_MEAN = 0.7670
+GZA2 = {k: float(r2_of(np.load(os.path.join(LOG, f'itrfeat_ftx_gza2_s{k}.npz'))['pred'])) for k in (0, 1, 2)}  # 12-02教训: 硬编码种子映射曾错位(s0=0.7702非0.7647), 一律从npz现算
+GZA2_MEAN = round(float(np.mean(list(GZA2.values()))), 4)
 RIDGE = 0.7507
 out = {'基座': f'gza2 {GZA2_MEAN} (e1b+r5b+fhead+fraw+gza+csanc)', 'R1569岭回归': RIDGE,
        'noattn判据': '归因(非增益): |Δ|mean<0.005→attention贡献≈0; Δ≤-0.005→有真实贡献; Δ≥+0.005→有害',
