@@ -313,13 +313,16 @@ print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
 model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST).to(DEV)
 if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精确0→softmax(0)=均匀驻点, 梯度无法逃离=死亡螺旋; 余弦式免疫
     import torch.nn.functional as _F
+    NH=8
     class CosineAttn(nn.Module):
         def __init__(self,Dm,NH):
             super().__init__()
             self.q_proj=nn.Linear(Dm,Dm); self.k_proj=nn.Linear(Dm,Dm); self.v_proj=nn.Linear(Dm,Dm); self.out_proj=nn.Linear(Dm,Dm)
             self.neg_log_tau=nn.Parameter(torch.zeros(NH))  # logits=cos·exp(-nlt); τ=exp(nlt) init=1; nlt受wd→0中性(不像q/k范数被单向推向死亡)
-            self.batch_first=True  # torch TransformerEncoder.forward 会读 self_attn.batch_first
-        def forward(self,query,key,value,need_weights=False,key_padding_mask=None,attn_mask=None,average_weights=True):
+            self.batch_first=True  # torch TransformerEncoder/EncoderLayer 探测属性全集(源码transformer.py L362-892): 见下
+            self._qkv_same_embed_dim=True; self.in_proj_weight=None; self.in_proj_bias=None  # bias=None→fast-path检查链短路, 走慢路径直调forward(签名已兼容)
+            self.embed_dim=Dm; self.num_heads=NH; self.dropout=0.0
+        def forward(self,query,key,value,need_weights=False,key_padding_mask=None,attn_mask=None,average_weights=True,is_causal=False):
             B,T,_=query.shape
             q=self.q_proj(query).view(B,T,NH,-1).transpose(1,2)
             k=self.k_proj(key).view(B,T,NH,-1).transpose(1,2)
