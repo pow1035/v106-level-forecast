@@ -1,0 +1,39 @@
+{
+ "预注册": "vs v2 0.7069 门Δ>=+0.01; 单变量=13新通道升格完整变量token(19token)",
+ "解读": "Δ≈0 未过门 — 与diag_attention_probe(v2的attention死亡)自洽: 口粮给了不吃饭的机制; token侧证毕, 转attention侧(刀G gatt)",
+ "newtok13": {
+  "s0": {
+   "test": 0.7099,
+   "v2": 0.7068,
+   "delta_v2": 0.0031,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s1": {
+   "test": 0.708,
+   "v2": 0.7102,
+   "delta_v2": -0.0022,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s2": {
+   "test": 0.7009,
+   "v2": 0.7038,
+   "delta_v2": -0.0029,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  }
+ },
+ "均值": 0.7063,
+ "Δv2均值": -0.0007,
+ "判定": "未过门(Δ≈0)"
+}

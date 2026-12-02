@@ -318,6 +318,7 @@ if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精�
             super().__init__()
             self.q_proj=nn.Linear(Dm,Dm); self.k_proj=nn.Linear(Dm,Dm); self.v_proj=nn.Linear(Dm,Dm); self.out_proj=nn.Linear(Dm,Dm)
             self.neg_log_tau=nn.Parameter(torch.zeros(NH))  # logits=cos·exp(-nlt); τ=exp(nlt) init=1; nlt受wd→0中性(不像q/k范数被单向推向死亡)
+            self.batch_first=True  # torch TransformerEncoder.forward 会读 self_attn.batch_first
         def forward(self,query,key,value,need_weights=False,key_padding_mask=None,attn_mask=None,average_weights=True):
             B,T,_=query.shape
             q=self.q_proj(query).view(B,T,NH,-1).transpose(1,2)
