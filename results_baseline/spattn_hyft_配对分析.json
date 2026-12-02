@@ -1,0 +1,109 @@
+{
+ "基座": "gza2 0.767 (npz现算)",
+ "R1569岭回归": 0.7507,
+ "门": "均值Δ>=+0.005 且 ≥2/3种子为正 vs gza2",
+ "spattn": {
+  "s0": {
+   "test": 0.7526,
+   "gza2": 0.7702,
+   "delta": -0.0176,
+   "delta_ridge": 0.0019,
+   "delta_ci95": [
+    -0.0354,
+    0.0063
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s1": {
+   "test": 0.7553,
+   "gza2": 0.7661,
+   "delta": -0.0108,
+   "delta_ridge": 0.0046,
+   "delta_ci95": [
+    -0.0127,
+    0.0078
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s2": {
+   "test": 0.7467,
+   "gza2": 0.7647,
+   "delta": -0.0179,
+   "delta_ridge": -0.004,
+   "delta_ci95": [
+    -0.0381,
+    0.0114
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "均值": 0.7515,
+  "种子std": 0.0044,
+  "Δgza2均值": -0.0154,
+  "正种子数": 0,
+  "门判定": "FAIL"
+ },
+ "hyft": {
+  "s0": {
+   "test": 0.7704,
+   "gza2": 0.7702,
+   "delta": 0.0002,
+   "delta_ridge": 0.0197,
+   "delta_ci95": [
+    -0.0001,
+    0.0018
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s1": {
+   "test": 0.766,
+   "gza2": 0.7661,
+   "delta": -0.0001,
+   "delta_ridge": 0.0153,
+   "delta_ci95": [
+    -0.0003,
+    0.0002
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s2": {
+   "test": 0.7635,
+   "gza2": 0.7647,
+   "delta": -0.0012,
+   "delta_ridge": 0.0128,
+   "delta_ci95": [
+    -0.0152,
+    0.0012
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "均值": 0.7666,
+  "种子std": 0.0035,
+  "Δgza2均值": -0.0004,
+  "正种子数": 1,
+  "门判定": "FAIL"
+ }
+}

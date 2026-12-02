@@ -43,129 +43,129 @@
     ]
    }
   },
-  "itrfeat_revqk_s0.pt": {
+  "itrfeat_spattn_s0.pt": {
    "qk范数": [
     [
-     20.333632,
-     18.30842
+     19.244278,
+     17.2327
     ],
     [
-     19.832685,
-     17.927923
+     20.049034,
+     17.009443
     ]
    ],
    "L0": {
-    "entropy": 1.1939,
+    "entropy": 0.8852,
     "uniform_ent": 1.7918,
-    "feat_share": 0.1784,
-    "sample_adaptivity": 0.180381,
-    "rel_change": 0.2687,
+    "feat_share": 0.2525,
+    "sample_adaptivity": 0.214873,
+    "rel_change": 0.0401,
     "pv_row": [
+     0.089,
      0.152,
-     0.17,
-     0.175,
-     0.163,
-     0.126,
-     0.213
-    ]
-   },
-   "L1": {
-    "entropy": 1.2515,
-    "uniform_ent": 1.7918,
-    "feat_share": 0.2006,
-    "sample_adaptivity": 0.169468,
-    "rel_change": 0.2327,
-    "pv_row": [
-     0.155,
-     0.183,
-     0.14,
-     0.181,
-     0.135,
-     0.207
-    ]
-   }
-  },
-  "itrfeat_revqk_s1.pt": {
-   "qk范数": [
-    [
-     20.810642,
-     18.834309
-    ],
-    [
-     19.060354,
-     17.692694
-    ]
-   ],
-   "L0": {
-    "entropy": 1.1671,
-    "uniform_ent": 1.7918,
-    "feat_share": 0.1953,
-    "sample_adaptivity": 0.183854,
-    "rel_change": 0.2704,
-    "pv_row": [
-     0.144,
-     0.19,
-     0.186,
-     0.141,
-     0.128,
-     0.211
-    ]
-   },
-   "L1": {
-    "entropy": 1.3075,
-    "uniform_ent": 1.7918,
-    "feat_share": 0.2,
-    "sample_adaptivity": 0.16217,
-    "rel_change": 0.221,
-    "pv_row": [
-     0.143,
-     0.166,
-     0.157,
-     0.17,
-     0.129,
-     0.235
-    ]
-   }
-  },
-  "itrfeat_revqk_s2.pt": {
-   "qk范数": [
-    [
-     20.778656,
-     18.590639
-    ],
-    [
-     19.886086,
-     17.330376
-    ]
-   ],
-   "L0": {
-    "entropy": 1.1613,
-    "uniform_ent": 1.7918,
-    "feat_share": 0.1622,
-    "sample_adaptivity": 0.182129,
-    "rel_change": 0.2791,
-    "pv_row": [
      0.154,
-     0.2,
-     0.208,
-     0.135,
-     0.119,
-     0.184
+     0.165,
+     0.111,
+     0.328
     ]
    },
    "L1": {
-    "entropy": 1.3056,
+    "entropy": 0.8759,
     "uniform_ent": 1.7918,
-    "feat_share": 0.19,
-    "sample_adaptivity": 0.161955,
-    "rel_change": 0.2234,
+    "feat_share": 0.248,
+    "sample_adaptivity": 0.21054,
+    "rel_change": 0.0273,
     "pv_row": [
-     0.19,
-     0.176,
-     0.145,
-     0.151,
-     0.124,
-     0.214
+     0.07,
+     0.153,
+     0.162,
+     0.172,
+     0.113,
+     0.33
+    ]
+   }
+  },
+  "itrfeat_spattn_s1.pt": {
+   "qk范数": [
+    [
+     18.726904,
+     16.876406
+    ],
+    [
+     19.625656,
+     17.880842
+    ]
+   ],
+   "L0": {
+    "entropy": 0.9253,
+    "uniform_ent": 1.7918,
+    "feat_share": 0.2287,
+    "sample_adaptivity": 0.206718,
+    "rel_change": 0.0285,
+    "pv_row": [
+     0.116,
+     0.16,
+     0.172,
+     0.155,
+     0.119,
+     0.279
+    ]
+   },
+   "L1": {
+    "entropy": 0.9035,
+    "uniform_ent": 1.7918,
+    "feat_share": 0.2187,
+    "sample_adaptivity": 0.207722,
+    "rel_change": 0.0352,
+    "pv_row": [
+     0.115,
+     0.135,
+     0.148,
+     0.196,
+     0.134,
+     0.272
+    ]
+   }
+  },
+  "itrfeat_spattn_s2.pt": {
+   "qk范数": [
+    [
+     19.512922,
+     17.167339
+    ],
+    [
+     19.102547,
+     17.040922
+    ]
+   ],
+   "L0": {
+    "entropy": 0.9358,
+    "uniform_ent": 1.7918,
+    "feat_share": 0.2206,
+    "sample_adaptivity": 0.205454,
+    "rel_change": 0.0414,
+    "pv_row": [
+     0.122,
+     0.153,
+     0.155,
+     0.155,
+     0.136,
+     0.278
+    ]
+   },
+   "L1": {
+    "entropy": 0.9188,
+    "uniform_ent": 1.7918,
+    "feat_share": 0.2299,
+    "sample_adaptivity": 0.206433,
+    "rel_change": 0.0326,
+    "pv_row": [
+     0.048,
+     0.181,
+     0.149,
+     0.195,
+     0.118,
+     0.308
     ]
    }
   }

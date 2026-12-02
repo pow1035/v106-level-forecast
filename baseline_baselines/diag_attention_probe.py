@@ -50,10 +50,21 @@ class CosineAttn(nn.Module):
         self.in_proj_weight = None; self.in_proj_bias = None
         self.embed_dim = Dm; self.num_heads = NH; self.dropout = 0.0
 
+class EntmaxAttn(nn.Module):
+    """与 v106_it_feat_x spattn 臂同构 (供探针重建)"""
+    def __init__(self, Dm, NH):
+        super().__init__()
+        self.q_proj = nn.Linear(Dm, Dm); self.k_proj = nn.Linear(Dm, Dm)
+        self.v_proj = nn.Linear(Dm, Dm); self.out_proj = nn.Linear(Dm, Dm)
+        self.NH = NH; self.dh = Dm // NH
+        self.batch_first = True; self._qkv_same_embed_dim = True
+        self.in_proj_weight = None; self.in_proj_bias = None
+        self.embed_dim = Dm; self.num_heads = NH; self.dropout = 0.0
+
 def layer_attn(layer, x, check=False):
     xn = layer.norm1(x)
     sa = layer.self_attn
-    if hasattr(sa, 'q_proj'):  # CosineAttn (gatt 臂): 复刻其解析前向
+    if hasattr(sa, 'q_proj') and hasattr(sa, 'neg_log_tau'):  # CosineAttn (gatt 臂): 复刻其解析前向
         q = sa.q_proj(xn); k = sa.k_proj(xn)
         qn = float(q.norm(dim=-1).mean()); kn = float(k.norm(dim=-1).mean())
         qh = q.view(*q.shape[:2], NH, -1).transpose(1, 2)
@@ -69,6 +80,31 @@ def layer_attn(layer, x, check=False):
         x3 = x2 + layer.dropout2(ff)
         if check:
             print(f'  [CosineAttn] q范数={qn:.4f} k范数={kn:.4f} τ={torch.exp(sa.neg_log_tau).detach().numpy().round(3)} logits std={float(logits.std()):.4f}', flush=True)
+        return x3, a.detach(), float(logits.std()), qn, kn
+    if hasattr(sa, 'q_proj') and hasattr(sa, 'dh'):  # EntmaxAttn (spattn 臂): 点积logits+entmax15归一
+        q = sa.q_proj(xn); k = sa.k_proj(xn)
+        qn = float(q.norm(dim=-1).mean()); kn = float(k.norm(dim=-1).mean())
+        qh = q.view(*q.shape[:2], NH, -1).transpose(1, 2)
+        kh = k.view(*k.shape[:2], NH, -1).transpose(1, 2)
+        logits = qh @ kh.transpose(-2, -1) / (sa.dh ** 0.5)
+        xmax = logits.max(dim=-1, keepdim=True).values
+        lo = xmax - 4.0; hi = xmax
+        for _ in range(30):
+            mid = (lo + hi) / 2
+            pp = ((logits - mid).clamp_min(0)) ** 2 / 9.0
+            f = pp.sum(dim=-1, keepdim=True) - 1
+            lo = torch.where(f > 0, mid, lo); hi = torch.where(f > 0, hi, mid)
+        tau = ((lo + hi) / 2).detach()
+        a = ((logits - tau).clamp_min(0)) ** 2 / 9.0
+        a = a / a.sum(dim=-1, keepdim=True).clamp_min(1e-12)
+        v = sa.v_proj(xn).view(*xn.shape[:2], NH, -1).transpose(1, 2)
+        o = (a @ v).transpose(1, 2).contiguous().reshape(a.shape[0], a.shape[2], -1)
+        o = sa.out_proj(o)
+        x2 = x + layer.dropout1(o)
+        ff = layer.linear2(layer.dropout(layer.activation(layer.linear1(layer.norm2(x2)))))
+        x3 = x2 + layer.dropout2(ff)
+        if check:
+            print(f'  [EntmaxAttn] q范数={qn:.4f} k范数={kn:.4f} logits std={float(logits.std()):.4f} 精确0比例={float((a==0).float().mean()):.4f}', flush=True)
         return x3, a.detach(), float(logits.std()), qn, kn
     W = sa.in_proj_weight; b = sa.in_proj_bias
     q = xn @ W[:Dm].T + b[:Dm]; k = xn @ W[Dm:2 * Dm].T + b[Dm:2 * Dm]
@@ -111,12 +147,16 @@ mu_ = xt.mean(1); sd_ = xt.std(1, unbiased=False)
 xn = (xt - mu_[:, None, :]) / (sd_[:, None, :] + 1e-5)
 Tk = 6; ENT = float(np.log(Tk))
 out = {}
-for CKPT in ['itrfeat_ftx_gza2_s0.pt', 'itrfeat_revqk_s0.pt', 'itrfeat_revqk_s1.pt', 'itrfeat_revqk_s2.pt']:
+for CKPT in ['itrfeat_ftx_gza2_s0.pt', 'itrfeat_spattn_s0.pt', 'itrfeat_spattn_s1.pt', 'itrfeat_spattn_s2.pt']:
     ck = torch.load(os.path.join(ROOT, 'results_baseline', 'ftx_logs', CKPT), map_location='cpu')
     model = ITF(C, LOOK, HORD, 729)
-    if any(k.startswith('enc.layers.0.self_attn.q_proj') for k in ck):  # gatt 臂: 先重建 CosineAttn 再 load, 否则静默失配
-        for _ly in model.enc.layers:
-            _ly.self_attn = CosineAttn(512, 8)
+    if any(k.startswith('enc.layers.0.self_attn.q_proj') for k in ck):  # 自定义attn臂: 先重建同构模块再load, 否则静默失配
+        if any('neg_log_tau' in k for k in ck):
+            for _ly in model.enc.layers:
+                _ly.self_attn = CosineAttn(512, 8)
+        else:
+            for _ly in model.enc.layers:
+                _ly.self_attn = EntmaxAttn(512, 8)
     miss, unexp = model.load_state_dict(ck, strict=False)
     model.eval()
     with torch.no_grad():
