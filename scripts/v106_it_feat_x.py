@@ -345,6 +345,7 @@ if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精�
         model.enc.layers[_li].self_attn=CosineAttn(D_MODEL,8).to(DEV)
     print(f'gatt: 已替换{len(model.enc.layers)}层self_attn为CosineAttn (q/k/v/out各{D_MODEL}×{D_MODEL}+逐头τ)',flush=True)
 if CSANC:
+    for _p in model.fraw_lin.parameters(): _p.requires_grad_(False)  # 审查BLOCKER-1修复: 锚摘出optimizer后grad无主, backward无界累积+全局clip计入陈旧范数→深度梯度被单调掐死; requires_grad=False后clip干净
     _anc=[p for n,p in model.named_parameters() if 'fraw_lin' in n]
     opt=torch.optim.Adam([p for n,p in model.named_parameters() if 'fraw_lin' not in n],lr=LR,weight_decay=WD)
 else:
@@ -380,8 +381,8 @@ def csanc_solve():
         sdw=XT[:,:,0].astype(np.float64).std(1)+1e-6
         T=(YT[:,:,0].astype(np.float64)-base.astype(np.float64))/sdw[:,None]
     X=Ftr.astype(np.float64); Xm=X.mean(0); Tm=T.mean(0); Xc=X-Xm; Tc=T-Tm
-    A=Xc.T@Xc/len(X)+1.0*np.eye(NFEAT)
-    W=np.linalg.solve(A,(Xc.T@Tc)/len(X))
+    A=Xc.T@Xc+1.0*np.eye(NFEAT)  # 审查BLOCKER-2修复: 去掉/N——原式≡sklearn Ridge(alpha=N)≈108586, 过正则~100×只交付一半线性信号; 现与参考口径sklearn Ridge(alpha=1)逐式等价
+    W=np.linalg.solve(A,Xc.T@Tc)
     bias=Tm-Xm@W
     with torch.no_grad():
         model.fraw_lin.weight.copy_(torch.from_numpy(W.T.astype(np.float32)))
