@@ -180,3 +180,84 @@ ep7 train_mse=0.004532 val_R2=0.2565 ★ (340.9s) vram=2.0G
 ep8 train_mse=0.004199 val_R2=-0.0562 (339.2s) vram=2.0G
 ep9 train_mse=0.003819 val_R2=0.0491 (339.5s) vram=2.0G
 ep10 train_mse=0.003550 val_R2=0.0581 (339.9s) vram=2.0G
+[SELECT] informer: grid=lr0.0001 val=0.3521 (from informer_tune_lr0.0001_s0_结果.json)
+[SKIP] informer s0: 已有同配置结果
+[RUN] python -I run_baseline.py --model informer --lr 0.0001 --seed 1 --tag informer_tuned_s1 --patience 6
+ep1 train_mse=0.014985 val_R2=0.0798 ★ (120.3s) vram=2.0G
+ep2 train_mse=0.007765 val_R2=0.1281 ★ (117.9s) vram=2.0G
+ep3 train_mse=0.006432 val_R2=0.1988 ★ (117.8s) vram=2.0G
+ep4 train_mse=0.005844 val_R2=-0.0221 (120.9s) vram=2.0G
+ep5 train_mse=0.005260 val_R2=0.2328 ★ (121.2s) vram=2.0G
+ep6 train_mse=0.004913 val_R2=0.0722 (121.3s) vram=2.0G
+ep7 train_mse=0.004534 val_R2=0.2935 ★ (122.1s) vram=2.0G
+ep8 train_mse=0.004162 val_R2=0.1131 (120.6s) vram=2.0G
+ep9 train_mse=0.003812 val_R2=0.0793 (120.6s) vram=2.0G
+ep10 train_mse=0.003518 val_R2=0.1408 (120.6s) vram=2.0G
+ep11 train_mse=0.003225 val_R2=0.0224 (120.6s) vram=2.0G
+ep12 train_mse=0.002936 val_R2=-0.0379 (120.5s) vram=2.0G
+ep13 train_mse=0.002645 val_R2=-0.0983 (120.4s) vram=2.0G
+early stop
+[informer_tuned_s1] R2=0.4685 RMSE=0.1239 val=0.2935 (1585.7s)
+[OK] informer s1
+[RUN] python -I run_baseline.py --model informer --lr 0.0001 --seed 2 --tag informer_tuned_s2 --patience 6
+ep1 train_mse=0.015422 val_R2=-0.0342 ★ (119.4s) vram=2.0G
+ep2 train_mse=0.007703 val_R2=0.2678 ★ (120.4s) vram=2.0G
+ep3 train_mse=0.006504 val_R2=0.3079 ★ (120.5s) vram=2.0G
+ep4 train_mse=0.005749 val_R2=0.2167 (120.6s) vram=2.0G
+ep5 train_mse=0.005330 val_R2=0.2331 (120.7s) vram=2.0G
+ep6 train_mse=0.004870 val_R2=0.2141 (120.5s) vram=2.0G
+ep7 train_mse=0.004482 val_R2=0.1411 (120.8s) vram=2.0G
+ep8 train_mse=0.004135 val_R2=0.2164 (120.8s) vram=2.0G
+ep9 train_mse=0.003820 val_R2=-0.0377 (120.9s) vram=2.0G
+early stop
+[informer_tuned_s2] R2=0.5938 RMSE=0.1083 val=0.3079 (1104.9s)
+[OK] informer s2
+[RUN] python -I run_baseline.py --model informer --lr 0.0001 --seed 3 --tag informer_tuned_s3 --patience 6
+ep1 train_mse=0.015141 val_R2=0.0823 ★ (120.2s) vram=2.0G
+ep2 train_mse=0.007690 val_R2=0.2617 ★ (120.8s) vram=2.0G
+ep3 train_mse=0.006573 val_R2=0.2993 ★ (121.1s) vram=2.0G
+ep4 train_mse=0.005913 val_R2=0.1881 (126.2s) vram=2.0G
+ep5 train_mse=0.005361 val_R2=0.2273 (132.1s) vram=2.0G
+ep6 train_mse=0.004973 val_R2=0.2118 (127.4s) vram=2.0G
+ep7 train_mse=0.004564 val_R2=0.0593 (142.6s) vram=2.0G
+ep8 train_mse=0.004180 val_R2=0.0782 (157.3s) vram=2.0G
+[SELECT] transformer: grid=lr0.0001 val=0.3932 (from transformer_tune_lr0.0001_s0_结果.json)
+[SKIP] transformer s0: 已有同配置结果
+[RUN] python -I run_baseline.py --model transformer --lr 0.0001 --seed 1 --tag transformer_tuned_s1 --patience 6
+ep1 train_mse=0.016665 val_R2=0.4608 ★ (131.5s) vram=3.3G
+ep2 train_mse=0.006045 val_R2=0.1569 (130.6s) vram=3.3G
+ep3 train_mse=0.004886 val_R2=0.1526 (130.4s) vram=3.3G
+ep4 train_mse=0.004157 val_R2=0.1460 (128.8s) vram=3.3G
+ep5 train_mse=0.003519 val_R2=-0.3715 (128.7s) vram=3.3G
+ep6 train_mse=0.003051 val_R2=0.1048 (125.2s) vram=3.3G
+ep7 train_mse=0.002617 val_R2=0.0187 (131.5s) vram=3.3G
+early stop
+[transformer_tuned_s1] R2=0.6215 RMSE=0.1046 val=0.4608 (927.3s)
+[OK] transformer s1
+[RUN] python -I run_baseline.py --model transformer --lr 0.0001 --seed 2 --tag transformer_tuned_s2 --patience 6
+ep1 train_mse=0.017807 val_R2=0.1364 ★ (123.5s) vram=3.3G
+ep2 train_mse=0.006172 val_R2=0.0036 (123.7s) vram=3.3G
+ep3 train_mse=0.005022 val_R2=-0.1025 (123.4s) vram=3.3G
+ep4 train_mse=0.004191 val_R2=0.1380 ★ (123.5s) vram=3.3G
+ep5 train_mse=0.003631 val_R2=0.0719 (123.3s) vram=3.3G
+ep6 train_mse=0.003143 val_R2=-0.0311 (122.9s) vram=3.3G
+ep7 train_mse=0.002679 val_R2=-0.1890 (123.4s) vram=3.3G
+ep8 train_mse=0.002436 val_R2=-0.2547 (123.5s) vram=3.3G
+ep9 train_mse=0.002144 val_R2=-0.1587 (123.4s) vram=3.3G
+ep10 train_mse=0.001891 val_R2=0.0147 (123.4s) vram=3.3G
+early stop
+[transformer_tuned_s2] R2=0.2890 RMSE=0.1433 val=0.1380 (1253.4s)
+[OK] transformer s2
+[RUN] python -I run_baseline.py --model transformer --lr 0.0001 --seed 3 --tag transformer_tuned_s3 --patience 6
+ep1 train_mse=0.016164 val_R2=0.3333 ★ (137.8s) vram=3.3G
+ep2 train_mse=0.006230 val_R2=0.4174 ★ (296.6s) vram=3.3G
+ep3 train_mse=0.004927 val_R2=0.2835 (294.5s) vram=3.3G
+ep4 train_mse=0.004143 val_R2=0.2210 (294.1s) vram=3.3G
+ep5 train_mse=0.003593 val_R2=0.1706 (293.7s) vram=3.3G
+ep6 train_mse=0.003109 val_R2=-0.2662 (296.5s) vram=3.3G
+ep7 train_mse=0.002709 val_R2=-0.3237 (294.9s) vram=3.3G
+ep8 train_mse=0.002383 val_R2=-0.0085 (294.9s) vram=3.3G
+early stop
+[transformer_tuned_s3] R2=0.5772 RMSE=0.1105 val=0.4174 (2234.0s)
+[OK] transformer s3
+FINAL PHASE DONE ['transformer']
