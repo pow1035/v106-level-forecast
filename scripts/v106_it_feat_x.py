@@ -361,13 +361,17 @@ def val_score():
     return float(1-((a-b)**2).sum()/s)
 def csanc_solve():
     # 交替闭式锚: 置零锚→前向取当前深度基路径→对窗口z残差做岭回归闭式解→写回fraw_lin (SGD从此不碰锚)
+    # 12-02复审修复: 基路径前向必须在eval模式——train模式dropout污染闭式解目标(每epoch不同噪声样本)
     W0=model.fraw_lin.weight.data.clone(); b0=model.fraw_lin.bias.data.clone()
     model.fraw_lin.weight.data.zero_(); model.fraw_lin.bias.data.zero_()
+    was_training=model.training
+    model.eval()
     outs=[]
     with torch.no_grad():
         for k in range(0,len(AT),1024):
             X=torch.from_numpy(XT[k:k+1024]).to(DEV); M=torch.from_numpy(MT[k:k+1024]).to(DEV); Fb=torch.from_numpy(Ftr[k:k+1024]).to(DEV)
             outs.append(model(X,M,Fb)[:,:,0].cpu().numpy())
+    if was_training: model.train()
     model.fraw_lin.weight.data.copy_(W0); model.fraw_lin.bias.data.copy_(b0)
     base=np.concatenate(outs,0)
     if GZA:
