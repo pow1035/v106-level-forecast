@@ -1,6 +1,8 @@
 # 尝试臂脚本 (基于 refeat1 定稿基线 v106_it_feat.py 逐字复制, 差异仅: ARM 环境变量选择的特征扩展)
 # ARM=base(定稿复刻) | mscale(统计加密13统计/通道,273维) | svev(SV事件+dev持续,130维) | teach(TEACH=1,蒸馏token)
+#        | fhead(特征token直读头: 绕过attention的线性读出通路,零init残差式,即"岭回归成为ITF头的一个特例")
 # 纪律: 单变量归因, 3种子, 预注册 Δ>=+0.01 vs refeat1 0.6482
+# fhead臂预注册: 同特征对照=e1b+r5b 3种子均值0.6840, 门=Δ>=+0.01 (头改动的单变量归因); 战略标记=R1569岭回归0.7507 (只报告差距,非本刀门)
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
 import json,time,os
@@ -77,6 +79,10 @@ def _ext_svev(alist):  # 4 全局列: 距上次SV改变分钟数, 30min内SV改�
     return np.stack([lastch[np.asarray(alist)].astype(np.float64)-np.asarray(alist),
                      n30.astype(np.float64), pers[np.asarray(alist)], devv[np.asarray(alist)]],1).astype(np.float32)
 ARMLIST=ARM.split('+')
+FHEAD='fhead' in ARMLIST
+if FHEAD:
+    assert FEAT, 'fhead 需要 FEAT=1 (特征token必须存在), 否则直读头静默退化'
+    print('ARM=fhead: ★特征token直读头 (fembed→线性读出→PV通道, 绕过attention; 零init=起点严格等于基线模型)',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -214,7 +220,7 @@ torch.manual_seed(SEED); np.random.seed(SEED)
 DEV=os.environ.get('DEV') or ('mps' if (not SMOKE and torch.backends.mps.is_available()) else ('cuda' if torch.cuda.is_available() else 'cpu'))  # Windows移植: DEV=cuda 环境变量生效 (Mac未设DEV时行为不变)
 print('device',DEV,flush=True)
 class ITF(nn.Module):
-    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True):
+    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False):
         super().__init__()
         self.C=C; self.H=H; self.phys=phys; self.useF=useF
         self.embed=nn.Linear(L,D); self.fembed=nn.Linear(F,D); self.ln=nn.LayerNorm(D); self.lnf=nn.LayerNorm(D)
@@ -222,6 +228,12 @@ class ITF(nn.Module):
             self.rawT=nn.Parameter(torch.tensor([16.5])); self.alpha=nn.Parameter(torch.tensor([1.0]))
         layer=nn.TransformerEncoderLayer(D,HD,dim_feedforward=FF,dropout=DO,batch_first=True,activation='gelu',norm_first=True)
         self.enc=nn.TransformerEncoder(layer,EL); self.head=nn.Linear(D,H)
+        self.fhead=fhead
+        if fhead:  # ★直读头: Linear(D,H)作用在attention前的特征token上, wd=1e-4天然正则≈岭回归形式; 零init保证t=0时前向与基线逐位一致
+            # 审查修复(12-02): 创建位置必须在全部共享模块之后——否则本模块构造消耗RNG, 同SEED下enc/head初始化与基线臂不配对;
+            # 放在末尾则共享模块init逐位相同, fhead_lin自身随机数被零init覆盖, 跨臂配对成立
+            self.fhead_lin=nn.Linear(D,H)
+            nn.init.zeros_(self.fhead_lin.weight); nn.init.zeros_(self.fhead_lin.bias)
     def forward(self,x,mask=None,ft=None):
         dev=x[:,-1,0]-x[:,-1,1]                          # 全局z单位偏差(机理核输入, WN前取出)
         mu_=x.mean(1); sd_=x.std(1,unbiased=False)
@@ -230,9 +242,12 @@ class ITF(nn.Module):
         if self.useF:
             tf=self.lnf(self.fembed(ft)).unsqueeze(1)    # [B,1,D] 结构化特征token
             t=torch.cat([t,tf],1)
+        of=self.fhead_lin(tf.squeeze(1)) if (self.fhead and self.useF) else None  # ★直读出[B,H],取attention前的tf(纯特征线性通路)
         t=self.enc(t)
         o=self.head(t[:,:self.C]).permute(0,2,1)         # 只读回C个变量token
         o=o*sd_[:,None,:]+mu_[:,None,:]                  # ★重接窗口z均值/方差=全局z空间(11/29破案修复,与IT冠军同语义)
+        if of is not None:                               # ★直读出并入PV通道: 残差语义——变量token通路已携带液位(重接mu), 直读头只补窗口z读出, 只乘窗口sd换算, 绝不再加mu
+            o[:,:,0]=o[:,:,0]+of*sd_[:,0:1]              # 12-02修复: 原实现多加mu_[:,0:1]→零init下仍泄漏mu_w, 起点=基线+液位偏置(≈2×mu_w), 前20ep在还债非学Δ(实证: 基线ep1 val=0.637 vs bug版-3.60); 删mu后零init才真正等价基线
         if self.phys:                                    # Δy_phys(h)=dev·(e^{-h/T̂}−1), 网络学残差 (dev与o同在全局z空间,语义合法)
             h=torch.arange(1,self.H+1,device=o.device,dtype=o.dtype)
             T=torch.nn.functional.softplus(self.rawT)
@@ -247,7 +262,7 @@ def predict(alist,model,Fm,bs=1024):
     return np.concatenate(out)
 XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
 print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
-model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,DO=DO,phys=PHYS,useF=FEAT).to(DEV)
+model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD).to(DEV)
 opt=torch.optim.Adam(model.parameters(),lr=LR,weight_decay=WD)
 EPOCHS=1 if SMOKE else EPMAX; BS=256
 best=-1e9; bad=0
