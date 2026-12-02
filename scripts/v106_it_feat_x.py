@@ -148,11 +148,11 @@ if HYFT:
 HYFT2='hyft2' in ARMLIST
 if HYFT2:
     assert FEAT and not HYFT, 'hyft2 需要 feat 且与 hyft 互斥'
-    print('ARM=hyft2: ★混合注意力刀v2(尸检修复) — hy_o改随机init+标量门g零init在外(x+g·F(x), 门豁免wd); 修复: 零init矩阵层窒息上游(链式dL/dhy_q=hy_oᵀ·(·)=0)+耦合Adam-wd碾压→v1分支死产(权重1.67→1e-6), 裁决作废重测',flush=True)
+    print('ARM=hyft2: ★混合注意力刀v2(尸检修复) — 检索分支+标量门全量wd豁免(防冷启动碾压), 门零init在外(x+g·F(x)); v1死产根因=零init矩阵窒息上游+耦合Adam-wd归一化恒速碾压',flush=True)
 MSTOK3='mstok3' in ARMLIST
 if MSTOK3:
     assert not (MSTOK or MSTOK2), 'mstok3 与 mstok/mstok2 互斥'
-    print('ARM=mstok3: ★时序表征刀v3(尸检修复) — 不池化conv+随机init线性+标量门在外; 修复同hyft2: mstok/mstok2的conv被冷启动绞杀(1.67→0.001), 旧裁决作废重测',flush=True)
+    print('ARM=mstok3: ★时序表征刀v3(尸检修复) — 不池化conv+分支体+门全量wd豁免(防冷启动碾压); v1/v2 conv被绞杀(1.67→0.001)裁决作废',flush=True)
 RFFA='rffa' in ARMLIST
 RDIM=int(os.environ.get('RDIM','256'))
 if RFFA:
@@ -572,7 +572,12 @@ _wd0=[]
 if NOWD: _wd0+=_attnp
 if SPATTN: _wd0+=_qkp
 if GRA: _wd0+=[p for n,p in model.named_parameters() if '.gate' in n]  # 仅门豁免wd; attention本体保留wd(过拟合防御)
-if HYFT2 or MSTOK3: _wd0+=[p for n,p in model.named_parameters() if n.endswith('_g')]  # 标量门豁免wd(防压死, 同gra模式)
+# ★尸检二次修复(12-02晚): 标量门豁免不够——g开路前分支体梯度精确为0, 耦合Adam把wd梯度归一化成每步~lr恒速碾压→分支体在冷启动窗口被灭(hyft2_s0实测hy_o.weight→0)。
+# 根治=分支体+门全部wd豁免: grad=0时Adam完全不更新→分支体冻结在init等门开, 门开后真实梯度流动。此机制也解释最初q/k→精确0死亡(同型wd归一化碾压)。
+if HYFT2:
+    _wd0+=[p for n,p in model.named_parameters() if n.startswith('hy_')]  # 检索分支体+门全免wd
+if MSTOK3:
+    _wd0+=[p for n,p in model.named_parameters() if n.startswith('ms3_') or n=='ln_hy']  # 时序分支体+门全免wd
 _grp1=[p for n,p in model.named_parameters() if not ('fraw_lin' in n and CSANC) and not any(p is _a for _a in _wd0)]
 if _wd0:
     opt=torch.optim.Adam([{'params':_grp1,'weight_decay':WD},{'params':_wd0,'weight_decay':0.0}],lr=LR)
