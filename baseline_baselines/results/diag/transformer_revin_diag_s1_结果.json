@@ -1,0 +1,75 @@
+{
+ "model": "transformer+revin lr0.0001",
+ "seed": 1,
+ "n": 20152,
+ "mean_dy30_R2": 0.5429823529476472,
+ "dy30_RMSE": 0.11489800859653498,
+ "dy30_MAE": 0.08346181020981583,
+ "best_val_mean_dy30_R2": 0.4342988921823395,
+ "best_ep": 1,
+ "train_seconds": 2070.8,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.006738,
+   "val_mean_dy30_R2": 0.4343
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.004853,
+   "val_mean_dy30_R2": 0.3809
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.004017,
+   "val_mean_dy30_R2": 0.3839
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.003398,
+   "val_mean_dy30_R2": 0.1893
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.003068,
+   "val_mean_dy30_R2": 0.2209
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.002883,
+   "val_mean_dy30_R2": 0.1705
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.002767,
+   "val_mean_dy30_R2": 0.2214
+  }
+ ],
+ "config": {
+  "lr": 0.0001,
+  "lradj": "fixed",
+  "patience": 6,
+  "epmax": 30,
+  "d_model": 512,
+  "d_ff": 2048,
+  "hidden": null,
+  "loss_mode": "mse_on_pv_zspace_path30",
+  "amp": "bf16-autocast",
+  "norm": "global_z(train_mu_sd) + per-window instance norm (DIAG, copied from vendored iTransformer)",
+  "grid_key": "lr0.0001",
+  "diag_note": "DIAGNOSTIC ONLY: not an official baseline; tests per-window anchoring vs seed variance"
+ },
+ "tag": "transformer_revin_diag_s1",
+ "total_seconds": 2071.7,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV"
+ ],
+ "look": 120,
+ "hor": 30
+}

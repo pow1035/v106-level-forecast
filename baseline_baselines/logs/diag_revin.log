@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\diag_revin_transformer.py", line 19, in <module>
+    import common
+ModuleNotFoundError: No module named 'common'
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\diag_revin_transformer.py", line 19, in <module>
+    import common
+ModuleNotFoundError: No module named 'common'
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\diag_revin_transformer.py", line 19, in <module>
+    import common
+ModuleNotFoundError: No module named 'common'
+ep1 train_mse=0.006738 val_R2=0.4343 бя (295.4s) vram=3.3G
+ep2 train_mse=0.004853 val_R2=0.3809 (294.3s) vram=3.3G
+ep3 train_mse=0.004017 val_R2=0.3839 (292.9s) vram=3.3G
+ep4 train_mse=0.003398 val_R2=0.1893 (292.5s) vram=3.3G
+ep5 train_mse=0.003068 val_R2=0.2209 (292.4s) vram=3.3G
+ep6 train_mse=0.002883 val_R2=0.1705 (291.8s) vram=3.3G
+ep7 train_mse=0.002767 val_R2=0.2214 (292.6s) vram=3.3G
+early stop
+[transformer_revin_diag_s1] R2=0.5430 RMSE=0.1149 val=0.4343 best_ep=1 (2071.7s)
+ep1 train_mse=0.006680 val_R2=0.4490 бя (294.4s) vram=3.3G
+ep2 train_mse=0.004899 val_R2=0.3600 (290.6s) vram=3.3G
+ep3 train_mse=0.004137 val_R2=0.3820 (293.6s) vram=3.3G

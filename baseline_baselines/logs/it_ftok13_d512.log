@@ -1,0 +1,114 @@
+ep1 train_mse=0.005750 val_R2=0.4684 �� (50.2s) vram=1.7G
+ep2 train_mse=0.004647 val_R2=0.4743 �� (49.1s) vram=1.7G
+ep3 train_mse=0.004214 val_R2=0.4494 (49.3s) vram=1.7G
+ep4 train_mse=0.003830 val_R2=0.4498 (49.0s) vram=1.7G
+ep5 train_mse=0.003447 val_R2=0.4662 (49.1s) vram=1.7G
+ep6 train_mse=0.003201 val_R2=0.4416 (49.0s) vram=1.7G
+ep7 train_mse=0.002882 val_R2=0.4646 (49.1s) vram=1.7G
+ep8 train_mse=0.002666 val_R2=0.4314 (49.0s) vram=1.7G
+early stop
+[itransformer_ftok13_d512_s0] R2=0.5741 RMSE=0.1109 val=0.4743 best_ep=2 (406.0s)
+[pair s0] 13tok=0.5741 12ch=0.5706 11ch=0.5756 ��12=+0.0036 ��11=-0.0014
+{
+ "pre_registered": "3 种子 (0,1,2) 均值 ΔR²(ftok13_d512 − ftok13_d128) >= +0.01 → 引擎配置为主因; 否则特征/数据宇宙为主因",
+ "seeds": [
+  0
+ ],
+ "seeds_primary": [
+  0
+ ],
+ "per_seed": {
+  "0": {
+   "r2_13tok": 0.5741350127698837,
+   "r2_12ch": 0.570555434828627,
+   "r2_11ch": 0.575567988475282,
+   "delta_vs12": 0.0035795779412566286,
+   "delta_vs11": -0.0014329757053983538
+  }
+ },
+ "delta_vs12_mean_primary": 0.0035795779412566286,
+ "delta_vs12_std_primary": 0.0,
+ "delta_vs11_mean_primary": -0.0014329757053983538,
+ "bootstrap": {
+  "B": 10000,
+  "unit": "test 块 (6 个, 重采样)",
+  "seed_rng": 20261202,
+  "ci95_vs12": [
+   0.0037547341102119065,
+   0.0037547341102119065
+  ],
+  "ci95_vs11": [
+   -0.0009983116213457316,
+   -0.0009983116213457316
+  ]
+ },
+ "verdict": "不可分辨: 12ch 基础上无分辨增益 (<+0.01)",
+ "control_12ch": "results_baseline/itransformer_ftok13_s{k}.npz (d128 自身)",
+ "control_11ch": "results_baseline/itransformer_mech12_s{k}.npz",
+ "anchors_check": "逐位相等 assert 通过"
+}
+ep1 train_mse=0.005710 val_R2=0.4699 �� (15.9s) vram=1.7G
+ep2 train_mse=0.004673 val_R2=0.5029 �� (44.4s) vram=1.7G
+ep3 train_mse=0.004225 val_R2=0.4865 (48.3s) vram=1.7G
+ep4 train_mse=0.003833 val_R2=0.4617 (48.4s) vram=1.7G
+ep5 train_mse=0.003479 val_R2=0.4748 (48.4s) vram=1.7G
+ep6 train_mse=0.003222 val_R2=0.4586 (48.5s) vram=1.7G
+ep7 train_mse=0.002937 val_R2=0.4479 (48.5s) vram=1.7G
+ep8 train_mse=0.002703 val_R2=0.4281 (48.4s) vram=1.7G
+early stop
+[itransformer_ftok13_d512_s1] R2=0.5669 RMSE=0.1119 val=0.5029 best_ep=2 (362.5s)
+[pair s0] 13tok=0.5741 12ch=0.5706 11ch=0.5756 ��12=+0.0036 ��11=-0.0014
+[pair s1] 13tok=0.5669 12ch=0.5695 11ch=0.5711 ��12=-0.0026 ��11=-0.0042
+{
+ "pre_registered": "3 种子 (0,1,2) 均值 ΔR²(ftok13_d512 − ftok13_d128) >= +0.01 → 引擎配置为主因; 否则特征/数据宇宙为主因",
+ "seeds": [
+  0,
+  1
+ ],
+ "seeds_primary": [
+  0,
+  1
+ ],
+ "per_seed": {
+  "0": {
+   "r2_13tok": 0.5741350127698837,
+   "r2_12ch": 0.570555434828627,
+   "r2_11ch": 0.575567988475282,
+   "delta_vs12": 0.0035795779412566286,
+   "delta_vs11": -0.0014329757053983538
+  },
+  "1": {
+   "r2_13tok": 0.5668960583325457,
+   "r2_12ch": 0.5695327702681213,
+   "r2_11ch": 0.5711030238936965,
+   "delta_vs12": -0.0026367119355755753,
+   "delta_vs11": -0.004206965561150744
+  }
+ },
+ "delta_vs12_mean_primary": 0.0004714330028405267,
+ "delta_vs12_std_primary": 0.003108144938416102,
+ "delta_vs11_mean_primary": -0.002819970633274549,
+ "bootstrap": {
+  "B": 10000,
+  "unit": "test 块 (6 个, 重采样)",
+  "seed_rng": 20261202,
+  "ci95_vs12": [
+   -0.005210368986530493,
+   0.003524859671833896
+  ],
+  "ci95_vs11": [
+   -0.006662331250319865,
+   -0.00114354289388353
+  ]
+ },
+ "verdict": "不可分辨: 12ch 基础上无分辨增益 (<+0.01)",
+ "control_12ch": "results_baseline/itransformer_ftok13_s{k}.npz (d128 自身)",
+ "control_11ch": "results_baseline/itransformer_mech12_s{k}.npz",
+ "anchors_check": "逐位相等 assert 通过"
+}
+ep1 train_mse=0.005757 val_R2=0.4705 �� (50.2s) vram=1.7G
+ep2 train_mse=0.004671 val_R2=0.4217 (49.0s) vram=1.7G
+ep3 train_mse=0.004180 val_R2=0.4746 �� (49.1s) vram=1.7G
+ep4 train_mse=0.003828 val_R2=0.4153 (49.2s) vram=1.7G
+ep5 train_mse=0.003448 val_R2=0.4663 (49.0s) vram=1.7G
+ep6 train_mse=0.003149 val_R2=0.4490 (49.1s) vram=1.7G

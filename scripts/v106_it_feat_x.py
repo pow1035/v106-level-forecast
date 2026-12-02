@@ -6,7 +6,8 @@
 # fhead臂预注册: 同特征对照=e1b+r5b 3种子均值0.6840, 门=Δ>=+0.01 (头改动的单变量归因); 战略标记=R1569岭回归0.7507 (只报告差距,非本刀门)
 # fraw臂预注册: vs 基线0.6840 门Δ>=+0.01; 兴趣点=与v2(fembed路径读出,0.7069±0.0032)谁更强→瓶颈2是否为真 【已裁决: 否决, 0.7075/0.6974 低于v2同种子】
 # fpost臂预注册: vs v2 0.7069 门Δ>=+0.01 (贪心: 叠加在当前塔顶上) 【已裁决: 未过门, 均值0.7110 Δ=+0.0041, 披露行留档】
-# dAux臂预注册: vs v2 0.7069 门Δ>=+0.01; ★披露: 损失函数改动(偏离Mac正典纯PV-path-MSE), 单变量=训练目标对准判据(岭回归0.7507的训练条件), β=DAUX_BETA默认1为设计常数
+# dAux臂预注册: vs v2 0.7069 门Δ>=+0.01; ★披露: 损失函数改动(偏离Mac正典纯PV-path-MSE), 单变量=训练目标对准判据(岭回归0.7507的训练条件), β=DAUX_BETA默认1为设计常数 【已裁决: 否决, 三种子-0.006/-0.022/-0.015 全负】
+# newtok臂预注册: vs v2 0.7069 门Δ>=+0.01; 单变量=run5b新13通道从78维统计摘要升格为完整120min变量token(ft不动); 依据: 诊断diag_表征线性天花板(v2表征线性上限仅0.286→深度通路才是主体→给attention直接看新通道原始曲线)
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
 import json,time,os
@@ -184,6 +185,19 @@ if 'r5b' in ARMLIST:
             del w
         return np.stack(fs,axis=1).astype(np.float32)
     Ftr=np.concatenate([Ftr,_ext_r5b(AT)],1); Fva=np.concatenate([Fva,_ext_r5b(AV)],1); Fte=np.concatenate([Fte,_ext_r5b(A)],1)
+if 'newtok' in ARMLIST:  # ★升格变量token: run5b新13通道进完整120min变量token(不再只是78统计), 深度路径信息口粮扩容; PV必须逐位一致才允许
+    _D5n=np.load(os.path.join(os.path.dirname(os.environ.get('DATA','/tmp/v106_run1_data.npz')),'run5b_data.npz'), allow_pickle=True)
+    _c5=[str(c) for c in _D5n['cols']]
+    _newtok=[c for c in _c5 if c not in set(cols)]
+    assert np.array_equal(_D5n[TGT].astype(np.float64), pv.astype(np.float64)), 'run5b PV 与 run1 不逐位一致, 拒绝升格'
+    _trmask=(split==0); _znew=[]
+    for c in _newtok:
+        _a=_D5n[c].astype(np.float64); _m=_a[_trmask].mean(); _s=_a[_trmask].std()+1e-6  # train-only统计(新通道npz无存档mu/sd)
+        _znew.append((_a-_m)/_s)
+    Z=np.concatenate([Z, np.stack(_znew,1).astype(np.float32)],1)
+    CH=CH+_newtok
+    print(f'ARM=newtok: ★升格{len(_newtok)}条新通道为完整变量token → {Z.shape[1]}通道变量token (ft的78统计保留不动)',flush=True)
+    print(f'  升格通道: {_newtok}',flush=True)
 fm,fs_=Ftr.mean(0),Ftr.std(0)+1e-6
 Ftr=((Ftr-fm)/fs_).astype(np.float32); Fva=((Fva-fm)/fs_).astype(np.float32); Fte=((Fte-fm)/fs_).astype(np.float32)
 TEACH=os.environ.get('TEACH')=='1'
