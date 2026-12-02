@@ -16,6 +16,7 @@
 # mstok臂预注册(12-02晚·时序表征刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3种子为正; 单变量=变量token分词器加多尺度深度卷积 bank(k∈{3,7,15,31}×G8→GELU→时间池化→零init线性→512); 依据=noattn归因刀(混合≈0, 深度+0.016全在token内FFN→瓶颈=每通道单把Linear(120→512)静态投影, 时窗局部形态无归纳偏置; PatchTST同型论据); 零init残差=起点≡基线逐位, conv bank创建于共享模块之后(RNG配对) 【已裁决: FAIL +0.0001, 池化统计与锚冗余】
 # spattn臂预注册(12-02晚·稀疏注意力刀, 用户指定方向): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 双要素包=softmax→entmax15(α=1.5, 精确0=逐样本通道剔除; Crisp/AST先例但variate token上无人做) + q/k投影wd豁免(探针实证: wd压死q/k权重矩阵→偏置主导→方向恒定→均匀, 不豁免必死; v/out保留wd防revqk式过拟合); 附加验收=训后探针attention必须稀疏且活着(熵<均匀, 有精确0, 跨样本std>0.01)
 # hyft臂预注册(12-02晚·混合注意力刀=特征记忆交叉检索): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 设计=var token为query对fembed(ft)内容8组K/V做cross-attention检索(零init输出投影=起点≡基线; NeurIPS2024 "Are Self-Attentions Effective?" 论据: self-attention弱而cross-attention有价值); 攻击空白: 729维机理特征目前只被fhead/fraw线性使用, 深度栈从未非线性看过它; 附加验收=检索权重跨样本std>0.01
+# rffa臂预注册(12-02晚·闭式锚非线性升级刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 单变量=闭式锚解空间[729→729+256RFF](随机傅里叶特征固定映射, 种子相关不训练, σ带宽4候选val闭式解自动选定); 依据: SGD容量三刀全灭(mstok/nel3/nlr3=饱和是SGD不可及的非线性), 闭式路径每次精确交付→把RBF核岭回归装进ITF(Deep hybrid neural-kernel networks同构; RFF-KRR ICML2017保证); 锚仍requires_grad=False+每epoch交替重解(五bug教训全适用)
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
 import json,time,os
@@ -143,6 +144,11 @@ HYFT='hyft' in ARMLIST
 if HYFT:
     assert FEAT, 'hyft 需要特征token'
     print('ARM=hyft: ★混合注意力刀 — var token对特征token内容8组K/V交叉检索(零init输出投影=起点≡基线); 依据: NeurIPS2024 self-attention弱/cross-attention有价值 + 729维特征从未被深度路径非线性使用',flush=True)
+RFFA='rffa' in ARMLIST
+RDIM=int(os.environ.get('RDIM','256'))
+if RFFA:
+    assert 'csanc' in ARMLIST and 'fraw' in ARMLIST, 'rffa 需要 csanc+fraw (闭式锚升级为RFF核近似)'
+    print(f'ARM=rffa: ★闭式锚非线性升级 — 解空间729→{729+RDIM}(固定RFF映射cos/sin×{RDIM//2}, σ带宽val自动选定), 等价RBF核岭回归进ITF, 交替闭式重解照旧',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -286,6 +292,36 @@ if TEACH:
 
 NFEAT=Ftr.shape[1]
 print(f'特征 {NFEAT} 维 建好 {time.time()-t0:.0f}s',flush=True)
+if RFFA:  # ★闭式锚非线性升级: 固定RFF映射(种子相关) + σ带宽4候选val闭式解选定(与csanc同构: 985→30多输出, val=meanΔy30 R²); RFFW/RFFB存numpy全局, csanc_solve与ITF buffer共用同一映射
+    _rff=np.random.default_rng(SEED+777)
+    _sub=Ftr[np.random.default_rng(0).choice(len(Ftr),2000,replace=False)].astype(np.float64)
+    _n2=(_sub**2).sum(1)
+    _d2=_n2[:,None]+_n2[None,:]-2.0*(_sub@_sub.T)  # 审计修复: 广播式逐差[2000,2000,729]需21.7GiB必炸; 用||x-y||²=‖x‖²+‖y‖²-2x·yᵀ
+    np.maximum(_d2,0.0,out=_d2)
+    _med=float(np.median(_d2[np.triu_indices(len(_sub),1)])); del _d2,_sub,_n2
+    RFFM=RDIM//2
+    _tsel=np.stack([Z[i+1:i+1+HOR,0] for i in AT]).astype(np.float64)   # [N,30] 未来30步全局z (与csanc目标同构)
+    _tval=np.stack([Z[i+1:i+1+HOR,0] for i in AV]).astype(np.float64)
+    _yv=pv[AV]
+    _best=(-9,None,None,None)
+    for _c in (0.25,0.5,1.0,2.0):
+        _sg=_c*(_med**0.5)  # σ=c×典型特征距离
+        _w=_rff.normal(0.0,1.0/_sg,(RFFM,NFEAT)); _b=_rff.uniform(0.0,2*np.pi,RFFM)
+        def _rz(Xn,_w=_w,_b=_b):
+            return np.concatenate([np.cos(Xn@_w.T+_b),np.sin(Xn@_w.T+_b)],1)/(RFFM**0.5)
+        _Xa=np.concatenate([Ftr.astype(np.float64),_rz(Ftr)],1)
+        _Xm=_Xa.mean(0); _Xc=_Xa-_Xm; del _Xa
+        _W=np.linalg.solve(_Xc.T@_Xc+1.0*np.eye(_Xc.shape[1]),_Xc.T@(_tsel-_tsel.mean(0))); del _Xc
+        _plv=(np.concatenate([Fva.astype(np.float64),_rz(Fva)],1)@_W+(_tsel.mean(0)-_Xm@_W))*sd+mu
+        _a=(_plv-_yv[:,None]).mean(1); _b2=(_tval*sd+mu-_yv[:,None]).mean(1)
+        _vl=float(1-((_a-_b2)**2).sum()/(((_b2-_b2.mean())**2).sum()))
+        print(f'  rffa σ=c{ _c }×√med: val R²={_vl:.4f}',flush=True)
+        if _vl>_best[0]: _best=(_vl,_w,_b,_c)
+    RFFVL,RFFW,RFFB,RFFC=_best
+    def rff_aug(Xn):
+        return np.concatenate([np.cos(Xn@RFFW.T+RFFB),np.sin(Xn@RFFW.T+RFFB)],1)/(RFFM**0.5)
+    RFFtr=rff_aug(Ftr).astype(np.float32); RFFva=rff_aug(Fva).astype(np.float32); RFFte=rff_aug(Fte).astype(np.float32)
+    print(f'rffa: 选定σ=c{RFFC}×√med(val R²={RFFVL:.4f}), 解空间{NFEAT+RDIM}维',flush=True)
 def windows(alist):
     X,ok=make_w(alist)
     Y=np.stack([Z[i+1:i+1+HOR] for i in alist])
@@ -295,9 +331,9 @@ torch.manual_seed(SEED); np.random.seed(SEED)
 DEV=os.environ.get('DEV') or ('mps' if (not SMOKE and torch.backends.mps.is_available()) else ('cuda' if torch.cuda.is_available() else 'cpu'))  # Windows移植: DEV=cuda 环境变量生效 (Mac未设DEV时行为不变)
 print('device',DEV,flush=True)
 class ITF(nn.Module):
-    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False,mstok=False,mstok2=False,hyft=False):
+    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False,mstok=False,mstok2=False,hyft=False,rffa=False,rdim=0):
         super().__init__()
-        self.mstok=mstok; self.mstok2=mstok2; self.hyft=hyft; self.L=L
+        self.mstok=mstok; self.mstok2=mstok2; self.hyft=hyft; self.rffa=rffa; self.L=L
         self.C=C; self.H=H; self.phys=phys; self.useF=useF
         self.embed=nn.Linear(L,D); self.fembed=nn.Linear(F,D); self.ln=nn.LayerNorm(D); self.lnf=nn.LayerNorm(D)
         if phys:  # C1机理残差解耦头: 闭环核 T̂可学习(初值16.5=开环92.4/(1+K)), α可学习(初值1=init即机理基线)
@@ -310,8 +346,14 @@ class ITF(nn.Module):
             # 放在末尾则共享模块init逐位相同, fhead_lin自身随机数被零init覆盖, 跨臂配对成立
             self.fhead_lin=nn.Linear(D,H)
             nn.init.zeros_(self.fhead_lin.weight); nn.init.zeros_(self.fhead_lin.bias)
-        if fraw:  # ★原生直读: 直接读z-scored的ft(NFEAT维), 不经fembed/LN压缩; 函数类=岭回归全维线性映射; 同样创建于全部共享模块之后(RNG配对规则)
-            self.fraw_lin=nn.Linear(F,H)
+        if fraw:  # ★原生直读: 直接读z-scored的ft, 不经fembed/LN压缩; 函数类=岭回归全维线性映射; 同样创建于全部共享模块之后(RNG配对规则)
+            if rffa:  # ★闭式锚非线性升级: 解空间=[ft, RFF(ft)] 固定映射buffer(与csanc_solve同一RFFW/RFFB), register_buffer不消耗RNG
+                self.fraw_lin=nn.Linear(F+rdim,H)
+                self.register_buffer('rff_w',torch.from_numpy(RFFW.astype(np.float32)))
+                self.register_buffer('rff_b',torch.from_numpy(RFFB.astype(np.float32)))
+                self.rff_M=rdim//2
+            else:
+                self.fraw_lin=nn.Linear(F,H)
             nn.init.zeros_(self.fraw_lin.weight); nn.init.zeros_(self.fraw_lin.bias)
         if fpost:  # ★attention后读出: encoder混合后的特征token直通输出; 零init残差
             self.fpost_lin=nn.Linear(D,H)
@@ -361,7 +403,13 @@ class ITF(nn.Module):
             tf=self.lnf(self.fembed(ft)).unsqueeze(1)    # [B,1,D] 结构化特征token
             t=torch.cat([t,tf],1)
         of=self.fhead_lin(tf.squeeze(1)) if (self.fhead and self.useF) else None  # ★直读出[B,H],取attention前的tf(纯特征线性通路)
-        of2=self.fraw_lin(ft) if (self.fraw and self.useF) else None              # ★原生直读出[B,H],读ft本体(不经fembed)
+        if self.fraw and self.useF:
+            fti=ft
+            if self.rffa:  # ★RFF增广: [cos(ft·w+b), sin(ft·w+b)]/√M 与numpy rff_aug逐式一致(公式合同: 次序cos前sin后, 同一√M归一)
+                fti=torch.cat([ft,torch.cat([torch.cos(ft@self.rff_w.T+self.rff_b),torch.sin(ft@self.rff_w.T+self.rff_b)],-1)/(self.rff_M**0.5)],-1)
+            of2=self.fraw_lin(fti)   # ★原生直读出[B,H],读ft本体(不经fembed); rffa时读增广ft=核化锚
+        else:
+            of2=None
         t=self.enc(t)
         op=self.fpost_lin(t[:,self.C:].squeeze(1)) if (self.fpost and self.useF) else None  # ★attention后特征token读出
         o=self.head(t[:,:self.C]).permute(0,2,1)         # 只读回C个变量token
@@ -386,7 +434,7 @@ def predict(alist,model,Fm,bs=1024):
     return np.concatenate(out)
 XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
 print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
-model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,FF=FF,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK,mstok2=MSTOK2,hyft=HYFT).to(DEV)
+model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,FF=FF,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK,mstok2=MSTOK2,hyft=HYFT,rffa=RFFA,rdim=(RDIM if RFFA else 0)).to(DEV)
 if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精确0→softmax(0)=均匀驻点, 梯度无法逃离=死亡螺旋; 余弦式免疫
     import torch.nn.functional as _F
     NH=8
@@ -503,8 +551,12 @@ def csanc_solve():
     else:
         sdw=XT[:,:,0].astype(np.float64).std(1)+1e-6
         T=(YT[:,:,0].astype(np.float64)-base.astype(np.float64))/sdw[:,None]
-    X=Ftr.astype(np.float64); Xm=X.mean(0); Tm=T.mean(0); Xc=X-Xm; Tc=T-Tm
-    A=Xc.T@Xc+1.0*np.eye(NFEAT)  # 审查BLOCKER-2修复: 去掉/N——原式≡sklearn Ridge(alpha=N)≈108586, 过正则~100×只交付一半线性信号; 现与参考口径sklearn Ridge(alpha=1)逐式等价
+    if RFFA:
+        X=np.concatenate([Ftr.astype(np.float64),RFFtr.astype(np.float64)],1)  # ★rffa: 闭式解空间增广(与forward的buffer映射逐式一致)
+    else:
+        X=Ftr.astype(np.float64)
+    Xm=X.mean(0); Tm=T.mean(0); Xc=X-Xm; Tc=T-Tm
+    A=Xc.T@Xc+1.0*np.eye(X.shape[1])  # 审查BLOCKER-2修复: 去掉/N≡alpha=1口径; rffa修复: eye维度必须随增广解空间(X.shape[1])而非NFEAT
     W=np.linalg.solve(A,Xc.T@Tc)
     bias=Tm-Xm@W
     with torch.no_grad():
