@@ -143,6 +143,30 @@ X652 = [np.concatenate([A126_tr, F526_tr], 1),
         np.concatenate([A126_va, F526_va], 1),
         np.concatenate([A126_te, F526_te], 1)]
 res.append(ridge_run(np.concatenate(X652, 0), 'R651_126+525'))
+# ---- F78: run5b 新通道 × 6 统计 (与 ITF _ext_r5b 同式) ----
+D5b = np.load(os.path.join(ROOT, 'data', 'run5b_data.npz'), allow_pickle=True)
+cols5 = [str(c) for c in D5b['cols']]
+D3h = np.load(os.path.join(ROOT, 'data', 'v106_run3_data.npz'), allow_pickle=True)
+have = set(str(c) for c in D3h['cols'])
+newc = [c for c in cols5 if c not in have]
+print(f'r5b 新通道 {len(newc)}', flush=True)
+
+def f78(alist):
+    fs = []
+    for c in newc:
+        a = D5b[c].astype(np.float32)
+        w = sliding_window_view(a, 121)[np.asarray(alist) - 120].astype(np.float32)
+        last = w[:, -1]
+        fs += [last, (last - w[:, -16]) / 15, (last - w[:, -31]) / 30, (last - w[:, -61]) / 60,
+               w[:, -31:].mean(1), w[:, -31:].std(1)]
+        del w
+    return np.stack(fs, 1)
+
+A78_tr, A78_va, A78_te = f78(atrn), f78(aval), f78(atst)
+X729 = [np.concatenate([x, f], 1) for x, f in zip(X652, [A78_tr, A78_va, A78_te])]
+res.append(ridge_run(np.concatenate(X729, 0), 'R729_+run5b新13ch'))
+X1569 = [np.concatenate([x, w], 1) for x, w in zip(X729, [W['tr'], W['va'], W['te']])]
+res.append(ridge_run(np.concatenate(X1569, 0), 'R1569_+7ch窗口'))
 X1491 = [np.concatenate([x, w], 1) for x, w in zip(X652, [W['tr'], W['va'], W['te']])]
 res.append(ridge_run(np.concatenate(X1491, 0), 'R1491_+7ch窗口'))
 with io.open(os.path.join(ROOT, 'results_baseline', 'ridge_e1b652_诊断.json'), 'w', encoding='utf-8') as f:
