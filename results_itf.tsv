@@ -11,3 +11,5 @@ itfhq_ens3	三种子等权集成(部署行前身,无选型)	设计	0.7736038	—
 itfabhq_s0(tag=itfab_s0)	组合臂: patch轴+HQRY+地板	设计	0.7507425	−0.0217	vs itfhq_s0同种子配对(修正预注册596d952判据4): patch轴净负→itfhq单机制维持正典, 本臂披露行; 附: token 6→25触发MPS绞锁一次(雷区#7族)
 itfbias对臂	encoder内注意力偏置门(BiasEnc+gbias)	设计+代码复合	0.7449/0.7484	−0.0034(对臂CI跨零)	门激活核查FAIL(|raw|<1e-4,梯度1e-3量级不足)=机制未有效测试,不判死思想; 附带发现DO=0+init换签本身值−0.026(对小模型dropout重要); 复活前置=放大门信号
 itfhq_nofeat_s0	消融:拆特征token(FEAT=0)	设计	None(val门判死)	−0.024(val域)	best_val 0.7350<0.7416门,test未读; SOTA val 0.7589→拆掉掉0.024=特征token确认正贡献
+itfhq_q0_s0	消融:关qteach(HQRY=1)	设计	0.7425309	−0.0299	vs itfhq_s0配对; 教师条件化注入=查询机制主体,组分定价+0.0299
+itfhq_nofloor_s0	消融:拆地板(第4格,FORCEHQ)	设计	0.7366518	−0.0357	vs itfhq_s0配对; 地板=最大单组分+0.0357, f2d先例在查询读出形态复现; 2×2矩阵闭合
