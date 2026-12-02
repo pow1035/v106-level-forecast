@@ -1,0 +1,90 @@
+{
+ "预注册": "3种子均值Δ>=+0.01 vs e1br5b 0.6840; 战略标记=vs R1569 0.7507",
+ "基线e1br5b": [
+  0.6905,
+  0.6772,
+  0.6844
+ ],
+ "基线均值": 0.684,
+ "fheadv2_per_seed": {
+  "s0": {
+   "test_r2": 0.7068,
+   "base_r2": 0.6905,
+   "delta": 0.0163,
+   "delta_ci95": [
+    -0.0341,
+    0.054
+   ],
+   "win_share": 0.5435,
+   "audit": {
+    "anchors_bitwise": true,
+    "block_bitwise": true,
+    "pred_shape_ok": true,
+    "json_r2": 0.706819,
+    "recomp_r2": 0.706819,
+    "r2_match": true
+   }
+  },
+  "s1": {
+   "test_r2": 0.7102,
+   "base_r2": 0.6772,
+   "delta": 0.033,
+   "delta_ci95": [
+    -0.022,
+    0.0606
+   ],
+   "win_share": 0.5457,
+   "audit": {
+    "anchors_bitwise": true,
+    "block_bitwise": true,
+    "pred_shape_ok": true,
+    "json_r2": 0.710198,
+    "recomp_r2": 0.710198,
+    "r2_match": true
+   }
+  },
+  "s2": {
+   "test_r2": 0.7038,
+   "base_r2": 0.6844,
+   "delta": 0.0195,
+   "delta_ci95": [
+    -0.0629,
+    0.051
+   ],
+   "win_share": 0.5316,
+   "audit": {
+    "anchors_bitwise": true,
+    "block_bitwise": true,
+    "pred_shape_ok": true,
+    "json_r2": 0.703806,
+    "recomp_r2": 0.703806,
+    "r2_match": true
+   }
+  }
+ },
+ "fheadv2_均值": 0.7069,
+ "fheadv2_种子std": 0.0032,
+ "配对Δ均值": 0.0229,
+ "判定_预注册门Δ≥+0.01": "PASS",
+ "战略标记_vs_R1569岭回归": {
+  "ridge": 0.7507,
+  "gap": 0.0438,
+  "note": "修复前差距0.067→现0.043"
+ },
+ "v1_bug溯源": {
+  "bug": "fhead分支无条件加mu_[:,0:1](残差泄漏重接项), 零init只保证of=0不保证加法为零→起点=基线+液位偏置(≈2×mu_w)",
+  "v1_test": [
+   0.3062,
+   0.3489,
+   0.3694
+  ],
+  "v1_best_val": [
+   -0.7121,
+   -0.5018,
+   -0.5542
+  ],
+  "v1死因": "前~20epoch还double-mu的债, val负平台, PAT=6三种子全被早停处决",
+  "诊断证据": "基线diag ep1 val=+0.6373/train_mse=0.0045 vs bug版ep1 val=-3.6022/train_mse=0.1041(23倍), 同种子同引擎",
+  "修复": "删+mu_[:,0:1] (commit d1394f7); v2 ep1 val=0.6492/0.6294/0.6576 全部即入正区间"
+ }
+}

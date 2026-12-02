@@ -1,0 +1,10 @@
+{
+ "model": "iTransformer+C2特征token802维 (d512, lr0.0003, 仅PV, 窗归一, ARM=e1b+mscale+svev+teach)",
+ "note": "vs run7wnM 0.5636; C1核T̂=softplus可学习初值16.5(闭环=开环92.4/5.6)",
+ "n": 20152,
+ "mean_dy30_R2": 0.6114732133736259,
+ "delta_R2_h30": 0.5620635440928204,
+ "dy30_MAE": 0.07885967758322754,
+ "dy30_RMSE": 0.10593915381100795,
+ "train_min": 119.6
+}
