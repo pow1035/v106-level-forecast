@@ -9,7 +9,8 @@
 # dAux臂预注册: vs v2 0.7069 门Δ>=+0.01; ★披露: 损失函数改动(偏离Mac正典纯PV-path-MSE), 单变量=训练目标对准判据(岭回归0.7507的训练条件), β=DAUX_BETA默认1为设计常数 【已裁决: 否决, 三种子-0.006/-0.022/-0.015 全负】
 # newtok臂预注册: vs v2 0.7069 门Δ>=+0.01; 单变量=run5b新13通道从78维统计摘要升格为完整120min变量token(ft不动); 依据: 诊断diag_表征线性天花板(v2表征线性上限仅0.286→深度通路才是主体→给attention直接看新通道原始曲线)
 # gatt臂预注册: vs v2 0.7069 门Δ>=+0.01; 附加验收=训后探针attention必须活着(至少一层logits std>0.01且跨样本std>0.001); 依据: diag_attention_probe(v2的q/k被wd驱动到精确0=均匀驻点死亡; softmax死亡不可逆, 余弦式按构造免疫: q/k L2归一化后范数恒1, wd压力经τ指向远离均匀) 【已裁决: 双门FAIL, 死亡复现(权重被归零矩阵), 三形态定谳=交互贡献≤0】
-# csanc臂预注册: vs v2 0.7069 门Δ>=+0.01; 单变量=线性锚的训练方式(SGD共训→交替闭式重解); 设计缺陷依据: 同一729特征同一漂移目标, 独立闭式解=0.747-0.7507 vs fraw联合SGD版≈0.70 — 差的0.04是SGD共训(非平稳目标互追)偷走的, 线性分量永远到不了凸最优
+# csanc臂预注册: vs v2 0.7069 门Δ>=+0.01; 单变量=线性锚的训练方式(SGD共训→交替闭式重解); 设计缺陷依据: 同一729特征同一漂移目标, 独立闭式解=0.747-0.7507 vs fraw联合SGD版≈0.70 — 差的0.04是SGD共训(非平稳目标互追)偷走的, 线性分量永远到不了凸最优 【已裁决: 三种子0.50-0.56横盘阵亡, 且暴露更深层bug——见gza】
+# gza臂预注册: vs v2 0.7069 门Δ>=+0.01; 单变量=锚的加法不再乘窗口sd_w(全局z直加); 设计缺陷依据: 窗口sd逐样本剧变(0.05~0.5), ×sd_w把线性可解的岭回归目标变成被1/sdw随机放大的非线性目标→fraw从构造上不可能表达岭回归解; 残差锚本不该拖入窗口z语义(×sd_w是绝对液位重接的约定, 残差无窗口量纲)
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
 import json,time,os
@@ -105,6 +106,9 @@ if DAUX:
 GATT='gatt' in ARMLIST
 if GATT:
     print('ARM=gatt: ★余弦注意力 — L2归一化q/k + 可学习逐头温度(死亡免疫: q/k范数恒1不受wd收缩, wd经τ指向远离均匀)',flush=True)
+GZA='gza' in ARMLIST
+if GZA:
+    print('ARM=gza: ★全局z锚 — 锚的加法不再乘窗口sd_w(残差无窗口量纲); 修复: ×sd_w曾把线性可解目标变成被1/sdw随机放大的非线性目标',flush=True)
 CSANC='csanc' in ARMLIST
 CSANC_RESOLVE_EVERY=int(os.environ.get('CSANC_RESOLVE_EVERY','1'))  # 每K个epoch重解一次; 0=仅初始解+冻结(稳定残差目标)
 if CSANC:
@@ -297,11 +301,11 @@ class ITF(nn.Module):
         o=self.head(t[:,:self.C]).permute(0,2,1)         # 只读回C个变量token
         o=o*sd_[:,None,:]+mu_[:,None,:]                  # ★重接窗口z均值/方差=全局z空间(11/29破案修复,与IT冠军同语义)
         if of is not None:                               # ★直读出并入PV通道: 残差语义——变量token通路已携带液位(重接mu), 直读头只补窗口z读出, 只乘窗口sd换算, 绝不再加mu
-            o[:,:,0]=o[:,:,0]+of*sd_[:,0:1]              # 12-02修复: 原实现多加mu_[:,0:1]→零init下仍泄漏mu_w, 起点=基线+液位偏置(≈2×mu_w), 前20ep在还债非学Δ(实证: 基线ep1 val=0.637 vs bug版-3.60); 删mu后零init才真正等价基线
+            o[:,:,0]=o[:,:,0]+(of if GZA else of*sd_[:,0:1])              # 12-02修复: 原实现多加mu_[:,0:1]→零init下仍泄漏mu_w(起点=基线+液位偏置); 删mu后零init才真正等价基线
         if of2 is not None:
-            o[:,:,0]=o[:,:,0]+of2*sd_[:,0:1]             # 残差语义同上(无mu)
+            o[:,:,0]=o[:,:,0]+(of2 if GZA else of2*sd_[:,0:1])            # gza: 全局z直加→fraw最优解=精确岭回归函数; 否则×sd_w把目标变成1/sdw随机放大的非线性函数(线性锚从构造上到不了)
         if op is not None:
-            o[:,:,0]=o[:,:,0]+op*sd_[:,0:1]              # 残差语义同上(无mu)
+            o[:,:,0]=o[:,:,0]+(op if GZA else op*sd_[:,0:1])              # 残差语义同上
         if self.phys:                                    # Δy_phys(h)=dev·(e^{-h/T̂}−1), 网络学残差 (dev与o同在全局z空间,语义合法)
             h=torch.arange(1,self.H+1,device=o.device,dtype=o.dtype)
             T=torch.nn.functional.softplus(self.rawT)
@@ -366,8 +370,11 @@ def csanc_solve():
             outs.append(model(X,M,Fb)[:,:,0].cpu().numpy())
     model.fraw_lin.weight.data.copy_(W0); model.fraw_lin.bias.data.copy_(b0)
     base=np.concatenate(outs,0)
-    sdw=XT[:,:,0].astype(np.float64).std(1)+1e-6
-    T=(YT[:,:,0].astype(np.float64)-base.astype(np.float64))/sdw[:,None]
+    if GZA:
+        T=(YT[:,:,0].astype(np.float64)-base.astype(np.float64))  # 全局z直加锚: 闭式解=对损失的精确求解(无加权)
+    else:
+        sdw=XT[:,:,0].astype(np.float64).std(1)+1e-6
+        T=(YT[:,:,0].astype(np.float64)-base.astype(np.float64))/sdw[:,None]
     X=Ftr.astype(np.float64); Xm=X.mean(0); Tm=T.mean(0); Xc=X-Xm; Tc=T-Tm
     A=Xc.T@Xc/len(X)+1.0*np.eye(NFEAT)
     W=np.linalg.solve(A,(Xc.T@Tc)/len(X))
