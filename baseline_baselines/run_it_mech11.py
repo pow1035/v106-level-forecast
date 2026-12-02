@@ -90,8 +90,8 @@ def rolling_mean_within_run(x, starts, win):
     return s / c
 
 
-def build_data(window_clip=None):
-    """构建 11 通道数据包 (与 common.prepare 逐式同管线, 仅 Z 多 4 列)。"""
+def build_data(window_clip=None, derive=True):
+    """构建数据包 (与 common.prepare 逐式同管线)。derive=False 时只建 7ch (对照)。"""
     raw, mu, sd, run, split, aok = common.load_raw()
     pv = raw['2203_LIC_1019B.PV']
     sv = raw['2203_LIC_1019B.SV']
@@ -116,14 +116,17 @@ def build_data(window_clip=None):
     dsd = np.array([c[trm].std() for c in cols])
     assert (dsd > 0).all(), '派生列 train sd=0'
 
-    # ---- 组装 Z11 ----
+    # ---- 组装 Z (7 或 11 通道) ----
     Z7 = np.stack([(raw[c] - m) / s for c, m, s in zip(BASE_CHANNELS, mu, sd)], 1)
-    Zd = np.stack([(c - m) / s for c, m, s in zip(cols, dmu, dsd)], 1)
-    if window_clip is not None:                        # 已知坑的预案: 仅派生列窗内截断
-        lo, hi = -float(window_clip), float(window_clip)
-        Zd = np.clip(Zd, lo, hi)
-    Z = np.concatenate([Z7, Zd], 1).astype(np.float32)
-    assert np.isfinite(Z).all(), 'Z11 出现非有限值'
+    if derive:
+        Zd = np.stack([(c - m) / s for c, m, s in zip(cols, dmu, dsd)], 1)
+        if window_clip is not None:                    # 已知坑的预案: 仅派生列窗内截断
+            lo, hi = -float(window_clip), float(window_clip)
+            Zd = np.clip(Zd, lo, hi)
+        Z = np.concatenate([Z7, Zd], 1).astype(np.float32)
+    else:
+        Z = Z7.astype(np.float32)
+    assert np.isfinite(Z).all(), 'Z 出现非有限值'
 
     atrn, aval, atst, starts2, w2 = common.build_anchors(run, split, aok)
     out = dict(pv=pv, mu=mu, sd=sd, run=run,
@@ -193,13 +196,45 @@ def r2_of(p, t):
     return 1 - ((p - t) ** 2).sum() / ((t - t.mean()) ** 2).sum()
 
 
+def run_control_seed(k):
+    """补跑 7ch 对照种子 (首批 97dae0a 配置冻结, 产物格式与首批逐字同: anchors/mp/block)。"""
+    data, dval, meta, run = build_data(derive=False)
+    model = T_iTransformer.Model(make_cfg(len(BASE_CHANNELS)))
+    res, mpt, _ = harness.train_and_eval(
+        f'itransformer(TSLib official) 7ch ctrl s{k}', model, data, k,
+        device='cuda', lr=CFG_IT['lr'], bs=CFG_IT['bs'], epmax=EPMAX,
+        patience=PATIENCE, lradj=CFG_IT['lradj'], wd=WD,
+        uses_marks=True, uses_decoder=False, pred_fn=pred_it,
+    )
+    mp32 = np.asarray(mpt, dtype=np.float32)
+    res['tag'] = f'itransformer_s{k}'
+    res['seed'] = int(k)
+    res['channels'] = BASE_CHANNELS
+    res['look'], res['hor'] = LOOK, HOR
+    with io.open(os.path.join(HERE, 'results', f'itransformer_s{k}_结果.json'), 'w',
+                 encoding='utf-8') as f:
+        json.dump(res, f, ensure_ascii=False, indent=1, default=float)
+    np.savez_compressed(os.path.join(HERE, 'results', f'itransformer_s{k}.npz'),
+                        anchors=data['atst'].astype(np.int64),
+                        mp=mp32,
+                        block=run[data['atst']].astype(np.int32))
+    print(f'[ctrl7 s{k}] R2={res["mean_dy30_R2"]:.4f} RMSE={res["dy30_RMSE"]:.4f} '
+          f'val={res["best_val_mean_dy30_R2"]:.4f} best_ep={res["best_ep"]}', flush=True)
+
+
 def main():
     argv = [x for x in sys.argv[1:] if x != '--analyze']
     analyze_only = '--analyze' in sys.argv
+    control_mode = '--control' in sys.argv
+    argv = [x for x in argv if x != '--control']
     seeds = [int(x) for x in argv] or [0, 1, 2, 3]
     os.makedirs(OUT, exist_ok=True)
     ckpt_dir = os.path.join(HERE, 'results', 'mech11_ckpt')
     os.makedirs(ckpt_dir, exist_ok=True)
+    if control_mode:
+        for k in seeds:
+            run_control_seed(k)
+        return
 
     clip = None
     results = {}
@@ -287,6 +322,12 @@ def main():
         results[k] = dict(r2=float(res['mean_dy30_R2']), val=float(res['best_val_mean_dy30_R2']))
 
     # ---------- 配对分析 + 预注册判决 ----------
+    # 覆盖"处理+对照"产物齐全的全部种子 (训练模式只传部分种子时, 汇总所有已完成, 避免空 primary)
+    import glob as _glob, re as _re
+    avail = sorted(int(_re.search(r'_s(\d+)\.npz$', f).group(1))
+                   for f in _glob.glob(os.path.join(OUT, 'itransformer_mech11_s*.npz')))
+    avail = [k for k in avail if os.path.exists(CTRL.format(k=k))]
+    assert avail, '无任何可配对的种子产物'
     ctrl_rows = []
     diffs = []
     per_seed = {}
@@ -294,7 +335,7 @@ def main():
     rng = np.random.default_rng(20261202)
     B = 10000
     uniq_blocks = None
-    for k in seeds:
+    for k in avail:
         zt = np.load(os.path.join(OUT, f'itransformer_mech11_s{k}.npz'))
         zc = np.load(CTRL.format(k=k))
         assert np.array_equal(zt['anchors'], zc['anchors']), f's{k} 对照锚不一致'
@@ -317,16 +358,16 @@ def main():
             boots_k.append(r2_of(pt[sel], mtte[sel]) - r2_of(pc[sel], mtte[sel]))
         boots.append(np.array(boots_k))
     diffs = np.array(diffs)
-    prim = [k for k in seeds if k in SEEDS_PRIMARY]
-    prim_idx = [seeds.index(k) for k in prim]
+    prim = [k for k in avail if k in SEEDS_PRIMARY]
+    prim_idx = [avail.index(k) for k in prim]
     mean3 = float(np.mean(diffs[prim_idx]))
     verdict = '正结果 (>=+0.01)' if mean3 >= PRE_REG_DELTA else '不可分辨 (<+0.01)'
     boots_sel = [boots[i] for i in prim_idx]              # boots 是 python list, 不能 list 索引
     boot_all = np.mean(np.stack(boots_sel, 0), 1)         # 3 种子平均 Δ 的块级 bootstrap
     lo, hi = np.percentile(boot_all, [2.5, 97.5])
     pa = dict(
-        pre_registered='3 种子 (0,1,2) 均值 ΔR² >= +0.01 → 正结果; 否则不可分辨 (两种结果都交)',
-        seeds=seeds, seeds_primary=prim,
+        pre_registered='3 种子 (0,1,2) 均值 ΔR² >= +0.01 → 正结果; 否则不可分辨 (两种结果都交); 汇总覆盖全部种子齐全对',
+        seeds=avail, seeds_primary=prim,
         per_seed=per_seed,
         delta_mean_primary=mean3,
         delta_std_primary=float(np.std(diffs[prim_idx])) if len(prim_idx) > 1 else None,

@@ -115,12 +115,22 @@ def main():
               f'alpha={res["alpha"]} ({res["train_seconds"]}s)', flush=True)
 
     # ---------- 配对分析 (同 run_it_mech11 协议) ----------
+    import glob as _glob, re as _re
+    avail = sorted(int(_re.search(r'_s(\d+)\.npz$', f).group(1))
+                   for f in _glob.glob(os.path.join(OUT, 'ridge_mech11_s*.npz')))
+    assert avail, '无任何 ridge 产物'
     diffs, per_seed, boots = [], {}, []
+    ctrl_fallback = []
     rng = np.random.default_rng(20261202)
     B = 10000
-    for k in seeds:
+    for k in avail:
         zt = np.load(os.path.join(OUT, f'ridge_mech11_s{k}.npz'))
-        zc = np.load(CTRL.format(k=k))
+        cpath = CTRL.format(k=k)
+        if not os.path.exists(cpath):
+            # Ridge 闭式解确定性: 种子间输出逐位相同, 缺失种子对照回落 s0 (披露)
+            cpath = CTRL.format(k=0)
+            ctrl_fallback.append(k)
+        zc = np.load(cpath)
         assert np.array_equal(zt['anchors'], zc['anchors']), f's{k} 对照锚不一致'
         pt = zt['pred'].astype(np.float64)
         pc = (zc['mp'] if 'mp' in zc.files else zc['pred']).astype(np.float64)
@@ -137,8 +147,8 @@ def main():
             bk.append(r2_of(pt[sel], mtte[sel]) - r2_of(pc[sel], mtte[sel]))
         boots.append(np.array(bk))
     diffs = np.array(diffs)
-    prim = [k for k in seeds if k in SEEDS_PRIMARY]
-    prim_idx = [seeds.index(k) for k in prim]
+    prim = [k for k in avail if k in SEEDS_PRIMARY]
+    prim_idx = [avail.index(k) for k in prim]
     mean3 = float(np.mean(diffs[prim_idx]))
     verdict = '正结果 (>=+0.01)' if mean3 >= PRE_REG_DELTA else '不可分辨 (<+0.01)'
     boots_sel = [boots[i] for i in prim_idx]
@@ -146,7 +156,7 @@ def main():
     lo, hi = np.percentile(boot_all, [2.5, 97.5])
     pa = dict(
         pre_registered='3 种子 (0,1,2) 均值 ΔR² >= +0.01 → 正结果; 否则不可分辨 (两种结果都交)',
-        seeds=seeds, seeds_primary=prim,
+        seeds=avail, seeds_primary=prim,
         per_seed=per_seed,
         delta_mean_primary=mean3,
         delta_std_primary=float(np.std(diffs[prim_idx])) if len(prim_idx) > 1 else None,
@@ -157,6 +167,9 @@ def main():
         verdict=verdict,
         control='results/ridge_tuned_s{k}.npz (首批 7ch vanilla ridge, alpha=0.1, 0.6907, 种子不变)',
         anchors_check='逐位相等 assert 通过',
+        control_fallback_seeds=ctrl_fallback,
+        control_fallback_note=('Ridge 为确定性闭式解, 同数据所有种子输出逐位相同; '
+                               '缺失种子的对照直接复用 s0 产物 (数学等价, 非近似)'),
     )
     with io.open(os.path.join(OUT, 'ridge_mech11_配对分析.json'), 'w', encoding='utf-8') as f:
         json.dump(pa, f, ensure_ascii=False, indent=1)

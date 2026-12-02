@@ -1,0 +1,92 @@
+ep1 train_mse=0.009081 val_R2=0.3050 ★ (2.9s) vram=1.0G
+ep2 train_mse=0.007126 val_R2=0.3529 ★ (1.9s) vram=1.0G
+ep3 train_mse=0.006730 val_R2=0.3795 ★ (1.9s) vram=1.0G
+ep4 train_mse=0.006597 val_R2=0.3812 ★ (1.9s) vram=1.0G
+ep5 train_mse=0.006502 val_R2=0.3840 ★ (1.9s) vram=1.0G
+ep6 train_mse=0.006478 val_R2=0.3847 ★ (1.9s) vram=1.0G
+ep7 train_mse=0.006486 val_R2=0.3865 ★ (1.9s) vram=1.0G
+ep8 train_mse=0.006452 val_R2=0.3875 ★ (1.9s) vram=1.0G
+ep9 train_mse=0.006455 val_R2=0.3880 ★ (1.9s) vram=1.0G
+ep10 train_mse=0.006465 val_R2=0.3880 ★ (1.9s) vram=1.0G
+ep11 train_mse=0.006453 val_R2=0.3880 (2.0s) vram=1.0G
+ep12 train_mse=0.006445 val_R2=0.3880 (2.1s) vram=1.0G
+ep13 train_mse=0.006458 val_R2=0.3880 ★ (2.1s) vram=1.0G
+ep14 train_mse=0.006457 val_R2=0.3881 ★ (2.2s) vram=1.0G
+ep15 train_mse=0.006446 val_R2=0.3881 ★ (2.2s) vram=1.0G
+ep16 train_mse=0.006466 val_R2=0.3881 (2.2s) vram=1.0G
+ep17 train_mse=0.006439 val_R2=0.3881 (2.2s) vram=1.0G
+ep18 train_mse=0.006454 val_R2=0.3881 (2.0s) vram=1.0G
+ep19 train_mse=0.006455 val_R2=0.3881 (2.0s) vram=1.0G
+early stop
+[ctrl7 s4] R2=0.5125 RMSE=0.1187 val=0.3881 best_ep=15
+ep1 train_mse=0.009057 val_R2=0.3244 ★ (2.1s) vram=1.0G
+ep2 train_mse=0.007042 val_R2=0.3812 ★ (2.3s) vram=1.0G
+ep3 train_mse=0.006640 val_R2=0.3990 ★ (2.2s) vram=1.0G
+ep4 train_mse=0.006488 val_R2=0.4024 ★ (2.1s) vram=1.0G
+ep5 train_mse=0.006425 val_R2=0.4058 ★ (2.1s) vram=1.0G
+ep6 train_mse=0.006385 val_R2=0.4071 ★ (2.1s) vram=1.0G
+ep7 train_mse=0.006376 val_R2=0.4075 ★ (2.1s) vram=1.0G
+ep8 train_mse=0.006353 val_R2=0.4078 ★ (2.2s) vram=1.0G
+ep9 train_mse=0.006346 val_R2=0.4080 ★ (2.2s) vram=1.0G
+ep10 train_mse=0.006337 val_R2=0.4080 ★ (2.2s) vram=1.0G
+ep11 train_mse=0.006342 val_R2=0.4082 ★ (2.2s) vram=1.0G
+ep12 train_mse=0.006345 val_R2=0.4084 ★ (2.3s) vram=1.0G
+ep13 train_mse=0.006355 val_R2=0.4084 ★ (2.3s) vram=1.0G
+ep14 train_mse=0.006357 val_R2=0.4084 (2.2s) vram=1.0G
+ep15 train_mse=0.006345 val_R2=0.4084 ★ (2.1s) vram=1.0G
+ep16 train_mse=0.006348 val_R2=0.4084 (2.1s) vram=1.0G
+ep17 train_mse=0.006347 val_R2=0.4084 (2.1s) vram=1.0G
+ep18 train_mse=0.006351 val_R2=0.4084 (2.1s) vram=1.0G
+ep19 train_mse=0.006356 val_R2=0.4084 (2.1s) vram=1.0G
+early stop
+[ctrl7 s5] R2=0.5459 RMSE=0.1145 val=0.4084 best_ep=15
+ep1 train_mse=0.008676 val_R2=0.3597 ★ (2.6s) vram=1.3G
+ep2 train_mse=0.006735 val_R2=0.4247 ★ (2.0s) vram=1.3G
+ep3 train_mse=0.006393 val_R2=0.4350 ★ (2.1s) vram=1.3G
+ep4 train_mse=0.006253 val_R2=0.4397 ★ (2.1s) vram=1.3G
+ep5 train_mse=0.006183 val_R2=0.4414 ★ (2.1s) vram=1.3G
+ep6 train_mse=0.006165 val_R2=0.4438 ★ (2.1s) vram=1.3G
+ep7 train_mse=0.006137 val_R2=0.4450 ★ (2.2s) vram=1.3G
+ep8 train_mse=0.006140 val_R2=0.4449 (2.1s) vram=1.3G
+ep9 train_mse=0.006128 val_R2=0.4454 ★ (2.1s) vram=1.3G
+ep10 train_mse=0.006137 val_R2=0.4454 ★ (2.2s) vram=1.3G
+ep11 train_mse=0.006138 val_R2=0.4453 (2.2s) vram=1.3G
+ep12 train_mse=0.006135 val_R2=0.4454 (2.4s) vram=1.3G
+ep13 train_mse=0.006136 val_R2=0.4453 (2.3s) vram=1.3G
+ep14 train_mse=0.006126 val_R2=0.4453 (2.3s) vram=1.3G
+early stop
+[itransformer_mech11_s4] R2=0.5646 (mp32=0.5646342) RMSE=0.1121 val=0.4454 best_ep=10 (35.7s)
+ep1 train_mse=0.008748 val_R2=0.3536 ★ (2.4s) vram=1.3G
+ep2 train_mse=0.006773 val_R2=0.4254 ★ (2.2s) vram=1.3G
+ep3 train_mse=0.006379 val_R2=0.4284 ★ (2.1s) vram=1.3G
+ep4 train_mse=0.006254 val_R2=0.4437 ★ (2.2s) vram=1.3G
+ep5 train_mse=0.006202 val_R2=0.4425 (2.3s) vram=1.3G
+ep6 train_mse=0.006180 val_R2=0.4443 ★ (2.2s) vram=1.3G
+ep7 train_mse=0.006158 val_R2=0.4458 ★ (2.2s) vram=1.3G
+ep8 train_mse=0.006159 val_R2=0.4456 (2.2s) vram=1.3G
+ep9 train_mse=0.006165 val_R2=0.4456 (2.2s) vram=1.3G
+ep10 train_mse=0.006158 val_R2=0.4459 ★ (2.1s) vram=1.3G
+ep11 train_mse=0.006141 val_R2=0.4460 ★ (2.2s) vram=1.3G
+ep12 train_mse=0.006150 val_R2=0.4460 ★ (2.1s) vram=1.3G
+ep13 train_mse=0.006143 val_R2=0.4461 ★ (2.2s) vram=1.3G
+ep14 train_mse=0.006143 val_R2=0.4460 (2.4s) vram=1.3G
+ep15 train_mse=0.006151 val_R2=0.4461 ★ (2.3s) vram=1.3G
+ep16 train_mse=0.006156 val_R2=0.4461 (2.3s) vram=1.3G
+ep17 train_mse=0.006151 val_R2=0.4461 (2.1s) vram=1.3G
+ep18 train_mse=0.006142 val_R2=0.4461 (2.2s) vram=1.3G
+ep19 train_mse=0.006153 val_R2=0.4461 (2.1s) vram=1.3G
+early stop
+[itransformer_mech11_s5] R2=0.5609 (mp32=0.5609234) RMSE=0.1126 val=0.4461 best_ep=15 (46.3s)
+C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\fromnumeric.py:3862: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_it_mech11.py", line 381, in <module>
+    main()
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_it_mech11.py", line 360, in main
+    boot_all = np.mean(np.stack(boots_sel, 0), 1)         # 3 种子平均 Δ 的块级 bootstrap
+                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\shape_base.py", line 454, in stack
+    raise ValueError('need at least one array to stack')
+ValueError: need at least one array to stack

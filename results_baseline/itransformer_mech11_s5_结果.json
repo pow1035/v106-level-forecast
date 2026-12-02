@@ -1,0 +1,184 @@
+{
+ "model": "itransformer 7→11ch mech s5",
+ "seed": 5,
+ "n": 20152,
+ "mean_dy30_R2": 0.5609233750394338,
+ "dy30_RMSE": 0.11262016912951578,
+ "dy30_MAE": 0.07984361462739738,
+ "best_val_mean_dy30_R2": 0.4460673630344818,
+ "best_ep": 15,
+ "train_seconds": 42.2,
+ "history": [
+  {
+   "ep": 1,
+   "train_mse_z": 0.008748,
+   "val_mean_dy30_R2": 0.3536
+  },
+  {
+   "ep": 2,
+   "train_mse_z": 0.006773,
+   "val_mean_dy30_R2": 0.4254
+  },
+  {
+   "ep": 3,
+   "train_mse_z": 0.006379,
+   "val_mean_dy30_R2": 0.4284
+  },
+  {
+   "ep": 4,
+   "train_mse_z": 0.006254,
+   "val_mean_dy30_R2": 0.4437
+  },
+  {
+   "ep": 5,
+   "train_mse_z": 0.006202,
+   "val_mean_dy30_R2": 0.4425
+  },
+  {
+   "ep": 6,
+   "train_mse_z": 0.00618,
+   "val_mean_dy30_R2": 0.4443
+  },
+  {
+   "ep": 7,
+   "train_mse_z": 0.006158,
+   "val_mean_dy30_R2": 0.4458
+  },
+  {
+   "ep": 8,
+   "train_mse_z": 0.006159,
+   "val_mean_dy30_R2": 0.4456
+  },
+  {
+   "ep": 9,
+   "train_mse_z": 0.006165,
+   "val_mean_dy30_R2": 0.4456
+  },
+  {
+   "ep": 10,
+   "train_mse_z": 0.006158,
+   "val_mean_dy30_R2": 0.4459
+  },
+  {
+   "ep": 11,
+   "train_mse_z": 0.006141,
+   "val_mean_dy30_R2": 0.446
+  },
+  {
+   "ep": 12,
+   "train_mse_z": 0.00615,
+   "val_mean_dy30_R2": 0.446
+  },
+  {
+   "ep": 13,
+   "train_mse_z": 0.006143,
+   "val_mean_dy30_R2": 0.4461
+  },
+  {
+   "ep": 14,
+   "train_mse_z": 0.006143,
+   "val_mean_dy30_R2": 0.446
+  },
+  {
+   "ep": 15,
+   "train_mse_z": 0.006151,
+   "val_mean_dy30_R2": 0.4461
+  },
+  {
+   "ep": 16,
+   "train_mse_z": 0.006156,
+   "val_mean_dy30_R2": 0.4461
+  },
+  {
+   "ep": 17,
+   "train_mse_z": 0.006151,
+   "val_mean_dy30_R2": 0.4461
+  },
+  {
+   "ep": 18,
+   "train_mse_z": 0.006142,
+   "val_mean_dy30_R2": 0.4461
+  },
+  {
+   "ep": 19,
+   "train_mse_z": 0.006153,
+   "val_mean_dy30_R2": 0.4461
+  }
+ ],
+ "config": {
+  "lr": 0.0001,
+  "lradj": "type1",
+  "patience": 4,
+  "epmax": 30,
+  "d_model": 128,
+  "d_ff": 128,
+  "e_layers": 2,
+  "n_heads": 8,
+  "bs": 512,
+  "wd": 0.0001,
+  "look": 120,
+  "hor": 30,
+  "loss_mode": "mse_on_pv_zspace_path30 (仅PV)",
+  "norm": "包内 mu/sd (train-only) + iT builtin 逐窗归一化(无条件); 派生列 train-split 分钟 z-score ddof=0",
+  "channels": [
+   "2203_LIC_1019B.PV",
+   "2203_LIC_1019B.SV",
+   "2203_LIC_1019B.MV",
+   "2203_FT_1040.PV",
+   "2203_FIC_1009.PV",
+   "2203_FT_1037.PV",
+   "2203_TIC_1285.PV",
+   "mech_dev",
+   "mech_u",
+   "mech_devI9",
+   "mech_devI18"
+  ],
+  "channels_new": [
+   "mech_dev",
+   "mech_u",
+   "mech_devI9",
+   "mech_devI18"
+  ],
+  "derived_defs": {
+   "mech_dev": "PV - SV (filtered, %)",
+   "mech_u": "ΔPV × chord(h); ΔPV run 首分钟=0; h=clip(PV,.5,100)/100*2.3; chord=2√(h(2.3-h))",
+   "mech_devI9": "dev 的 run 内 9 分钟滚动均值 (收缩窗)",
+   "mech_devI18": "dev 的 run 内 18 分钟滚动均值 (收缩窗)"
+  },
+  "derived_zstats": {
+   "derived_mu": [
+    0.00253073179425549,
+    -3.6582823887229466e-05,
+    0.0026140441166356437,
+    0.002688028351237228
+   ],
+   "derived_sd": [
+    0.16281455585836524,
+    0.022119057646333967,
+    0.1575242762988527,
+    0.14703669173211756
+   ],
+   "n_train_minutes": 113962
+  },
+  "provenance": "任务单1202 机理通道消融: 唯一变量=通道7→11; 其余冻结=首批97dae0a配置; 模型内部零改动; test 单发; 对照=results/itransformer_s{k} (审计0.5229±0.0061)",
+  "window_clip": null
+ },
+ "tag": "itransformer_mech11_s5",
+ "total_seconds": 46.3,
+ "channels": [
+  "2203_LIC_1019B.PV",
+  "2203_LIC_1019B.SV",
+  "2203_LIC_1019B.MV",
+  "2203_FT_1040.PV",
+  "2203_FIC_1009.PV",
+  "2203_FT_1037.PV",
+  "2203_TIC_1285.PV",
+  "mech_dev",
+  "mech_u",
+  "mech_devI9",
+  "mech_devI18"
+ ],
+ "look": 120,
+ "hor": 30,
+ "mean_dy30_R2_mp32": 0.5609233751003779
+}

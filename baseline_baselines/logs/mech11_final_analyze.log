@@ -1,0 +1,71 @@
+=== ��Է��� ===
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_it_mech11.py", line 387, in <module>
+    main()
+  File "C:\Users\hp\v106-level-forecast\baseline_baselines\run_it_mech11.py", line 383, in main
+    print(json.dumps(pa, ensure_ascii=False, indent=1))
+UnicodeEncodeError: 'gbk' codec can't encode character '\xb2' in position 41: illegal multibyte sequence
+=== ridge 配对分析 ===
+{
+ "pre_registered": "3 种子 (0,1,2) 均值 ΔR² >= +0.01 → 正结果; 否则不可分辨 (两种结果都交)",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "seeds_primary": [
+  0,
+  1,
+  2
+ ],
+ "per_seed": {
+  "0": {
+   "r2_new": 0.6935368818857293,
+   "r2_ctrl": 0.6907495260890224,
+   "delta": 0.0027873557967068585
+  },
+  "1": {
+   "r2_new": 0.6935368818857293,
+   "r2_ctrl": 0.6907495260890224,
+   "delta": 0.0027873557967068585
+  },
+  "2": {
+   "r2_new": 0.6935368818857293,
+   "r2_ctrl": 0.6907495260890224,
+   "delta": 0.0027873557967068585
+  },
+  "3": {
+   "r2_new": 0.6935368818857293,
+   "r2_ctrl": 0.6907495260890224,
+   "delta": 0.0027873557967068585
+  },
+  "4": {
+   "r2_new": 0.6935368818857293,
+   "r2_ctrl": 0.6907495260890224,
+   "delta": 0.0027873557967068585
+  }
+ },
+ "delta_mean_primary": 0.0027873557967068585,
+ "delta_std_primary": 0.0,
+ "new_mean_primary": 0.6935368818857293,
+ "ctrl_mean_ref": 0.6907,
+ "bootstrap": {
+  "B": 10000,
+  "unit": "test 块 (6 个, 重采样)",
+  "ci95": [
+   0.008920309343674005,
+   0.009169574922521207
+  ],
+  "seed_rng": 20261202,
+  "note": "Δ=R2_new−R2_ctrl, 同锚同序配对"
+ },
+ "verdict": "不可分辨 (<+0.01)",
+ "control": "results/ridge_tuned_s{k}.npz (首批 7ch vanilla ridge, alpha=0.1, 0.6907, 种子不变)",
+ "anchors_check": "逐位相等 assert 通过",
+ "control_fallback_seeds": [
+  4
+ ],
+ "control_fallback_note": "Ridge 为确定性闭式解, 同数据所有种子输出逐位相同; 缺失种子的对照直接复用 s0 产物 (数学等价, 非近似)"
+}

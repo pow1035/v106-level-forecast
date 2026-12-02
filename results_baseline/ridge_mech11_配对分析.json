@@ -3,7 +3,9 @@
  "seeds": [
   0,
   1,
-  2
+  2,
+  3,
+  4
  ],
  "seeds_primary": [
   0,
@@ -25,6 +27,16 @@
    "r2_new": 0.6935368818857293,
    "r2_ctrl": 0.6907495260890224,
    "delta": 0.0027873557967068585
+  },
+  "3": {
+   "r2_new": 0.6935368818857293,
+   "r2_ctrl": 0.6907495260890224,
+   "delta": 0.0027873557967068585
+  },
+  "4": {
+   "r2_new": 0.6935368818857293,
+   "r2_ctrl": 0.6907495260890224,
+   "delta": 0.0027873557967068585
   }
  },
  "delta_mean_primary": 0.0027873557967068585,
@@ -43,5 +55,9 @@
  },
  "verdict": "不可分辨 (<+0.01)",
  "control": "results/ridge_tuned_s{k}.npz (首批 7ch vanilla ridge, alpha=0.1, 0.6907, 种子不变)",
- "anchors_check": "逐位相等 assert 通过"
+ "anchors_check": "逐位相等 assert 通过",
+ "control_fallback_seeds": [
+  4
+ ],
+ "control_fallback_note": "Ridge 为确定性闭式解, 同数据所有种子输出逐位相同; 缺失种子的对照直接复用 s0 产物 (数学等价, 非近似)"
 }
