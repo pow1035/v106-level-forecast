@@ -175,6 +175,6 @@ res={'model':f'iTransformer+{mods} (d{D_MODEL}, lr{LR}, 仅PV, 窗归一)','note
  'mean_dy30_R2':r2mean,'delta_R2_h30':r2h30,'dy30_MAE':float(np.abs(mp-mt).mean()),'dy30_RMSE':float(np.sqrt(((mp-mt)**2).mean())),
  'train_min':round(time.time()-t0,1)}
 np.savez_compressed(f'{OUT}/itrfeat_{TAG}.npz',pred=pred_lv,anchors=A,block=run[A].astype(np.int32))
-json.dump(res,open(f'{OUT}/itrfeat_{TAG}_结果.json','w'),ensure_ascii=False,indent=1)
+json.dump(res,open(f'{OUT}/itrfeat_{TAG}_结果.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)  # Windows移植: utf-8 (GBK默认编码遇 '̂' 崩)
 print(json.dumps(res,ensure_ascii=False),flush=True)
 print(f'总耗时 {time.time()-t0:.0f}s',flush=True)
