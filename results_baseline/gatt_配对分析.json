@@ -1,0 +1,47 @@
+{
+ "预注册": "双门: ①3种子配对Δ>=+0.01 vs v2 0.7069 ②attention活性(logits std>0.01且跨样本std>0.001至少一层)",
+ "设计": "CosineAttn: q/k L2归一化+逐头可学习温度τ, 理论死亡免疫",
+ "v2同种子": {
+  "0": 0.7068,
+  "1": 0.7102,
+  "2": 0.7038
+ },
+ "gatt": {
+  "s0": {
+   "test": 0.7086,
+   "v2": 0.7068,
+   "delta_v2": 0.0018,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s1": {
+   "test": 0.7098,
+   "v2": 0.7102,
+   "delta_v2": -0.0004,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s2": {
+   "test": 0.7047,
+   "v2": 0.7038,
+   "delta_v2": 0.0009,
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  }
+ },
+ "均值": 0.7077,
+ "Δv2均值": 0.0008,
+ "门①_R2": "FAIL",
+ "门②_attention活性": "FAIL (三种子q/k权重被衰减至0矩阵, τ冻结初值, normalize救不了零向量)",
+ "判定": "否决 — 但失败形态=最强证据: 死亡与参数化无关(点积/余弦/活着三种形态交互贡献全部≤0)",
+ "科学结论": "跨token交互的残值≈0: E1b特征已把交互物理预编译(u=ΔPV×chord(h)/饱和交互项), 运行时attention无剩余交互可提取; ITF<ridge的缺口=per-token非线性栈挤丢线性结构(表征线性上限仅0.286)"
+}
