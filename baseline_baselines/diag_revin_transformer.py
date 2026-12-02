@@ -16,11 +16,14 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-import common
-import harness
-import run_baseline as R
-
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))
+
+import common          # noqa: E402
+import harness         # noqa: E402
+import run_baseline as R  # noqa: E402
+
 OUT = os.path.join(HERE, 'results', 'diag')
 
 
