@@ -17,3 +17,7 @@
 
 ## 产物
 `itrfeat_itfsnap_s0_结果.json`（含快照均值与 best 单点双数字）
+
+## 追加双臂（2026-12-03 注册，先于点火）
+- **`itfgrp_s0`（token 化轴架构创新，第 8 臂）**: FGROUP=1——330 维单特征 token → 6 个统计类型 token（每类型 55 维跨全通道，共享投影），注意力可按统计类型特化。reshape 在 train-only z-score 与 NFEAT 之后（smoke 已验证修两轮的 shape/归一语义）。判据 = vs itfhq_s0 配对块 CI 三级。
+- **`itfswa_s0`（权重空间 SWA，第 9 臂）**: SNAPSHOT=6 的 state_dict 数值平均 → 单一模型 → 确定性一次前向（与已死的预测均值 snap 互补的权重空间形态）。判据同上。
