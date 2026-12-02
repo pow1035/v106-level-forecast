@@ -188,7 +188,9 @@ if 'r5b' in ARMLIST:
 if 'newtok' in ARMLIST:  # ★升格变量token: run5b新13通道进完整120min变量token(不再只是78统计), 深度路径信息口粮扩容; PV必须逐位一致才允许
     _D5n=np.load(os.path.join(os.path.dirname(os.environ.get('DATA','/tmp/v106_run1_data.npz')),'run5b_data.npz'), allow_pickle=True)
     _c5=[str(c) for c in _D5n['cols']]
-    _newtok=[c for c in _c5 if c not in set(cols)]
+    _D3n=np.load(os.path.join(os.path.dirname(os.environ.get('DATA','/tmp/v106_run1_data.npz')),'v106_run3_data.npz'), allow_pickle=True)
+    _have=set(str(c) for c in _D3n['cols'])  # ★口径=run3宇宙(42ch), 与r5b统计块同口径=13条新通道; 12-02纠偏: 首版误用run1宇宙(21ch)→34条(混入run3衍生列/MV真值, 泄漏风险+慢15倍), 判据作废重跑
+    _newtok=[c for c in _c5 if c not in _have and c not in set(cols)]
     assert np.array_equal(_D5n[TGT].astype(np.float64), pv.astype(np.float64)), 'run5b PV 与 run1 不逐位一致, 拒绝升格'
     _trmask=(split==0); _znew=[]
     for c in _newtok:
