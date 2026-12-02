@@ -1,11 +1,12 @@
 # 尝试臂脚本 (基于 refeat1 定稿基线 v106_it_feat.py 逐字复制, 差异仅: ARM 环境变量选择的特征扩展)
 # ARM=base(定稿复刻) | mscale(统计加密13统计/通道,273维) | svev(SV事件+dev持续,130维) | teach(TEACH=1,蒸馏token)
 #        | fhead(特征token直读头: 绕过attention的线性读出通路,零init残差式,即"岭回归成为ITF头的一个特例")
-#        | fraw(原生729维直读: Linear(NFEAT→H)直接读ft, 绕过fembed 512瓶颈=岭回归完整函数类入ITF) | fpost(attention后特征token读出, encoder混合信息获得出口)
+#        | fraw(原生729维直读: Linear(NFEAT→H)直接读ft, 绕过fembed 512瓶颈=岭回归完整函数类入ITF) | fpost(attention后特征token读出, encoder混合信息获得出口) | dAux(Δ辅助损失)
 # 纪律: 单变量归因, 3种子, 预注册 Δ>=+0.01 vs refeat1 0.6482
 # fhead臂预注册: 同特征对照=e1b+r5b 3种子均值0.6840, 门=Δ>=+0.01 (头改动的单变量归因); 战略标记=R1569岭回归0.7507 (只报告差距,非本刀门)
-# fraw臂预注册: vs 基线0.6840 门Δ>=+0.01; 兴趣点=与v2(fembed路径读出,0.7069±0.0032)谁更强→瓶颈2是否为真
-# fpost臂预注册: vs v2 0.7069 门Δ>=+0.01 (贪心: 叠加在当前塔顶上)
+# fraw臂预注册: vs 基线0.6840 门Δ>=+0.01; 兴趣点=与v2(fembed路径读出,0.7069±0.0032)谁更强→瓶颈2是否为真 【已裁决: 否决, 0.7075/0.6974 低于v2同种子】
+# fpost臂预注册: vs v2 0.7069 门Δ>=+0.01 (贪心: 叠加在当前塔顶上) 【已裁决: 未过门, 均值0.7110 Δ=+0.0041, 披露行留档】
+# dAux臂预注册: vs v2 0.7069 门Δ>=+0.01; ★披露: 损失函数改动(偏离Mac正典纯PV-path-MSE), 单变量=训练目标对准判据(岭回归0.7507的训练条件), β=DAUX_BETA默认1为设计常数
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
 import json,time,os
@@ -94,6 +95,10 @@ FPOST='fpost' in ARMLIST
 if FPOST:
     assert FEAT, 'fpost 需要特征token'
     print('ARM=fpost: ★attention后特征token读出 (encoder混合信息直通输出; 零init残差, 只乘窗口sd不加mu)',flush=True)
+DAUX='dAux' in ARMLIST
+DAUX_BETA=float(os.environ.get('DAUX_BETA','1'))
+if DAUX:
+    print(f'ARM=dAux: ★Δ辅助损失 loss += {DAUX_BETA}*E[:,:,0].mean(1)² (30步均值Δ=判据mp的全局z形式直接进训练目标; 复刻岭回归训练条件; 披露=损失改动)',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -306,6 +311,7 @@ for ep in range(EPOCHS):
         M=torch.from_numpy(MT[sel]).to(DEV); Fb=torch.from_numpy(Ftr[sel]).to(DEV)
         E=model(X,M,Fb)-Y
         loss=E[:,:,0].pow(2).mean()
+        if DAUX: loss=loss+DAUX_BETA*E[:,:,0].mean(1).pow(2).mean()  # ★dAux: horizon均值残差²=Δ估计的MSE(当前液位在mean差中相消), 判据量直接进目标
         opt.zero_grad(); loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(),1.0)
         opt.step(); tl+=float(loss.detach())*len(sel)
