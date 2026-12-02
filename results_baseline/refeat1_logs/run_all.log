@@ -1,0 +1,90 @@
+锚点 train 108586 / val 23793 / test 20152
+特征 126 维 建好 2s
+device cuda
+张量 train (108586, 120, 5) 建好 5s
+C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\transformer.py:385: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+ep1 train_mse 0.0054 val_meanΔR2 0.4962 ★ (17s)
+ep2 train_mse 0.0045 val_meanΔR2 0.5444 ★ (16s)
+ep3 train_mse 0.0043 val_meanΔR2 0.5462 ★ (16s)
+ep4 train_mse 0.0043 val_meanΔR2 0.5452 (17s)
+ep5 train_mse 0.0042 val_meanΔR2 0.5108 (17s)
+ep6 train_mse 0.0043 val_meanΔR2 0.5294 (17s)
+ep7 train_mse 0.0043 val_meanΔR2 0.4903 (17s)
+ep8 train_mse 0.0043 val_meanΔR2 0.5137 (17s)
+ep9 train_mse 0.0043 val_meanΔR2 0.5332 (17s)
+早停
+训练完成 156s best_val_mean 0.5462
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\scripts\v106_it_feat.py", line 179, in <module>
+    print(json.dumps(res,ensure_ascii=False),flush=True)
+UnicodeEncodeError: 'gbk' codec can't encode character '\u0302' in position 99: illegal multibyte sequence
+锚点 train 108586 / val 23793 / test 20152
+特征 126 维 建好 2s
+device cuda
+张量 train (108586, 120, 5) 建好 5s
+C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\transformer.py:385: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+ep1 train_mse 0.0055 val_meanΔR2 0.4975 ★ (17s)
+ep2 train_mse 0.0045 val_meanΔR2 0.5380 ★ (16s)
+ep3 train_mse 0.0043 val_meanΔR2 0.5118 (17s)
+ep4 train_mse 0.0042 val_meanΔR2 0.5306 (17s)
+ep5 train_mse 0.0042 val_meanΔR2 0.5459 ★ (17s)
+ep6 train_mse 0.0042 val_meanΔR2 0.5079 (17s)
+ep7 train_mse 0.0043 val_meanΔR2 0.5405 (17s)
+ep8 train_mse 0.0043 val_meanΔR2 0.5221 (17s)
+ep9 train_mse 0.0043 val_meanΔR2 0.5257 (17s)
+ep10 train_mse 0.0043 val_meanΔR2 0.5185 (17s)
+ep11 train_mse 0.0042 val_meanΔR2 0.5111 (17s)
+早停
+训练完成 191s best_val_mean 0.5459
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\scripts\v106_it_feat.py", line 179, in <module>
+    print(json.dumps(res,ensure_ascii=False),flush=True)
+UnicodeEncodeError: 'gbk' codec can't encode character '\u0302' in position 99: illegal multibyte sequence
+锚点 train 108586 / val 23793 / test 20152
+特征 126 维 建好 2s
+device cuda
+张量 train (108586, 120, 5) 建好 5s
+C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\transformer.py:385: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+ep1 train_mse 0.0054 val_meanΔR2 0.5007 ★ (17s)
+ep2 train_mse 0.0045 val_meanΔR2 0.5249 ★ (17s)
+ep3 train_mse 0.0043 val_meanΔR2 0.5246 (17s)
+ep4 train_mse 0.0043 val_meanΔR2 0.5041 (17s)
+ep5 train_mse 0.0043 val_meanΔR2 0.5177 (17s)
+ep6 train_mse 0.0043 val_meanΔR2 0.5283 ★ (17s)
+ep7 train_mse 0.0043 val_meanΔR2 0.5189 (48s)
+ep8 train_mse 0.0043 val_meanΔR2 0.5123 (53s)
+ep9 train_mse 0.0043 val_meanΔR2 0.5414 ★ (54s)
+ep10 train_mse 0.0043 val_meanΔR2 0.5200 (54s)
+ep11 train_mse 0.0042 val_meanΔR2 0.5024 (54s)
+ep12 train_mse 0.0042 val_meanΔR2 0.5277 (54s)
+ep13 train_mse 0.0041 val_meanΔR2 0.5207 (54s)
+锚点 train 108586 / val 23793 / test 20152
+特征 126 维 建好 2s
+device cuda
+张量 train (108586, 120, 5) 建好 5s
+C:\Users\hp\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\nn\modules\transformer.py:385: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+ep1 train_mse 0.0054 val_meanΔR2 0.5007 ★ (57s)
+ep2 train_mse 0.0045 val_meanΔR2 0.5249 ★ (54s)
+ep3 train_mse 0.0043 val_meanΔR2 0.5246 (54s)
+ep4 train_mse 0.0043 val_meanΔR2 0.5041 (54s)
+ep5 train_mse 0.0043 val_meanΔR2 0.5177 (54s)
+ep6 train_mse 0.0043 val_meanΔR2 0.5283 ★ (54s)
+ep7 train_mse 0.0043 val_meanΔR2 0.5189 (25s)
+ep8 train_mse 0.0043 val_meanΔR2 0.5123 (46s)
+ep9 train_mse 0.0043 val_meanΔR2 0.5414 ★ (54s)
+ep10 train_mse 0.0043 val_meanΔR2 0.5200 (54s)
+ep11 train_mse 0.0042 val_meanΔR2 0.5024 (54s)
+ep12 train_mse 0.0042 val_meanΔR2 0.5277 (54s)
+ep13 train_mse 0.0041 val_meanΔR2 0.5207 (54s)
+ep14 train_mse 0.0041 val_meanΔR2 0.5362 (31s)
+ep15 train_mse 0.0041 val_meanΔR2 0.5229 (18s)
+早停
+训练完成 723s best_val_mean 0.5414
+Traceback (most recent call last):
+  File "C:\Users\hp\v106-level-forecast\scripts\v106_it_feat.py", line 179, in <module>
+    print(json.dumps(res,ensure_ascii=False),flush=True)
+UnicodeEncodeError: 'gbk' codec can't encode character '\u0302' in position 99: illegal multibyte sequence

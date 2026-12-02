@@ -1,0 +1,54 @@
+{
+ "model": "iTransformer+C2特征token126维 (d512, lr0.0003, 仅PV, 窗归一)",
+ "note": "vs run7wnM 0.5636; C1核T̂=softplus可学习初值16.5(闭环=开环92.4/5.6)",
+ "n": 20152,
+ "mean_dy30_R2": 0.6463923149635626,
+ "delta_R2_h30": 0.5677620731638132,
+ "dy30_MAE": 0.07262234129210296,
+ "dy30_RMSE": 0.10106641577139863,
+ "train_min": 723.8,
+ "seed": 2,
+ "best_val_mean_dy30_R2": 0.5414,
+ "val_last5": [
+  0.5024,
+  0.5277,
+  0.5207,
+  0.5362,
+  0.5229
+ ],
+ "anchors_note": "test 锚 = 官方 20,152 (split2 & 块内序号>=288), 落盘后经 audit_incoming 逐位核验",
+ "acceptance": {
+  "band": "[0.638, 0.678]",
+  "mac_single_seed": 0.6583,
+  "three_seed_mean": 0.6482,
+  "three_seed_std": 0.0024,
+  "verdict": "复刻成功 (带内)"
+ },
+ "env": {
+  "torch": "2.6.0+cu124",
+  "cuda": "12.4",
+  "cudnn": 90100,
+  "device": "cuda (RTX 4060 Laptop, Windows 11)",
+  "tslib": "正典脚本未使用 TSLib (纯 PyTorch nn.TransformerEncoder, norm_first, gelu); repo vendor/ TSLib 快照未被本实验调用",
+  "ports": "两处最小 Windows 移植 (单独 commit 披露): ① DEV 环境变量生效 (原写死 mps/cpu); ② json 写 UTF-8 (GBK 默认遇 \\u0302 崩)",
+  "amp": "fp32 (正典脚本无 AMP)"
+ },
+ "config": {
+  "look": 120,
+  "d_model": 512,
+  "d_ff": 512,
+  "e_layers": 2,
+  "n_heads": 8,
+  "dropout": 0.1,
+  "lr": 0.0003,
+  "lradj": "固定 (正典脚本无调度)",
+  "batch": 256,
+  "patience": 6,
+  "epmax": 30,
+  "optimizer": "Adam wd=1e-4, clip 1.0",
+  "loss": "仅PV (z空间路径MSE)",
+  "norm": "窗归一化 + 输出端重接 o=o·sd_w+mu_w",
+  "feat_token": "126维 = run1 21ch × 6 因果统计 (物理值, train z-score) → LayerNorm(Linear(126→512)) → 第6个token (5变量token后)",
+  "var_tokens": "5ch = [PV,SV,FT1040,TIC1285,FIC1009] (Mac 冠军窄集)"
+ }
+}
