@@ -1,0 +1,84 @@
+[ridge11] ���ݾ��� (1s)
+[ridge11] alpha=0.1    val=0.6215 (13s)
+[ridge11] alpha=0.3    val=0.6202 (14s)
+[ridge11] alpha=1      val=0.6180 (13s)
+[ridge11] alpha=3      val=0.6152 (13s)
+[ridge11] alpha=10     val=0.6115 (13s)
+[ridge11] alpha=30     val=0.6078 (1s)
+[ridge11] alpha=100    val=0.6035 (1s)
+[ridge11] alpha=300    val=0.5983 (1s)
+[ridge11] alpha=1000   val=0.5891 (1s)
+[ridge11] alpha=3000   val=0.5750 (1s)
+[ridge_mech11_s0] R2=0.6935 (mp32=0.6935369) RMSE=0.0941 val=0.6215 alpha=0.1 (71.5s)
+[ridge11] ���ݾ��� (1s)
+[ridge11] alpha=0.1    val=0.6215 (14s)
+[ridge11] alpha=0.3    val=0.6202 (14s)
+[ridge11] alpha=1      val=0.6180 (14s)
+[ridge11] alpha=3      val=0.6152 (14s)
+[ridge11] alpha=10     val=0.6115 (15s)
+[ridge11] alpha=30     val=0.6078 (1s)
+[ridge11] alpha=100    val=0.6035 (1s)
+[ridge11] alpha=300    val=0.5983 (1s)
+[ridge11] alpha=1000   val=0.5891 (1s)
+[ridge11] alpha=3000   val=0.5750 (1s)
+[ridge_mech11_s1] R2=0.6935 (mp32=0.6935369) RMSE=0.0941 val=0.6215 alpha=0.1 (76.4s)
+[ridge11] ���ݾ��� (1s)
+[ridge11] alpha=0.1    val=0.6215 (14s)
+[ridge11] alpha=0.3    val=0.6202 (14s)
+[ridge11] alpha=1      val=0.6180 (15s)
+[ridge11] alpha=3      val=0.6152 (15s)
+[ridge11] alpha=10     val=0.6115 (15s)
+[ridge11] alpha=30     val=0.6078 (1s)
+[ridge11] alpha=100    val=0.6035 (1s)
+[ridge11] alpha=300    val=0.5983 (1s)
+[ridge11] alpha=1000   val=0.5891 (1s)
+[ridge11] alpha=3000   val=0.5750 (1s)
+[ridge_mech11_s2] R2=0.6935 (mp32=0.6935369) RMSE=0.0941 val=0.6215 alpha=0.1 (78.1s)
+=== ridge 配对分析 ===
+{
+ "pre_registered": "3 种子 (0,1,2) 均值 ΔR² >= +0.01 → 正结果; 否则不可分辨 (两种结果都交)",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "seeds_primary": [
+  0,
+  1,
+  2
+ ],
+ "per_seed": {
+  "0": {
+   "r2_new": 0.6935368818857293,
+   "r2_ctrl": 0.6907495260890224,
+   "delta": 0.0027873557967068585
+  },
+  "1": {
+   "r2_new": 0.6935368818857293,
+   "r2_ctrl": 0.6907495260890224,
+   "delta": 0.0027873557967068585
+  },
+  "2": {
+   "r2_new": 0.6935368818857293,
+   "r2_ctrl": 0.6907495260890224,
+   "delta": 0.0027873557967068585
+  }
+ },
+ "delta_mean_primary": 0.0027873557967068585,
+ "delta_std_primary": 0.0,
+ "new_mean_primary": 0.6935368818857293,
+ "ctrl_mean_ref": 0.6907,
+ "bootstrap": {
+  "B": 10000,
+  "unit": "test 块 (6 个, 重采样)",
+  "ci95": [
+   0.008920309343674005,
+   0.009169574922521207
+  ],
+  "seed_rng": 20261202,
+  "note": "Δ=R2_new−R2_ctrl, 同锚同序配对"
+ },
+ "verdict": "不可分辨 (<+0.01)",
+ "control": "results/ridge_tuned_s{k}.npz (首批 7ch vanilla ridge, alpha=0.1, 0.6907, 种子不变)",
+ "anchors_check": "逐位相等 assert 通过"
+}
