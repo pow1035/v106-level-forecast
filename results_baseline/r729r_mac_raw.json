@@ -1,0 +1,11 @@
+{
+ "tag": "R729r_mac_raw",
+ "dim": 729,
+ "alpha": 1.0,
+ "val": 0.7416206,
+ "test": 0.7493,
+ "protocol": "729 feat (F126 21ch x6 + F526 E1b 42ch + F78 run5b 13ch x6), all cols from run5b 55ch RAW (data/run5b_data.npz); anchors official 20152 bit-assert; mt raw PV (Mac line metric); train-only z-score; alpha grid val-select; test single-shot",
+ "cross_check": "R729 MA5 rebuild on Mac: val=0.733701 test=0.749035 vs Windows diag json diff=1.4e-11 (bit-level cross-platform)",
+ "residual_probe": "HGB best dval=+0.0043 (mi200 lr0.05), MLP all negative; same probe on MA5 gives +0.0034 -> residual ceiling ~+0.004 regardless of filtering",
+ "implication": "linear is saturated on 55ch universe: R729r 0.7493 + nonlin ~0.004 -> ceiling ~0.752"
+}
