@@ -239,7 +239,7 @@ class ITF(nn.Module):
             self.rawT=nn.Parameter(torch.tensor([16.5])); self.alpha=nn.Parameter(torch.tensor([1.0]))
         layer=nn.TransformerEncoderLayer(D,HD,dim_feedforward=FF,dropout=DO,batch_first=True,activation='gelu',norm_first=True)
         self.enc=nn.TransformerEncoder(layer,EL); self.head=nn.Linear(D,H)
-        self.fhead=fhead
+        self.fhead=fhead; self.fraw=fraw; self.fpost=fpost
         if fhead:  # ★直读头: Linear(D,H)作用在attention前的特征token上, wd=1e-4天然正则≈岭回归形式; 零init保证t=0时前向与基线逐位一致
             # 审查修复(12-02): 创建位置必须在全部共享模块之后——否则本模块构造消耗RNG, 同SEED下enc/head初始化与基线臂不配对;
             # 放在末尾则共享模块init逐位相同, fhead_lin自身随机数被零init覆盖, 跨臂配对成立
