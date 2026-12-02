@@ -17,6 +17,7 @@
 # spattn臂预注册(12-02晚·稀疏注意力刀, 用户指定方向): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 双要素包=softmax→entmax15(α=1.5, 精确0=逐样本通道剔除; Crisp/AST先例但variate token上无人做) + q/k投影wd豁免(探针实证: wd压死q/k权重矩阵→偏置主导→方向恒定→均匀, 不豁免必死; v/out保留wd防revqk式过拟合); 附加验收=训后探针attention必须稀疏且活着(熵<均匀, 有精确0, 跨样本std>0.01)
 # hyft臂预注册(12-02晚·混合注意力刀=特征记忆交叉检索): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 设计=var token为query对fembed(ft)内容8组K/V做cross-attention检索(零init输出投影=起点≡基线; NeurIPS2024 "Are Self-Attentions Effective?" 论据: self-attention弱而cross-attention有价值); 攻击空白: 729维机理特征目前只被fhead/fraw线性使用, 深度栈从未非线性看过它; 附加验收=检索权重跨样本std>0.01
 # rffa臂预注册(12-02晚·闭式锚非线性升级刀): vs gza2 0.7670 门Δ>=+0.005且≥2/3正; 单变量=闭式锚解空间[729→729+256RFF](随机傅里叶特征固定映射, 种子相关不训练, σ带宽4候选val闭式解自动选定); 依据: SGD容量三刀全灭(mstok/nel3/nlr3=饱和是SGD不可及的非线性), 闭式路径每次精确交付→把RBF核岭回归装进ITF(Deep hybrid neural-kernel networks同构; RFF-KRR ICML2017保证); 锚仍requires_grad=False+每epoch交替重解(五bug教训全适用)
+# gra臂预注册(12-02晚·门控残差注意力, 用户硬约束"必须有attention"): 非劣性门 Δ>=-0.003 vs gza2; 设计=原标准MHA保留+逐层×逐头零init门乘attention输出(起点≡无注意力行为; 门梯度<dL/dout,attn>恒非零→有用才开, ReZero/LayerScale原理); 门豁免wd(防压死), attention本体保留wd(防过拟合, revqk教训); 训后读门值=attention是否挣到存在证据; 战略=让attention以诚实受控形式留在正典
 # 对照 run7wnM (0.5636): 同5通道生输入, 唯一差异=附加特征token (ridge已证特征含0.624)
 # 产物: OUT/itrfeat_{TAG}_* ; FEAT统计=train-only z-score; 冠军配方(3e-4/tgt/WN/LOOK=120)
 import json,time,os
@@ -149,6 +150,10 @@ RDIM=int(os.environ.get('RDIM','256'))
 if RFFA:
     assert 'csanc' in ARMLIST and 'fraw' in ARMLIST, 'rffa 需要 csanc+fraw (闭式锚升级为RFF核近似)'
     print(f'ARM=rffa: ★闭式锚非线性升级 — 解空间729→{729+RDIM}(固定RFF映射cos/sin×{RDIM//2}, σ带宽val自动选定), 等价RBF核岭回归进ITF, 交替闭式重解照旧',flush=True)
+GRA='gra' in ARMLIST
+if GRA:
+    assert not (GATT or NOATTN or NOWD or SPATTN), 'gra 与其他attention替换臂互斥'
+    print('ARM=gra: ★门控残差注意力 — 原MHA保留+逐层×逐头零init门(起点≡无注意力, 有用才开); 门豁免wd; 非劣性门Δ>=-0.003',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -502,6 +507,25 @@ if SPATTN:  # ★稀疏注意力: entmax15替换softmax; q/k投影单独模块(w
     for _li in range(len(model.enc.layers)):
         model.enc.layers[_li].self_attn=EntmaxAttn(D_MODEL,8).to(DEV)
     print(f'spattn: 已替换{len(model.enc.layers)}层self_attn为EntmaxAttn(α=1.5)',flush=True)
+if GRA:  # ★门控残差注意力: 包装原MHA, 输出乘零init逐头门; 门参数零init不消耗RNG; fast-path属性透传自原MHA(合同)
+    NH_=model.enc.layers[0].self_attn.num_heads
+    class GatedAttn(nn.Module):
+        def __init__(self,mha,nh):
+            super().__init__()
+            self.mha=mha; self.gate=nn.Parameter(torch.zeros(nh))  # 零init=起点attention分支关闭(≡noattn前向)
+            self.embed_dim=mha.embed_dim; self.num_heads=nh; self.dropout=mha.dropout; self.batch_first=mha.batch_first
+            self._qkv_same_embed_dim=mha._qkv_same_embed_dim; self.in_proj_weight=mha.in_proj_weight
+            self.in_proj_bias=None; self.out_proj=mha.out_proj  # ★审计修复: 必须声明None禁用fast路径, 否则原生attention绕过wrapper.forward与门控(gate恒无效bug); 底层mha自身bias不受影响, 仅探测链读到None
+        def merge_masks(self,attn_mask,key_padding_mask,query):  # encoder级路径透传; torch2.6 MHA.merge_masks签名=(attn_mask,key_padding_mask,query), 无is_causal
+            return self.mha.merge_masks(attn_mask,key_padding_mask,query)
+        def forward(self,query,key,value,need_weights=False,key_padding_mask=None,attn_mask=None,average_weights=True,is_causal=False):
+            o,_=self.mha(query,key,value,need_weights=need_weights,key_padding_mask=key_padding_mask,attn_mask=attn_mask,is_causal=is_causal)
+            B,T,D=o.shape
+            o=(o.view(B,T,self.num_heads,-1)*self.gate.view(1,1,-1,1)).reshape(B,T,D)  # 逐头门控输出(门[heads]→[1,1,H,1]对齐head维; 审计修复: 直接乘[8]会广播到dim3=64)
+            return o,None
+    for _li in range(len(model.enc.layers)):
+        model.enc.layers[_li].self_attn=GatedAttn(model.enc.layers[_li].self_attn,NH_).to(DEV)
+    print(f'gra: 已包装{len(model.enc.layers)}层self_attn为零init门控(逐头门{NH_}×{len(model.enc.layers)}=2*{NH_}参数, wd豁免)',flush=True)
 if CSANC:
     for _p in model.fraw_lin.parameters(): _p.requires_grad_(False)  # 审查BLOCKER-1修复: 锚摘出optimizer后grad无主, backward无界累积+全局clip计入陈旧范数→深度梯度被单调掐死; requires_grad=False后clip干净
 _attnp=[]  # NOWD: attention全参数wd豁免; SPATTN: 仅q/k豁免(死亡防御), v/out保留wd(过拟合防御, revqk教训)
@@ -513,6 +537,7 @@ for _ly in model.enc.layers:
 _wd0=[]
 if NOWD: _wd0+=_attnp
 if SPATTN: _wd0+=_qkp
+if GRA: _wd0+=[p for n,p in model.named_parameters() if '.gate' in n]  # 仅门豁免wd; attention本体保留wd(过拟合防御)
 _grp1=[p for n,p in model.named_parameters() if not ('fraw_lin' in n and CSANC) and not any(p is _a for _a in _wd0)]
 if _wd0:
     opt=torch.optim.Adam([{'params':_grp1,'weight_decay':WD},{'params':_wd0,'weight_decay':0.0}],lr=LR)
