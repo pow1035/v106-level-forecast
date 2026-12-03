@@ -1,0 +1,6 @@
+{
+ "ridge_val": 0.7426,
+ "best_nonlin": "HGB lr0.03 leaves31",
+ "best_val": 0.7497,
+ "best_delta": 0.0071
+}
