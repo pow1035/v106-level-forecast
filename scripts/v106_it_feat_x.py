@@ -125,6 +125,9 @@ if FPOST:
     print('ARM=fpost: ★attention后特征token读出 (encoder混合信息直通输出; 零init残差, 只乘窗口sd不加mu)',flush=True)
 DAUX='dAux' in ARMLIST
 DAUX_BETA=float(os.environ.get('DAUX_BETA','1'))
+TWEIGHT=int(os.environ.get('TWEIGHT','0'))  # ★H10(12-03): 训练损失按未来|Δy30|幅值加权(TW次幂,均值归一) — 样本加权轴(mac f1w同款机制, H5实测+0.036; ITF从未测); 判据无关(只在train损失), 无泄漏
+if TWEIGHT>0:
+    print(f'ARM=TWEIGHT{ TWEIGHT }: ★训练损失按|mt|^TWEIGHT逐样本加权(陡变样本权重大, 幅值压平对抗; f1w/f2w2同款机制)',flush=True)
 if DAUX:
     print(f'ARM=dAux: ★Δ辅助损失 loss += {DAUX_BETA}*E[:,:,0].mean(1)² (30步均值Δ=判据mp的全局z形式直接进训练目标; 复刻岭回归训练条件; 披露=损失改动)',flush=True)
 GATT='gatt' in ARMLIST
@@ -183,6 +186,9 @@ if PCATTN:
     assert not (GATT or NOATTN or NOWD or SPATTN or GRA), 'pcattn 与其他attention臂互斥'
     assert FEAT, 'pcattn 需要特征token (拓扑mask第C列=ft; FEAT=0时越界 IndexError, 审计pcattn-A守卫)'
     print('ARM=pcattn: ★PV中心化物理拓扑注意力 — PV行看全部/其他变量行看{自己,PV,ft}/ft行自环; attn-dropout0.4; q/k免wd',flush=True)
+HMIX='hmix' in ARMLIST
+if HMIX:
+    print('ARM=hmix: ★视野混叠输出层(H9刀, encoder输出侧创新) — PV通道30步输出加零init Conv1d(k=5)残差: 起点逐位≡基线, 视野互借强度(逐horizon画像实测双峰一谷: H2峰0.85/H7-9谷0.675/H19-22次峰0.72, 单一Linear(512→30)未建模视野结构); 合同: conv线性→(I+K)·(base+anchor)仍是ft线性函数→csanc闭式重解合同不破; 文献锚=Mac v3 HMIX(D路审查无泄漏)+ElasTST ω(τ)+MSC-OT视野漂移',flush=True)
 SIGQK='sigqk' in ARMLIST
 if SIGQK:
     assert not (GATT or NOATTN or NOWD or SPATTN or GRA or PCATTN), 'sigqk 与其他attention臂互斥'
@@ -306,6 +312,53 @@ if 'newtok' in ARMLIST:  # ★升格变量token: run5b新13通道进完整120min
     CH=CH+_newtok
     print(f'ARM=newtok: ★升格{len(_newtok)}条新通道为完整变量token → {Z.shape[1]}通道变量token (ft的78统计保留不动)',flush=True)
     print(f'  升格通道: {_newtok}',flush=True)
+if 'tp' in ARMLIST:  # ★T2温度富构造刀(12-03): 与v106_tphys_probe.py逐式同款四族(严格因果右端τ), 由TPLOAD选择子集; z-score走294行全局train-only(与塔协议一致); 定价=val闭式探针(results_baseline/tphys_定价探针.json), 预注册门=Δ>=+0.005且>=2/3正(vs gza2配对)
+    _TPLOAD=[t.strip() for t in os.environ.get('TPLOAD','G1,G2,G3,G4').split(',') if t.strip()]
+    _Dtp=np.load(os.path.join(os.path.dirname(os.environ.get('DATA','/tmp/v106_run1_data.npz')),'run5b_data.npz'), allow_pickle=True)
+    _ctt=[str(c) for c in _Dtp['cols'] if ('TT_' in str(c) or 'TIC_' in str(c)) and '.MV' not in str(c)]
+    print(f'ARM=tp: ★温度富构造 {len(_TPLOAD)}族 x 温度簇{len(_ctt)}ch: {_TPLOAD}',flush=True)
+    def _tp_win(a,alist):
+        a=np.asarray(a,dtype=np.float32)
+        ii=np.asarray(alist)-LOOK
+        W=sliding_window_view(a,LOOK+1)[np.clip(ii,0,None)].astype(np.float32)
+        for j in np.where(ii<0)[0]:
+            i=int(alist[j]); wj=np.zeros(LOOK+1,dtype=np.float32); wj[LOOK+1-(i+1):]=a[:i+1]; W[j]=wj
+        return W
+    def _tp_fams(alist,cache={}):
+        key=tuple(alist[:50])+ (len(alist),)
+        if key in cache: return cache[key]
+        last=[];wins={}
+        for c in _ctt:
+            a=_Dtp[c].astype(np.float32); W=_tp_win(a,alist); wins[c]=W; last.append(W[:,-1])
+        last=np.stack(last,1).astype(np.float64); n=len(_ctt)
+        out={}
+        if 'G1' in _TPLOAD:
+            fs=[last[:,i]-last[:,j] for i in range(n) for j in range(i+1,n)]
+            out['G1']=np.stack(fs,1)
+        if 'G2' in _TPLOAD:
+            fs=[]
+            for c in _ctt:
+                W=wins[c]
+                d5=(W[:,-1]-W[:,-6])/5; d15=(W[:,-1]-W[:,-16])/15; d30=(W[:,-1]-W[:,-31])/30
+                d60=(W[:,-1]-W[:,-61])/60; d120=(W[:,-1]-W[:,-121])/120
+                fs.append(np.stack([d5,d15,d30,d60,d120,d5-d30],1))
+            out['G2']=np.concatenate(fs,1)
+        if 'G3' in _TPLOAD:
+            fs=[]
+            for c in _ctt:
+                W=wins[c]
+                fs.append(np.stack([W[:,-61:].mean(1),W[:,-121:].mean(1),W.mean(1)],1))
+            out['G3']=np.concatenate(fs,1)
+        if 'G4' in _TPLOAD:
+            Wf=_tp_win(_Dtp['2203_FT_1040.PV'].astype(np.float32),alist)
+            Wd=_tp_win(_Dtp['2203_LIC_1019B.DEV'].astype(np.float32),alist)
+            fl=Wf[:,-1].astype(np.float64); dl=Wd[:,-1].astype(np.float64)
+            out['G4']=np.concatenate([last*fl[:,None],last*dl[:,None]],1)
+        res=np.concatenate([out[k] for k in ('G1','G2','G3','G4') if k in out],1).astype(np.float32)
+        cache[key]=res
+        return res
+    Ftr=np.concatenate([Ftr,_tp_fams(AT)],1); Fva=np.concatenate([Fva,_tp_fams(AV)],1); Fte=np.concatenate([Fte,_tp_fams(A)],1)
+    print(f'tp: 温度富构造并入 → 特征 {Ftr.shape[1]} 维',flush=True)
 fm,fs_=Ftr.mean(0),Ftr.std(0)+1e-6
 Ftr=((Ftr-fm)/fs_).astype(np.float32); Fva=((Fva-fm)/fs_).astype(np.float32); Fte=((Fte-fm)/fs_).astype(np.float32)
 TEACH=os.environ.get('TEACH')=='1'
@@ -349,6 +402,10 @@ if TEACH:
 
 NFEAT=Ftr.shape[1]
 print(f'特征 {NFEAT} 维 建好 {time.time()-t0:.0f}s',flush=True)
+if 'dumpft' in ARMLIST:  # 特征管线转储(12-03, 定价探针用): 与塔逐位同管线→探针在此之上做增量定价(val only, 不碰test); torch导入前退出=纯CPU
+    np.savez_compressed(os.path.join(OUT,f'ftdump_{TAG}.npz'),Ftr=Ftr,Fva=Fva,Fte=Fte,AT=AT,AV=AV,A=A)
+    print(f'dumpft: 特征转储 {Ftr.shape}/{Fva.shape}/{Fte.shape} → {os.path.join(OUT,f"ftdump_{TAG}.npz")}',flush=True)
+    import sys as _s2; _s2.exit(0)
 if RFFA:  # ★闭式锚非线性升级: 固定RFF映射(种子相关) + σ带宽4候选val闭式解选定(与csanc同构: 985→30多输出, val=meanΔy30 R²); RFFW/RFFB存numpy全局, csanc_solve与ITF buffer共用同一映射
     _rff=np.random.default_rng(SEED+777)
     _sub=Ftr[np.random.default_rng(0).choice(len(Ftr),2000,replace=False)].astype(np.float64)
@@ -388,9 +445,10 @@ torch.manual_seed(SEED); np.random.seed(SEED)
 DEV=os.environ.get('DEV') or ('mps' if (not SMOKE and torch.backends.mps.is_available()) else ('cuda' if torch.cuda.is_available() else 'cpu'))  # Windows移植: DEV=cuda 环境变量生效 (Mac未设DEV时行为不变)
 print('device',DEV,flush=True)
 class ITF(nn.Module):
-    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False,mstok=False,mstok2=False,hyft=False,rffa=False,rdim=0,mstok3=False,hyft2=False):
+    def __init__(self,C,L,H,F,D=512,EL=2,HD=8,FF=512,DO=0.1,phys=False,useF=True,fhead=False,fraw=False,fpost=False,mstok=False,mstok2=False,hyft=False,rffa=False,rdim=0,mstok3=False,hyft2=False,hmix=False):
         super().__init__()
         self.mstok=mstok; self.mstok2=mstok2; self.hyft=hyft; self.rffa=rffa; self.mstok3=mstok3; self.hyft2=hyft2; self.L=L
+        self.hmix=hmix
         self.C=C; self.H=H; self.phys=phys; self.useF=useF
         self.embed=nn.Linear(L,D); self.fembed=nn.Linear(F,D); self.ln=nn.LayerNorm(D); self.lnf=nn.LayerNorm(D)
         if phys:  # C1机理残差解耦头: 闭环核 T̂可学习(初值16.5=开环92.4/(1+K)), α可学习(初值1=init即机理基线)
@@ -443,6 +501,9 @@ class ITF(nn.Module):
             self.ms3_convs=nn.ModuleList([nn.Conv1d(1,_G,k,padding=k//2) for k in self.ms3_ks])
             self.ms3_out=nn.Linear(L,D)
             self.ms3_g=nn.Parameter(torch.zeros(1))
+        if hmix:  # ★H9(12-03): 视野混叠零init深度卷积, 创建于全部共享模块之后(RNG配对); 残差语义: out=out+(K·out), K零init→起点≡基线
+            self.hm_conv=nn.Conv1d(1,1,5,padding=2)
+            nn.init.zeros_(self.hm_conv.weight); nn.init.zeros_(self.hm_conv.bias)
     def forward(self,x,mask=None,ft=None):
         dev=x[:,-1,0]-x[:,-1,1]                          # 全局z单位偏差(机理核输入, WN前取出)
         mu_=x.mean(1); sd_=x.std(1,unbiased=False)
@@ -507,6 +568,9 @@ class ITF(nn.Module):
             h=torch.arange(1,self.H+1,device=o.device,dtype=o.dtype)
             T=torch.nn.functional.softplus(self.rawT)
             o[:,:,0]=o[:,:,0]+self.alpha*dev[:,None]*(torch.exp(-h/T)[None,:]-1)
+        if self.hmix:  # ★H9: 视野混叠残差(作用于PV通道30步完整输出, 含锚/头/物理项之后; 零init=起点≡基线; conv线性→闭式锚合同不破); out-of-place(autograd版本合同: conv backward需要未改写输入)
+            hm_adj=self.hm_conv(o[:,:,0].unsqueeze(1)).squeeze(1)
+            o=o+torch.cat([hm_adj.unsqueeze(2), torch.zeros_like(o[:,:,1:])],2)
         return o
 def predict(alist,model,Fm,bs=1024):
     model.eval(); out=[]
@@ -520,8 +584,10 @@ if EVAL:  # 回收模式不建训练张量(评测只需模型+Fte), 省内存与
     print('EVAL回收模式: 跳过训练张量构建',flush=True)
 else:
     XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
+if TWEIGHT>0 and not EVAL:
+    TW_W=(np.abs(YT[:,:,0].mean(1))**TWEIGHT).astype(np.float32); TW_W=TW_W/TW_W.mean()  # [N] 逐样本权重(均值归一)
 if not EVAL: print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
-model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,FF=FF,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK,mstok2=MSTOK2,hyft=HYFT,rffa=RFFA,rdim=(RDIM if RFFA else 0),mstok3=MSTOK3,hyft2=HYFT2).to(DEV)
+model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,FF=FF,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK,mstok2=MSTOK2,hyft=HYFT,rffa=RFFA,rdim=(RDIM if RFFA else 0),mstok3=MSTOK3,hyft2=HYFT2,hmix=HMIX).to(DEV)
 if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精确0→softmax(0)=均匀驻点, 梯度无法逃离=死亡螺旋; 余弦式免疫
     import torch.nn.functional as _F
     NH=8
@@ -679,6 +745,8 @@ if HYFT2:
     _wd0+=[p for n,p in model.named_parameters() if n.startswith('hy_')]  # 检索分支体+门全免wd
 if MSTOK3:
     _wd0+=[p for n,p in model.named_parameters() if n.startswith('ms3_') or n=='ln_hy']  # 时序分支体+门全免wd
+if HMIX:
+    _wd0+=[p for n,p in model.named_parameters() if n.startswith('hm_conv')]  # H9零init分支体全免wd(尸检规则: grad=0时Adam-wd恒速碾压会灭掉未开路分支)
 _grp1=[p for n,p in model.named_parameters() if not ('fraw_lin' in n and CSANC) and not any(p is _a for _a in _wd0)]
 if _wd0:
     opt=torch.optim.Adam([{'params':_grp1,'weight_decay':WD},{'params':_wd0,'weight_decay':0.0}],lr=LR)
@@ -739,6 +807,7 @@ for ep in (range(EPOCHS) if not EVAL else ()):  # EVAL: 0轮训练, 直接落到
         M=torch.from_numpy(MT[sel]).to(DEV); Fb=torch.from_numpy(Ftr[sel]).to(DEV)
         E=model(X,M,Fb)-Y
         loss=E[:,:,0].pow(2).mean()
+        if TWEIGHT>0: loss=(E[:,:,0].pow(2)*torch.from_numpy(TW_W[sel]).to(DEV)[:,None]).mean()  # ★H10: 逐样本幅值加权
         if DAUX: loss=loss+DAUX_BETA*E[:,:,0].mean(1).pow(2).mean()  # ★dAux: horizon均值残差²=Δ估计的MSE(当前液位在mean差中相消), 判据量直接进目标
         opt.zero_grad(); loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(),1.0)
