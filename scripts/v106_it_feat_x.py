@@ -779,7 +779,7 @@ for _ly in model.enc.layers:
 _wd0=[]
 if NOWD: _wd0+=_attnp
 if SPATTN or PCATTN: _wd0+=_qkp  # q/k免wd保活(spattn/pcattn), v/out保留wd(过拟合防御)
-if PCATTN2: _wd0+=_attnp  # v2: q/k/v全免wd(冷启动: 门开路前分支体梯度=0, 耦合Adam恒速碾压=尸检机制); out_proj留wd
+if PCATTN2: _wd0+=_attnp  # v2: self_attn全参数(含gate与out_proj)免wd(冷启动: 门开路前q/k/v/out_proj.weight梯度=0, 不豁免必被Adam恒速碾压=尸检机制; 审计pcattn2-⑤核验在位)
 if GRA: _wd0+=[p for n,p in model.named_parameters() if '.gate' in n]  # 仅门豁免wd; attention本体保留wd(过拟合防御)
 # ★尸检二次修复(12-02晚): 标量门豁免不够——g开路前分支体梯度精确为0, 耦合Adam把wd梯度归一化成每步~lr恒速碾压→分支体在冷启动窗口被灭(hyft2_s0实测hy_o.weight→0)。
 # 根治=分支体+门全部wd豁免: grad=0时Adam完全不更新→分支体冻结在init等门开, 门开后真实梯度流动。此机制也解释最初q/k→精确0死亡(同型wd归一化碾压)。

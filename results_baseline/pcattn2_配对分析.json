@@ -1,0 +1,59 @@
+{
+ "基线": "gza2 (npz现算 0.7670)",
+ "门": "增益 Δ≥+0.005 且≥2/3种子正 且pooled块bootstrap CI下界>0 | 非劣 Δ≥-0.003",
+ "pcattn2": {
+  "s0": {
+   "test": 0.7538,
+   "base": 0.7702,
+   "delta": -0.0165,
+   "delta_ci95": [
+    -0.0121,
+    -0.0016
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s1": {
+   "test": 0.7598,
+   "base": 0.7661,
+   "delta": -0.0062,
+   "delta_ci95": [
+    -0.0085,
+    0.0014
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  },
+  "s2": {
+   "test": 0.7619,
+   "base": 0.7647,
+   "delta": -0.0028,
+   "delta_ci95": [
+    -0.012,
+    0.0001
+   ],
+   "r2_match": true,
+   "audit": {
+    "anchors": true,
+    "block": true
+   }
+  }
+ },
+ "均值": 0.7585,
+ "Δgza2均值": -0.0085,
+ "pooled_ci95": [
+  -0.0102,
+  -0.0004
+ ],
+ "正种子数": "0/3",
+ "增益门判定": "FAIL",
+ "非劣门判定": "FAIL",
+ "n_per_seed": 20152,
+ "nboot": 10000
+}
