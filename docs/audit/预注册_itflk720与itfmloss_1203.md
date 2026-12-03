@@ -48,6 +48,9 @@
   悬崖区零填充语义与正典一致（make_w ok 掩码）；③ 9 通道含 MV 两位（1019B.MV/HIC_1019A.MV）可能
   引入控制动作噪声——若 Δ<0 按设计负结果封卷，不拆子集重跑（防 CH 网格 val 过拟合）。
 
+### 臂 4 判决追加（13:5x）：`itfch9_s0` DEAD（风险①命中）
+best_val 0.7463（ep4 早停）→ test 单发 0.7333；vs itfhq_s0 配对 **Δ=−0.0391**（CI[−0.0628,+0.0135]）。预注册风险①（注意力稀释）直接兑现：raw access 新通道=训练干扰源，统计 token 已是这些通道的最优压缩。通道轴封卷。
+
 ## 产物
 `itrfeat_itflk720_s0_{npz,结果.json}` / `itrfeat_itfmloss_s0_{npz,结果.json}` 常规三件套 + 本文档判决追加 + results_itf.tsv + 协同板。
 
