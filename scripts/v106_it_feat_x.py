@@ -187,6 +187,11 @@ if PCATTN:
     assert not (GATT or NOATTN or NOWD or SPATTN or GRA), 'pcattn 与其他attention臂互斥'
     assert FEAT, 'pcattn 需要特征token (拓扑mask第C列=ft; FEAT=0时越界 IndexError, 审计pcattn-A守卫)'
     print('ARM=pcattn: ★PV中心化物理拓扑注意力 — PV行看全部/其他变量行看{自己,PV,ft}/ft行自环; attn-dropout0.4; q/k免wd',flush=True)
+PCATTN2='pcattn2' in ARMLIST
+if PCATTN2:
+    assert not (GATT or NOATTN or NOWD or SPATTN or GRA or PCATTN), 'pcattn2 与其他attention臂互斥'
+    assert FEAT, 'pcattn2 需要特征token'
+    print('ARM=pcattn2: ★PV中心拓扑注意力v2(12-03, pcattn审计设计的干净证伪刀) — gra门在外形态: PVCAttn输出×零init逐头门g(起点逐位≡noattn, 拓扑只是可生长的函数类形状) + q/k/v全免wd(冷启动: 门开路前v_proj梯度=0, 耦合Adam会恒速碾压=尸检机制) + adrop降0.1(与基线MHA同档); 附加验收=门值+PV行质量分布(拓扑是否挣到存在证据); 预期管理: noattn/gra证据下现实最优=非劣档, 判据价值=拓扑形态能否零伤害入典',flush=True)
 HMIX='hmix' in ARMLIST
 if HMIX:
     print('ARM=hmix: ★视野混叠输出层(H9刀, encoder输出侧创新) — PV通道30步输出加零init Conv1d(k=5)残差: 起点逐位≡基线, 视野互借强度(逐horizon画像实测双峰一谷: H2峰0.85/H7-9谷0.675/H19-22次峰0.72, 单一Linear(512→30)未建模视野结构); 合同: conv线性→(I+K)·(base+anchor)仍是ft线性函数→csanc闭式重解合同不破; 文献锚=Mac v3 HMIX(D路审查无泄漏)+ElasTST ω(τ)+MSC-OT视野漂移',flush=True)
@@ -586,7 +591,13 @@ if EVAL:  # 回收模式不建训练张量(评测只需模型+Fte), 省内存与
 else:
     XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
 if TWEIGHT>0 and not EVAL:
-    TW_W=(np.abs(YT[:,:,0].mean(1))**TWEIGHT).astype(np.float32); TW_W=TW_W/TW_W.mean()  # [N] 逐样本权重(均值归一)
+    # ★审计修复(12-03, verdict=1): 首版丢-X T[:,-1,0]→按|未来液位z|³加权(与|Δy30| spearman=-0.185反向, 陡变被降权); 逐字对齐Mac参考件 handoff_mac_1202/scripts/v106_loopformer_abtree.py L496-499: _mti=|Y均值−X窗末液位|, _w=1+TW·_mti/std(有界线性, 非无界立方)
+    _mti=np.abs(YT[:,:,0].mean(1)-XT[:,-1,0]).astype(np.float32)
+    TW_W=(1.0+TWEIGHT*_mti/max(float(_mti.std()),1e-12)).astype(np.float32)
+    from scipy.stats import spearmanr as _sp
+    _rho=float(_sp(TW_W,_mti).statistic)
+    assert _rho>0.99, f'TWEIGHT合同断言失败: spearman(W,|Δy30|)={_rho} (权重轴必须=陡变幅值)'
+    print(f'TWEIGHT: 权重-|Δy30| spearman={_rho:.3f}, w∈[{TW_W.min():.2f},{TW_W.max():.2f}] (Mac同式有界线性)',flush=True)
 if not EVAL: print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
 model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,FF=FF,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK,mstok2=MSTOK2,hyft=HYFT,rffa=RFFA,rdim=(RDIM if RFFA else 0),mstok3=MSTOK3,hyft2=HYFT2,hmix=HMIX).to(DEV)
 if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精确0→softmax(0)=均匀驻点, 梯度无法逃离=死亡螺旋; 余弦式免疫
@@ -703,6 +714,35 @@ if PCATTN:  # ★PV中心化物理拓扑注意力: 拓扑mask+attn权重dropout0
     for _li in range(len(model.enc.layers)):
         model.enc.layers[_li].self_attn=PVCAttn(D_MODEL,8,_C_).to(DEV)
     print(f'pcattn: 已替换{len(model.enc.layers)}层self_attn为PVCAttn(PV中心拓扑+attn-dropout0.4)',flush=True)
+if PCATTN2:  # ★v2(12-03): gra门在外+PVCAttn; 创建于共享模块之后(RNG配对); 门零init不消耗RNG; fast-path合同同PVCAttn
+    _C2_=len(CH)
+    class PVCAttnV2(nn.Module):
+        def __init__(self,Dm,NH,C):
+            super().__init__()
+            self.q_proj=nn.Linear(Dm,Dm); self.k_proj=nn.Linear(Dm,Dm); self.v_proj=nn.Linear(Dm,Dm); self.out_proj=nn.Linear(Dm,Dm)
+            self.NH=NH; self.dh=Dm//NH; self.C=C
+            self.gate=nn.Parameter(torch.zeros(NH))  # 零init逐头门: 起点attention分支关闭(≡noattn前向), 门梯度<dL/dout,attn>恒非零→有用才开
+            self.adrop=nn.Dropout(0.1)  # v2: 与基线MHA同档(pcattn的0.4教训)
+            self.batch_first=True; self._qkv_same_embed_dim=True; self.in_proj_weight=None; self.in_proj_bias=None
+            self.embed_dim=Dm; self.num_heads=NH; self.dropout=0.1
+        def forward(self,query,key,value,need_weights=False,key_padding_mask=None,attn_mask=None,average_weights=True,is_causal=False):
+            B,T,_=query.shape
+            q=self.q_proj(query).view(B,T,self.NH,self.dh).transpose(1,2)
+            k=self.k_proj(key).view(B,T,self.NH,self.dh).transpose(1,2)
+            v=self.v_proj(value).view(B,T,self.NH,self.dh).transpose(1,2)
+            lg=q@k.transpose(-2,-1)/(self.dh**0.5)
+            m=torch.zeros(T,T,device=lg.device,dtype=torch.bool)
+            m[0,:]=True; m[1:self.C,0]=True; m[1:self.C,self.C]=True
+            m[torch.arange(T),torch.arange(T)]=True
+            lg=lg.masked_fill(~m,-1e9)
+            a=torch.softmax(lg,-1)
+            a=self.adrop(a)
+            o=(a@v).transpose(1,2).contiguous().reshape(B,T,-1)
+            o=(o.view(B,T,self.NH,-1)*self.gate.view(1,1,-1,1)).reshape(B,T,-1)  # 逐头门控(gra同式)
+            return self.out_proj(o),None
+    for _li in range(len(model.enc.layers)):
+        model.enc.layers[_li].self_attn=PVCAttnV2(D_MODEL,8,_C2_).to(DEV)
+    print(f'pcattn2: 已替换{len(model.enc.layers)}层self_attn为PVCAttnV2(门在外+拓扑+adrop0.1)',flush=True)
 if SIGQK:  # ★范数约束注意力(12-03): q/k逐头L2重参数化+可学习逐头增益γ; 创建于共享模块之后(RNG配对规则); fast-path属性合同=CosineAttn全集+in_proj_bias=None禁fast path(gra教训); adrop=DO与基线MHA同档(单变量纪律, pcattn的0.4教训); wd全保留(约束使wd无害=本刀真值主张)
     import torch.nn.functional as _F
     class NormQKAttn(nn.Module):
@@ -739,6 +779,7 @@ for _ly in model.enc.layers:
 _wd0=[]
 if NOWD: _wd0+=_attnp
 if SPATTN or PCATTN: _wd0+=_qkp  # q/k免wd保活(spattn/pcattn), v/out保留wd(过拟合防御)
+if PCATTN2: _wd0+=_attnp  # v2: q/k/v全免wd(冷启动: 门开路前分支体梯度=0, 耦合Adam恒速碾压=尸检机制); out_proj留wd
 if GRA: _wd0+=[p for n,p in model.named_parameters() if '.gate' in n]  # 仅门豁免wd; attention本体保留wd(过拟合防御)
 # ★尸检二次修复(12-02晚): 标量门豁免不够——g开路前分支体梯度精确为0, 耦合Adam把wd梯度归一化成每步~lr恒速碾压→分支体在冷启动窗口被灭(hyft2_s0实测hy_o.weight→0)。
 # 根治=分支体+门全部wd豁免: grad=0时Adam完全不更新→分支体冻结在init等门开, 门开后真实梯度流动。此机制也解释最初q/k→精确0死亡(同型wd归一化碾压)。
@@ -808,7 +849,9 @@ for ep in (range(EPOCHS) if not EVAL else ()):  # EVAL: 0轮训练, 直接落到
         M=torch.from_numpy(MT[sel]).to(DEV); Fb=torch.from_numpy(Ftr[sel]).to(DEV)
         E=model(X,M,Fb)-Y
         loss=E[:,:,0].pow(2).mean()
-        if TWEIGHT>0: loss=(E[:,:,0].pow(2)*torch.from_numpy(TW_W[sel]).to(DEV)[:,None]).mean()  # ★H10: 逐样本幅值加权
+        if TWEIGHT>0:
+            _wb=torch.from_numpy(TW_W[sel]).to(DEV); _wb=_wb/_wb.mean()  # 逐batch均值归一(Mac同款÷sum语义)
+            loss=(E[:,:,0].pow(2)*_wb[:,None]).mean()  # ★H10: 逐样本幅值加权(有界线性)
         if DAUX: loss=loss+DAUX_BETA*E[:,:,0].mean(1).pow(2).mean()  # ★dAux: horizon均值残差²=Δ估计的MSE(当前液位在mean差中相消), 判据量直接进目标
         opt.zero_grad(); loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(),1.0)
