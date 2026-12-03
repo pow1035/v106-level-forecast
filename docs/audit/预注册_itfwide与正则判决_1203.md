@@ -114,3 +114,8 @@
 ### 臂 17 执行披露（16:1x-16:2x，两次点火前修正）
 1. **MPS 冻结即崩**：`requires_grad=False` 参数会让 MHA 走 composite SDPA 路径→`scaled_dot_product_attention for MPS does not support dropout`（独立复现：frozen train FAIL）。修复=阶段W不切 requires_grad，只换仅含 wskip 的 optimizer（无更新=等效冻结）。首跑 0 epoch 崩溃，**零 test 消耗**。
 2. **阶段W发散修正**：首跑恒 lr 1e-3 + 白化特征值裁剪 1e-10 → ep5 0.688 后 ep10 0.646 / ep15 0.607（发散）；对照 CPU 探针（cosine 衰减 + 裁剪 1e-8）同时刻 0.7185 单调上升。修复=阶段W加 CosineAnnealingLR + 裁剪改 1e-8（与探针逐字对齐）。第二次点火前修正完成。
+
+### 臂 17 第三次点火前修正（16:3x）：阶段W改为独立特征空间预训
+- **问题**：在跑版阶段W（全模型前向内训wskip）与 CPU 探针轨迹不可对齐（ep15 0.694 vs 探针 0.7185）——差异源=数据顺序/数值路径/调度（同过程不同相位，但不足以确定收敛）。
+- **修正**：阶段W改为**在特征张量上独立预训 wskip**（不跑 encoder 前向；与CPU探针逐字同配方：Adam 1e-3 + cosine + batch256 + 同数据序 torch.randperm），确定性复现探针 0.7377；预训后保存 checkpoint 并初始化 best，主循环直接进阶段A（epoch 编号不含W段）。SMOKE 全路径过。
+- **附带修复**：目标构造广播 `Y[:,:,0]-X[:,-1,0][:,None]`（原缺 [:,None]，冒烟即崩，零 test 消耗）。
