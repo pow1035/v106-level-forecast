@@ -1,0 +1,37 @@
+{
+ "TAG": "pcattn_s2",
+ "seed": 2,
+ "verdict_alive": true,
+ "verdict_topology_obeyed": true,
+ "layers": [
+  {
+   "layer": 0,
+   "recon_err": 0.0,
+   "mask_violation": 0.0,
+   "logits_std": 2.1991748809814453,
+   "attn_cross_sample_std": 0.2874469459056854,
+   "norm_entropy": 3.5504,
+   "pv_row_entropy": 0.515,
+   "uniform": 1.0,
+   "pv_row_mass": {
+    "var": 0.8094462752342224,
+    "ft": 0.1905534714460373
+   }
+  },
+  {
+   "layer": 1,
+   "recon_err": 0.0,
+   "mask_violation": 0.0,
+   "logits_std": 2.1483428478240967,
+   "attn_cross_sample_std": 0.28209763765335083,
+   "norm_entropy": 3.7531,
+   "pv_row_entropy": 0.5717,
+   "uniform": 1.0,
+   "pv_row_mass": {
+    "var": 0.8210564255714417,
+    "ft": 0.17894308269023895
+   }
+  }
+ ],
+ "n_val_samples": 512
+}

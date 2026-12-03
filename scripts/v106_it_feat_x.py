@@ -31,6 +31,8 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 ND='/Users/c/Desktop/v106 new'; OUT=os.environ.get('OUTDIR',f'{ND}/v1切分/时序大模型_test_v1')
 HOR=30; SMOKE=os.environ.get('SMOKE')=='1'; LOOK=int(os.environ.get('LOOK','120'))  # 12-02深夜参数化: 温度等慢变量或需长窗
+EVAL=os.environ.get('EVAL')=='1'  # 12-03 ckpt回收模式(12-02 23:44休眠事故补s2): 跳过训练, 直接load {OUT}/itrfeat_{TAG}.pt 后走与未中断run逐字相同的评测段; 权重完备在state_dict+特征管线确定性→评测逐位一致; 产物标 recovered:true (HANDOFF规则6披露)
+PROBE=os.environ.get('PROBE')=='1'  # 12-03 attention附加验收探针: load ckpt后在VAL锚前512个上取证(绝不碰test), 输出: 拓扑服从(mask外权重精确0)/活着(logits与跨样本std)/熵/行质量分布; hook内按模块自身权重重算attention并与模块输出互验(err≈0=重构忠实)
 LR=float(os.environ.get('LR','3e-4')); PAT=int(os.environ.get('PAT','6')); EPMAX=int(os.environ.get('EPMAX','40'))
 D_MODEL=int(os.environ.get('D_MODEL','512')); TAG=os.environ.get('TAG','feat1'); WD=float(os.environ.get('WD','1e-4'))
 EL=int(os.environ.get('EL','2')); DO=float(os.environ.get('DO','0.1')); SEED=int(os.environ.get('SEED','0'))
@@ -61,11 +63,19 @@ def make_w(alist):
     ok=idx>=bs
     Xw=Z[np.clip(idx,0,None)].astype(np.float32); Xw[~ok]=0.0
     return Xw,ok
+def _winmat(a,alist):  # 12-03回绕修复(审计l240-B): alist-LOOK<0 的锚(仅全局最早LOOK个train锚)原实现负索引回绕读序列末端=test期数据(train←test污染方向); 正确语义=与make_w同款前端零填充; LOOK=120实测仅1行/LOOK=240为121行, 影响≤0.005σ, 修复消除该通道
+    ii=np.asarray(alist)-LOOK
+    W=sliding_window_view(a,LOOK+1)[np.clip(ii,0,None)].astype(np.float32)
+    bad=np.where(ii<0)[0]
+    for j in bad:
+        i=int(alist[j]); wj=np.zeros(LOOK+1,dtype=np.float32); wj[LOOK+1-(i+1):]=a[:i+1]
+        W[j]=wj
+    return W
 def build_feats(alist):  # 126维: 21通道×[last,d15,d30,d60,m30,s30] 原始单位
     fs=[]
     for c in cols:
         a=f[c].astype(np.float32)
-        w=sliding_window_view(a,LOOK+1)[alist-LOOK].astype(np.float32)
+        w=_winmat(a,alist)
         last=w[:,-1]
         fs += [last,(w[:,-1]-w[:,-16])/15,(w[:,-1]-w[:,-31])/30,(w[:,-1]-w[:,-61])/60,w[:,-31:].mean(1),w[:,-31:].std(1)]
         del w
@@ -77,7 +87,7 @@ def _ext_mscale(alist):  # 每通道追加 7 统计: d5,d10,m120,s120,p10,p90,re
     t=np.arange(31,dtype=np.float64); tc=(t-t.mean()); den=(tc*tc).sum()
     for c in cols:
         a=f[c].astype(np.float32)
-        w=sliding_window_view(a,LOOK+1)[alist-LOOK].astype(np.float32)
+        w=_winmat(a,alist)
         last=w[:,-1]
         sl=w[:,-31:]; ym=sl.mean(1,keepdims=True)
         fs += [(last-w[:,-6])/5,(last-w[:,-11])/10,w.mean(1),w.std(1),
@@ -171,7 +181,12 @@ if GRA:
 PCATTN='pcattn' in ARMLIST
 if PCATTN:
     assert not (GATT or NOATTN or NOWD or SPATTN or GRA), 'pcattn 与其他attention臂互斥'
+    assert FEAT, 'pcattn 需要特征token (拓扑mask第C列=ft; FEAT=0时越界 IndexError, 审计pcattn-A守卫)'
     print('ARM=pcattn: ★PV中心化物理拓扑注意力 — PV行看全部/其他变量行看{自己,PV,ft}/ft行自环; attn-dropout0.4; q/k免wd',flush=True)
+SIGQK='sigqk' in ARMLIST
+if SIGQK:
+    assert not (GATT or NOATTN or NOWD or SPATTN or GRA or PCATTN), 'sigqk 与其他attention臂互斥'
+    print('ARM=sigqk: ★范数约束注意力(论文级创新刀) — q/k逐头L2重参数化+可学习逐头增益γ: ||q_h||≡γq, wd物理上无法把q/k压到死亡驻点softmax(0)=均匀(死亡探针证据: wd单向收缩→精确0), 也无需wd豁免(revqk证据: 摘wd活但有害-0.017); 正解=约束而非摘除; γ落在普通wd组(真值主张: 约束使wd无害于范数, γ若→0=attention诚实关门如gra门控); 论文锚: σReparam(ICML2023, 2303.06296)+QK-norm(EMNLP2020, Henry)+ViT-22B QK-norm',flush=True)
 if 'mscale' in ARMLIST:
     print(f'ARM=mscale: 统计加密 6→13/通道',flush=True)
     Ftr=np.concatenate([Ftr,_ext_mscale(AT)],1); Fva=np.concatenate([Fva,_ext_mscale(AV)],1); Fte=np.concatenate([Fte,_ext_mscale(A)],1)
@@ -251,7 +266,7 @@ if 'r5b' in ARMLIST:
         fs=[]
         for c in _newc:
             a=_D5b[c].astype(np.float32)
-            w=sliding_window_view(a,LOOK+1)[np.asarray(alist)-LOOK].astype(np.float32)
+            w=_winmat(a,np.asarray(alist))
             last=w[:,-1]
             fs+=[last,(last-w[:,-16])/15,(last-w[:,-31])/30,(last-w[:,-61])/60,w[:,-31:].mean(1),w[:,-31:].std(1)]
             del w
@@ -270,7 +285,7 @@ if 'r5f' in ARMLIST:  # ★信息杠杆刀: run5b中既不在run1宇宙也不在
         fs=[]
         for c in _newf:
             a=_D5f[c].astype(np.float32)
-            w=sliding_window_view(a,LOOK+1)[np.asarray(alist)-LOOK].astype(np.float32)
+            w=_winmat(a,np.asarray(alist))
             last=w[:,-1]
             fs+=[last,(last-w[:,-16])/15,(last-w[:,-31])/30,(last-w[:,-61])/60,w[:,-31:].mean(1),w[:,-31:].std(1)]
             del w
@@ -500,8 +515,12 @@ def predict(alist,model,Fm,bs=1024):
             X,ok=make_w(alist[k:k+bs])
             out.append(model(torch.from_numpy(X).to(DEV),torch.from_numpy(ok).to(DEV),torch.from_numpy(Fm[k:k+bs]).to(DEV)).cpu().numpy())
     return np.concatenate(out)
-XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
-print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
+if EVAL:  # 回收模式不建训练张量(评测只需模型+Fte), 省内存与建窗时间; csanc_solve/train循环同被跳过(见下)
+    XT=MT=YT=None; XV=MV=YV=None
+    print('EVAL回收模式: 跳过训练张量构建',flush=True)
+else:
+    XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
+if not EVAL: print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
 model=ITF(len(CH),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,FF=FF,DO=DO,phys=PHYS,useF=FEAT,fhead=FHEAD,fraw=FRAW,fpost=FPOST,mstok=MSTOK,mstok2=MSTOK2,hyft=HYFT,rffa=RFFA,rdim=(RDIM if RFFA else 0),mstok3=MSTOK3,hyft2=HYFT2).to(DEV)
 if GATT:  # ★刀G(12-02探针驱动): 点积attention的q/k被wd驱动到精确0→softmax(0)=均匀驻点, 梯度无法逃离=死亡螺旋; 余弦式免疫
     import torch.nn.functional as _F
@@ -617,6 +636,31 @@ if PCATTN:  # ★PV中心化物理拓扑注意力: 拓扑mask+attn权重dropout0
     for _li in range(len(model.enc.layers)):
         model.enc.layers[_li].self_attn=PVCAttn(D_MODEL,8,_C_).to(DEV)
     print(f'pcattn: 已替换{len(model.enc.layers)}层self_attn为PVCAttn(PV中心拓扑+attn-dropout0.4)',flush=True)
+if SIGQK:  # ★范数约束注意力(12-03): q/k逐头L2重参数化+可学习逐头增益γ; 创建于共享模块之后(RNG配对规则); fast-path属性合同=CosineAttn全集+in_proj_bias=None禁fast path(gra教训); adrop=DO与基线MHA同档(单变量纪律, pcattn的0.4教训); wd全保留(约束使wd无害=本刀真值主张)
+    import torch.nn.functional as _F
+    class NormQKAttn(nn.Module):
+        def __init__(self,Dm,NH,do):
+            super().__init__()
+            self.q_proj=nn.Linear(Dm,Dm); self.k_proj=nn.Linear(Dm,Dm); self.v_proj=nn.Linear(Dm,Dm); self.out_proj=nn.Linear(Dm,Dm)
+            self.NH=NH; self.dh=Dm//NH
+            self.gq=nn.Parameter(torch.ones(NH)); self.gk=nn.Parameter(torch.ones(NH))  # 逐头增益 init=1: logits=γqγk·cos/√dh, γ可生长可关门
+            self.adrop=nn.Dropout(do)  # 与基线MHA的attention权重dropout同档
+            self.batch_first=True; self._qkv_same_embed_dim=True; self.in_proj_weight=None; self.in_proj_bias=None
+            self.embed_dim=Dm; self.num_heads=NH; self.dropout=do
+        def forward(self,query,key,value,need_weights=False,key_padding_mask=None,attn_mask=None,average_weights=True,is_causal=False):
+            B,T,_=query.shape
+            q=self.q_proj(query).view(B,T,self.NH,self.dh).transpose(1,2)
+            k=self.k_proj(key).view(B,T,self.NH,self.dh).transpose(1,2)
+            q=self.gq[None,:,None,None]*_F.normalize(q,dim=-1)   # ★范数恒=γ: wd改方向不改范数, 死亡驻点softmax(0)不可达
+            k=self.gk[None,:,None,None]*_F.normalize(k,dim=-1)
+            v=self.v_proj(value).view(B,T,self.NH,self.dh).transpose(1,2)
+            a=torch.softmax(q@k.transpose(-2,-1)/(self.dh**0.5),-1)
+            a=self.adrop(a)
+            o=(a@v).transpose(1,2).contiguous().reshape(B,T,-1)
+            return self.out_proj(o),None
+    for _li in range(len(model.enc.layers)):
+        model.enc.layers[_li].self_attn=NormQKAttn(D_MODEL,8,DO).to(DEV)
+    print(f'sigqk: 已替换{len(model.enc.layers)}层self_attn为NormQKAttn(逐头L2+γ, wd全保留)',flush=True)
 if CSANC:
     for _p in model.fraw_lin.parameters(): _p.requires_grad_(False)  # 审查BLOCKER-1修复: 锚摘出optimizer后grad无主, backward无界累积+全局clip计入陈旧范数→深度梯度被单调掐死; requires_grad=False后clip干净
 _attnp=[]  # NOWD: attention全参数wd豁免; SPATTN: 仅q/k豁免(死亡防御), v/out保留wd(过拟合防御, revqk教训)
@@ -684,9 +728,9 @@ def csanc_solve():
     with torch.no_grad():
         model.fraw_lin.weight.copy_(torch.from_numpy(W.T.astype(np.float32)))
         model.fraw_lin.bias.copy_(torch.from_numpy(bias.astype(np.float32)))
-if CSANC:
-    csanc_solve()  # 初始解: 模型起点=闭式线性最优+未训练深度栈
-for ep in range(EPOCHS):
+if CSANC and not EVAL:
+    csanc_solve()  # 初始解: 模型起点=闭式线性最优+未训练深度栈 (EVAL时权重来自ckpt, 重解会覆盖→必须跳过)
+for ep in (range(EPOCHS) if not EVAL else ()):  # EVAL: 0轮训练, 直接落到下方load_state_dict+评测段
     te=time.time(); tl=0.0
     perm=np.random.permutation(len(AT))
     for k in range(0,len(perm),BS):
@@ -706,8 +750,57 @@ for ep in range(EPOCHS):
     else: bad+=1
     print(f'ep{ep+1} train_mse {tl/len(AT):.4f} val_meanΔR2 {v:.4f}{mark} ({time.time()-te:.0f}s)',flush=True)
     if bad>=PAT: print('早停',flush=True); break
+assert os.path.exists(f'{OUT}/itrfeat_{TAG}.pt'), f'ckpt不存在: {OUT}/itrfeat_{TAG}.pt (EVAL回收要求已保存的best-val ckpt)'
 model.load_state_dict(torch.load(f'{OUT}/itrfeat_{TAG}.pt',map_location=DEV))
-print(f'训练完成 {time.time()-t0:.0f}s best_val_mean {best:.4f}',flush=True)
+print(f'EVAL回收完成 {time.time()-t0:.0f}s (ckpt加载, 未训练)' if EVAL else f'训练完成 {time.time()-t0:.0f}s best_val_mean {best:.4f}',flush=True)
+if PROBE:  # ★附加验收(只在VAL锚上, 不碰test): PVCAttn活着+拓扑服从; 与EVAL同款回收式load, 无训练
+    model.eval()  # ★探针取证必须eval模式: train模式adrop(0.4)+encoder dropout污染前向→hook重构对不上(recon_err首跑0.3-0.65实爆)
+    _NS=512; _sel=AV[:_NS]
+    _store=[]
+    for _li,_ly in enumerate(model.enc.layers):
+        _sa=_ly.self_attn
+        def _mk_hook(_sa,_store,_li):
+            def _h(_mod,_inp,_out):
+                _q,_k,_v=_inp[0],_inp[1],_inp[2]
+                _B,_T,_=_q.shape
+                _qq=_mod.q_proj(_q).view(_B,_T,_mod.NH,_mod.dh).transpose(1,2)
+                _kk=_mod.k_proj(_k).view(_B,_T,_mod.NH,_mod.dh).transpose(1,2)
+                _lg=_qq@_kk.transpose(-2,-1)/(_mod.dh**0.5)
+                _m=torch.zeros(_T,_T,device=_lg.device,dtype=torch.bool)
+                _m[0,:]=True; _m[1:_mod.C,0]=True; _m[1:_mod.C,_mod.C]=True
+                _m[torch.arange(_T),torch.arange(_T)]=True
+                _a=torch.softmax(_lg.masked_fill(~_m,-1e9),-1)
+                _vv=_mod.v_proj(_v).view(_B,_T,_mod.NH,_mod.dh).transpose(1,2)
+                _o=(_a@_vv).transpose(1,2).contiguous().reshape(_B,_T,-1)
+                _err=float((_mod.out_proj(_o)-_out[0]).abs().max())
+                _store.append(dict(layer=_li,lg=_lg.cpu().numpy(),a=_a.cpu().numpy(),mask=_m.cpu().numpy(),err=_err))
+            return _h
+        _sa.register_forward_hook(_mk_hook(_sa,_store,_li))
+    _zz=[]
+    with torch.no_grad():
+        for _k in range(0,len(_sel),512):
+            _X,_ok=make_w(_sel[_k:_k+512])
+            _zz.append(model(torch.from_numpy(_X).to(DEV),torch.from_numpy(_ok).to(DEV),torch.from_numpy(Fva[_k:_k+512]).to(DEV)).cpu().numpy())
+    _st=[]
+    for _s in _store:
+        _a,_m,_lg=_s['a'],_s['mask'],_s['lg']
+        _viol=float(np.abs(_a*(~_m)).max())
+        _allowed=_a[:,:,_m]  # [B,H,允许位] (掩码只作用最后两维)
+        _row0=_a[:,:,0,:].mean((0,1))  # [T] PV行平均质量分布(跨样本×跨头)
+        _rowent=float(-(_allowed*np.log(_allowed+1e-12)).sum(-1,keepdims=True).mean())  # 逐行熵对批×头×行取均值
+        _pv0=_a[:,:,0,:]
+        _pvent=float(-( _pv0*np.log(_pv0+1e-12)).sum(-1).mean()/np.log(_a.shape[-1]))  # PV行熵/log(允许键数T)=1为均匀
+        _unif=1.0
+        _st.append(dict(layer=_s['layer'],recon_err=_s['err'],mask_violation=_viol,
+            logits_std=float(_lg[:,:,_m].std()),attn_cross_sample_std=float(_a.std()),
+            norm_entropy=round(_rowent/_unif,4),pv_row_entropy=round(_pvent,4),uniform=1.0,
+            pv_row_mass=dict(var=float(_row0[:_C_].sum()), ft=float(_row0[_C_]) if _C_>1 else 0)))
+    _alive=all(s['logits_std']>0.01 and s['attn_cross_sample_std']>0.001 for s in _st)
+    _obey=all(s['mask_violation']==0.0 and s['recon_err']<1e-4 for s in _st)
+    _pr={'TAG':TAG,'seed':SEED,'verdict_alive':_alive,'verdict_topology_obeyed':_obey,'layers':_st,'n_val_samples':len(_sel)}
+    json.dump(_pr,open(f'{OUT}/itrfeat_{TAG}_探针.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
+    print('PCATTN探针:',json.dumps(_pr,ensure_ascii=False),flush=True)
+    import sys as _sys; _sys.exit(0)  # 探针模式到此为止, 不进test评测段
 o=predict(A,model,Fte,1024)
 pred_lv=o[:,:,0]*sd+mu
 truth=np.stack([pv[i+1:i+1+HOR] for i in A]); y=pv[A]
@@ -720,6 +813,7 @@ mods=mods.rstrip('+') if mods else '纯冠军架构'
 res={'model':f'iTransformer+{mods} (d{D_MODEL}, lr{LR}, 仅PV, 窗归一, ARM={ARM})','note':'vs run7wnM 0.5636; C1核T̂=softplus可学习初值16.5(闭环=开环92.4/5.6)','n':len(A),
  'mean_dy30_R2':r2mean,'delta_R2_h30':r2h30,'dy30_MAE':float(np.abs(mp-mt).mean()),'dy30_RMSE':float(np.sqrt(((mp-mt)**2).mean())),
  'train_min':round(time.time()-t0,1)}
+if EVAL: res['recovered']=True  # HANDOFF规则6: 训练中断从ckpt回收须披露(单侧保守, 入均值须带披露)
 np.savez_compressed(f'{OUT}/itrfeat_{TAG}.npz',pred=pred_lv,anchors=A,block=run[A].astype(np.int32))
 json.dump(res,open(f'{OUT}/itrfeat_{TAG}_结果.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)  # Windows移植: utf-8 (GBK默认编码遇 '̂' 崩)
 print(json.dumps(res,ensure_ascii=False),flush=True)
