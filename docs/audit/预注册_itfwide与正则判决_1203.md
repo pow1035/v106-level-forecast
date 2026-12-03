@@ -110,3 +110,7 @@
   - best 全局保留（阶段切换只重置 patience，防阶段W收敛checkpoint被覆盖）
 - **判据**：过门 0.7416205 → test 单发 → **对照 0.75 使命线**（test≈val+0.008）。阶段W预期 0.73-0.74（探针0.7377@25轮），A/B只看是否叠加。
 - **风险预注册**：①阶段A/B可能扰动阶段W解（全局best保护，观测 best 是否停在阶段W）→ 若漂移，加 WFROZ（阶段A起冻结wskip）变体；②白化矩阵用 train 统计（无泄漏）；③条件数1.67e12下数值风险（eigh+clip 1e-10 已做）。
+
+### 臂 17 执行披露（16:1x-16:2x，两次点火前修正）
+1. **MPS 冻结即崩**：`requires_grad=False` 参数会让 MHA 走 composite SDPA 路径→`scaled_dot_product_attention for MPS does not support dropout`（独立复现：frozen train FAIL）。修复=阶段W不切 requires_grad，只换仅含 wskip 的 optimizer（无更新=等效冻结）。首跑 0 epoch 崩溃，**零 test 消耗**。
+2. **阶段W发散修正**：首跑恒 lr 1e-3 + 白化特征值裁剪 1e-10 → ep5 0.688 后 ep10 0.646 / ep15 0.607（发散）；对照 CPU 探针（cosine 衰减 + 裁剪 1e-8）同时刻 0.7185 单调上升。修复=阶段W加 CosineAnnealingLR + 裁剪改 1e-8（与探针逐字对齐）。第二次点火前修正完成。
