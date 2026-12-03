@@ -36,3 +36,4 @@ itfdist_s0	方法:部署行蒸馏回单模型(教师R729r→裸ens6)	设计	None
 itfdist_s0(门修正回收)	蒸馏循环round-1(ens6地板)	设计	0.7391285	−0.033 vs base	val赢test输(0.7598>0.7589但test暴跌): in-sample地板近完美→残差头train侧学垃圾; 蒸馏路线封卷(修正预注册c8adc28判据4)
 itfmq_s0	架构创新:超完备查询银行QB3	设计	0.7623970	−0.0100	CI跨零; 查询银行稀释条件化注入; 放大已证组件路线封卷
 itftia_s0	架构创新:TIA时序token内部注意力	设计	0.7629887	−0.0094	CI跨零; 手工统计token已榨干该信息源,学习版只加噪声; encoder-attention轴终审闭合
+knnret_solo	方法:状态kNN核回归检索baseline(K4=液位z+斜率15z+斜率30z+DEVz+MVz; K256gauss; 24配置val选型)	设计(信息不足vs机制缺陷→diag归因中)	0.4530128	−0.296(vs ridge基线0.7493)	solo门test≥0.6未过→重训臂不点火(预注册); 咬合全PASS(锚/mt逐位=born,指标pin复现0.7416205); shuffle−0.0004; train排除±300邻域0.4654≈val无过拟合; test单发; 24配置val全表留痕
