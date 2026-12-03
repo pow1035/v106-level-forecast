@@ -20,6 +20,19 @@
 ## 纪律
 各臂 test 单发；预注册先于点火；判据不得事后改；坏结果先归因 subagent；2/2 同向才 commit。
 
+## 追加臂 3 `itfrefine_s0`（读出迭代精化，DETR box-refinement 式，2026-12-03 注册先于点火）
+- 机制：30 个 per-horizon 查询读出后，round-2 查询 = q + att（吸收第一轮交叉注意的读出），经独立
+  hattn2 再交叉注意 encoder token，hhead2（零初始化）输出残差增量：corr = hhead(att) + hhead2(att2)。
+  文献锚：DETR iterative box refinement / DyTR (2502.11800) 查询迭代精化——C1 文献报告认定的残差修正最强先例族。
+- 锚定：查询读出组件已证 +0.0347（test 域定价）；本臂 = 已证组件的**深度**扩展。
+- 与死臂区分（预注册声明）：MQ 死于查询**槽位扩容**（稀释条件化，QB3 超完备）；本臂查询数不变、
+  迭代精化同一组查询；老 loop 死因（+0.0014 平）是 encoder 级重编码，非读出级。
+- ep0 逐位 = 正典（hhead2 零初始化；hattn2/hhead2 建于骨架之后，先前模块 init 序不变）。
+- 臂定义：e3 副本 /tmp/v106_itf_rf.py，exact-replace 2 处（__init__ KREF 模块 / forward 4 行），KREF=1。
+- 判据：val 门 ≥0.7416205 机械化；主判决 vs itfhq_s0 同种子配对 6 块 CI 三级；Δ>0 → s1/s2。
+- 风险预注册：①q+att 更新可能稀释条件化（与 MQ 同病灶）——但更新不改查询身份，仅增信息；②round-2
+  在短训练中可能学不到（hhead2 范数激活核查入判据：若 hhead2 权重范数 <1e-3 记"未激活"）。
+
 ## 产物
 `itrfeat_itflk720_s0_{npz,结果.json}` / `itrfeat_itfmloss_s0_{npz,结果.json}` 常规三件套 + 本文档判决追加 + results_itf.tsv + 协同板。
 
