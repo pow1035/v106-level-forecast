@@ -1,0 +1,12 @@
+{
+ "tower_val": 0.7548,
+ "val_resid_autocorr": 0.027,
+ "val_ema_best": [
+  0.7475456470175639,
+  "hl50,α0.3"
+ ],
+ "test_diag_r2": 0.7742,
+ "test_resid_autocorr": 0.129,
+ "test_oracle_blkcorr": 0.7476,
+ "test_oracle_gain": -0.0265
+}
