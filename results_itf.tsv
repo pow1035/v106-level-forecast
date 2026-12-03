@@ -37,3 +37,4 @@ itfdist_s0(门修正回收)	蒸馏循环round-1(ens6地板)	设计	0.7391285	−
 itfmq_s0	架构创新:超完备查询银行QB3	设计	0.7623970	−0.0100	CI跨零; 查询银行稀释条件化注入; 放大已证组件路线封卷
 itftia_s0	架构创新:TIA时序token内部注意力	设计	0.7629887	−0.0094	CI跨零; 手工统计token已榨干该信息源,学习版只加噪声; encoder-attention轴终审闭合
 knnret_solo	方法:状态kNN核回归检索baseline(K4=液位z+斜率15z+斜率30z+DEVz+MVz; K256gauss; 24配置val选型)	设计(信息不足vs机制缺陷→diag归因中)	0.4530128	−0.296(vs ridge基线0.7493)	solo门test≥0.6未过→重训臂不点火(预注册); 咬合全PASS(锚/mt逐位=born,指标pin复现0.7416205); shuffle−0.0004; train排除±300邻域0.4654≈val无过拟合; test单发; 24配置val全表留痕
+knnret_diag	归因diag(全程val-only): 729维空间kNN parity=Euclid峰值0.5134(K64)/cosine0.5786(K256)/马氏0.234 << ridge同信息0.7416; 扩维(流量/温度/邻罐/SV)≤+0.002(同批通道线性+0.038); 带宽bw²×{0.25..4}平台0.459-0.464; 局部线性读出0.4634≈NW; 对照kNN-5d>线性-5d(+0.034)	设计(信息不足定水平+高维机制结构性缺陷封死自救; 两者并存)	None(归因诊断,零test接触)	—	检索值轴封卷: knnret729条件分支自动失效(0.5786<0.72门); RATL残差检索不点火(边际≈0+train残差in-sample污染,理论预测死,不烧MPS); "ridge=可预报性上限"假设保持成立; 报告=docs/audit/归因_kNN检索solo_1203.md
