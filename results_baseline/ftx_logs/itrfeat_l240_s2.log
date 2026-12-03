@@ -1,0 +1,15 @@
+锚点 train 108586 / val 23793 / test 20152
+ARM=fhead: ★特征token直读头 (fembed→线性读出→PV通道, 绕过attention; 零init=起点严格等于基线模型)
+ARM=fraw: ★原生729维直读头 (Linear(NFEAT→H)读ft本体, 绕过fembed 512瓶颈; 零init残差, 只乘窗口sd不加mu)
+ARM=gza: ★全局z锚 — 锚的加法不再乘窗口sd_w(残差无窗口量纲); 修复: ×sd_w曾把线性可解目标变成被1/sdw随机放大的非线性目标
+ARM=csanc: ★交替闭式锚 — 初始闭式解+每1epoch对当前深度残差重解(岭回归式), SGD只训深度栈
+ARM=e1b: +E1b ~526维机理特征 (run3宽包, Mac 0.7385 同构)
+E1b特征总维数 525
+ARM=r5b: +run5b 新通道×6统计 (55ch宇宙增量)
+  新通道 13: ['2203_PT_1027.PV', '2203_TIC_1282.MV', '2203_TT_1176_AVG.PV', '2203_FT_1013.PV', '2203_PT_1016.PV', '2203_TT_1285.PV', '2203_LIC_1019A.PV', '2203_LT_1008.PV', '2203_PT_1028.PV', '2203_TIC_1014.PV', '2203_PT_1019.PV', '2203_PT_1017.PV', '2203_LIC_1019A.SV']
+特征 729 维 建好 14s
+device cuda
+EVAL回收模式: 跳过训练张量构建
+EVAL回收完成 21s (ckpt加载, 未训练)
+{"model": "iTransformer+C2特征token729维 (d512, lr0.0003, 仅PV, 窗归一, ARM=e1b+r5b+fhead+fraw+gza+csanc)", "note": "vs run7wnM 0.5636; C1核T̂=softplus可学习初值16.5(闭环=开环92.4/5.6)", "n": 20152, "mean_dy30_R2": 0.756068978274826, "delta_R2_h30": 0.6695079294299618, "dy30_MAE": 0.061807383100916116, "dy30_RMSE": 0.08394204281759624, "train_min": 22.0, "recovered": true}
+总耗时 22s
