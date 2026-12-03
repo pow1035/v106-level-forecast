@@ -1,0 +1,6 @@
+{
+ "tower_val": 0.7548,
+ "best_tower_hgb_val": 0.7397,
+ "best_delta": -0.0151,
+ "best_cfg": "lr0.03 leaves31"
+}

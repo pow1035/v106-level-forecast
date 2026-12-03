@@ -33,6 +33,7 @@ ND='/Users/c/Desktop/v106 new'; OUT=os.environ.get('OUTDIR',f'{ND}/v1切分/时�
 HOR=30; SMOKE=os.environ.get('SMOKE')=='1'; LOOK=int(os.environ.get('LOOK','120'))  # 12-02深夜参数化: 温度等慢变量或需长窗
 EVAL=os.environ.get('EVAL')=='1'  # 12-03 ckpt回收模式(12-02 23:44休眠事故补s2): 跳过训练, 直接load {OUT}/itrfeat_{TAG}.pt 后走与未中断run逐字相同的评测段; 权重完备在state_dict+特征管线确定性→评测逐位一致; 产物标 recovered:true (HANDOFF规则6披露)
 PROBE=os.environ.get('PROBE')=='1'  # 12-03 attention附加验收探针: load ckpt后在VAL锚前512个上取证(绝不碰test), 输出: 拓扑服从(mask外权重精确0)/活着(logits与跨样本std)/熵/行质量分布; hook内按模块自身权重重算attention并与模块输出互验(err≈0=重构忠实)
+EVALVAL=os.environ.get('EVALVAL')=='1'  # 12-03: ckpt→train+val 前向转储(HGB塔残差定价用; 只碰train/val, test单发不违; 与loopformer VALPRED同语义但双侧)
 LR=float(os.environ.get('LR','3e-4')); PAT=int(os.environ.get('PAT','6')); EPMAX=int(os.environ.get('EPMAX','40'))
 D_MODEL=int(os.environ.get('D_MODEL','512')); TAG=os.environ.get('TAG','feat1'); WD=float(os.environ.get('WD','1e-4'))
 EL=int(os.environ.get('EL','2')); DO=float(os.environ.get('DO','0.1')); SEED=int(os.environ.get('SEED','0'))
@@ -870,6 +871,14 @@ if PROBE:  # ★附加验收(只在VAL锚上, 不碰test): PVCAttn活着+拓扑�
     json.dump(_pr,open(f'{OUT}/itrfeat_{TAG}_探针.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
     print('PCATTN探针:',json.dumps(_pr,ensure_ascii=False),flush=True)
     import sys as _sys; _sys.exit(0)  # 探针模式到此为止, 不进test评测段
+if EVALVAL:  # ★塔残差定价弹药: ckpt→train+val 全量前向; test永不触碰
+    ovt=predict(AT,model,Ftr,1024)
+    ovv=predict(AV,model,Fva,1024)
+    np.savez_compressed(os.path.join(OUT,f'{TAG}_valpred.npz') if os.path.isabs(OUT) else f'{OUT}/itrfeat_{TAG}_valpred.npz',
+        predtr=(ovt[:,:,0]*sd+mu).astype(np.float32), anchors_tr=AT,
+        predva=(ovv[:,:,0]*sd+mu).astype(np.float32), anchors_va=AV)
+    print(f'EVALVAL: train {ovt.shape} + val {ovv.shape} 前向转储 → itrfeat_{TAG}_valpred.npz',flush=True)
+    import sys as _s3; _s3.exit(0)
 o=predict(A,model,Fte,1024)
 pred_lv=o[:,:,0]*sd+mu
 truth=np.stack([pv[i+1:i+1+HOR] for i in A]); y=pv[A]
