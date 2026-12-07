@@ -21,6 +21,8 @@ HQRY=int(os.environ.get('HQRY','0'))  # 逐horizon可学习查询+教师条件�
 # ★TOKMECH机制判决臂(12/07, 解剖解剖发现编码器Wq=Wk=0.0精确死→四臂因果证明, 预注册docs/audit/预注册_token机制判决_1207.md)
 UNIENC=int(os.environ.get('UNIENC','0'))   # 1=编码器注意力→固定等权平均(Wov·mean(lnx)广播; 读出端hattn保持学习)
 FTSPLIT=int(os.environ.get('FTSPLIT','0')) # 2=330维特征token拆成165+165两token(通道均衡, 无重复)
+DRVAUX=os.environ.get('DRVAUX')=='1'; DRVW=float(os.environ.get('DRVW','0.3'))  # ★驱动预测辅助头: 池化主干态→FT_1037未来30min z路径(预注册_驱动预测辅助头_1207.md)
+assert not (DRVAUX and os.environ.get('FLOOR')!='1'), 'DRVAUX钩子在floor路径, 需FLOOR=1'
 MERGE5=int(os.environ.get('MERGE5','0'))   # 1=5根变量窗口合并为1个600维token
 WDATT=os.environ.get('WDATT','0')=='1'     # 路由复活臂: 编码器注意力参数免weight decay(裁决"死重是否被衰减压死")
 TRAJ=os.environ.get('TRAJ','0')=='1'       # 轨迹臂: 每epoch记录注意力范数+val(天生无用vs先活后死)
@@ -192,6 +194,11 @@ def windows(alist):
     X,ok=make_w(alist)
     Y=np.stack([Z[i+1:i+1+HOR] for i in alist])
     return X,ok,Y.astype(np.float32)
+if DRVAUX:
+    _ftk='2203_FT_1037.PV'
+    _ftz=((f[_ftk].astype(np.float64)-st[_ftk]['mean'])/st[_ftk]['std'])
+    YDRV_TR=np.stack([_ftz[i+1:i+1+HOR] for i in AT]).astype(np.float32)
+    print(f'DRVAUX辅助目标: {_ftk}未来{HOR}min z路径, train {YDRV_TR.shape}',flush=True)
 import torch, torch.nn as nn
 torch.manual_seed(SEED); np.random.seed(SEED)
 DEV=os.environ.get('DEV','mps') if (not SMOKE and torch.backends.mps.is_available()) else 'cpu'
@@ -218,6 +225,8 @@ class ITF(nn.Module):
             self.fembed3=nn.ModuleList([nn.Linear(F//3,D) for _ in range(3)])  # 110×3连续通道块
         else:
             self.fembed=nn.Linear(F,D)
+        if DRVAUX:
+            self.drvhead=nn.Linear(D,HOR)   # 辅助头仅DRVAUX=1构造(DRVAUX=0时RNG流与正典逐字节同)
         self.ln=nn.LayerNorm(D); self.lnf=nn.LayerNorm(D)
         if phys:  # C1机理残差解耦头: 闭环核 T̂可学习(初值16.5=开环92.4/(1+K)), α可学习(初值1=init即机理基线)
             self.rawT=nn.Parameter(torch.tensor([16.5])); self.alpha=nn.Parameter(torch.tensor([1.0]))
@@ -299,6 +308,8 @@ class ITF(nn.Module):
                 o[:,:,0]=anchor_z[:,None]+tch[:,None]*wcum[None,:]+corr
             else:
                 o[:,:,0]=anchor_z[:,None]+tch[:,None]*wcum[None,:]+o[:,:,0]
+            if DRVAUX:
+                self._aux=self.drvhead(t.mean(1))   # 池化主干态→FT_1037未来30min z路径
             return o
         o=o*sd_[:,None,:]+mu_[:,None,:]                  # ★重接窗口z均值/方差=全局z空间(11/29破案修复,与IT冠军同语义)
         if self.phys:                                    # Δy_phys(h)=dev·(e^{-h/T̂}−1), 网络学残差 (dev与o同在全局z空间,语义合法)
@@ -333,7 +344,7 @@ if WDATT:  # 路由复活: 仅编码器注意力参数免WD, 其余保持正典
 else:
     opt=torch.optim.Adam(model.parameters(),lr=LR,weight_decay=WD)
 EPOCHS=1 if SMOKE else EPMAX; BS=256
-best=-1e9; bad=0; TRAJ_LOG=[]
+best=-1e9; bad=0; TRAJ_LOG=[]; tl_aux=0.0
 def val_score():
     o=predict(AV,model,Fva,TCH_VA,1024)
     plv=o[:,:,0]*sd+mu
@@ -343,7 +354,7 @@ def val_score():
     s=((b-b.mean())**2).sum()
     return float(1-((a-b)**2).sum()/s)
 for ep in range(EPOCHS):
-    te=time.time(); tl=0.0
+    te=time.time(); tl=0.0; tl_aux=0.0
     if CFA and ep%CFK==0:
         with torch.no_grad():  # 零floor前向→深残差→闭式重解→重绑定TCH三段(train残差拟合,无泄漏; qteach条件化自动吃新tch)
             _T0=np.zeros(len(AT),dtype=np.float32)
@@ -363,6 +374,10 @@ for ep in range(EPOCHS):
         Tb=torch.from_numpy(TCH_TR[sel]).to(DEV) if TCH_TR is not None else None
         E=model(X,M,Fb,Tb)-Y
         loss=E[:,:,0].pow(2).mean()
+        if DRVAUX:
+            Ydb=torch.from_numpy(YDRV_TR[sel]).to(DEV)
+            _al=(model._aux-Ydb).pow(2).mean()
+            loss=loss+DRVW*_al; tl_aux+=float(_al.detach())*len(sel)
         opt.zero_grad(); loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(),1.0)
         opt.step(); tl+=float(loss.detach())*len(sel)
@@ -374,7 +389,8 @@ for ep in range(EPOCHS):
         _ip=model.enc.layers[0].self_attn.in_proj_weight.detach()
         TRAJ_LOG.append({'ep':ep+1,'val':v,'Wq':float(_ip[:D_MODEL].norm()),'Wk':float(_ip[D_MODEL:2*D_MODEL].norm()),'Wv':float(_ip[2*D_MODEL:].norm()),'rdWq':float(model.hattn.in_proj_weight[:D_MODEL].detach().norm())})
         print(f"  [traj] Wq={TRAJ_LOG[-1]['Wq']:.3f} Wk={TRAJ_LOG[-1]['Wk']:.3f} rdWq={TRAJ_LOG[-1]['rdWq']:.3f}",flush=True)
-    print(f'ep{ep+1} train_mse {tl/len(AT):.4f} val_meanΔR2 {v:.4f}{mark} ({time.time()-te:.0f}s)',flush=True)
+    _auxmsg=f' aux_mse {tl_aux/len(AT):.4f}' if DRVAUX else ''
+    print(f'ep{ep+1} train_mse {tl/len(AT):.4f}{_auxmsg} val_meanΔR2 {v:.4f}{mark} ({time.time()-te:.0f}s)',flush=True)
     if bad>=PAT: print('早停',flush=True); break
 if TRAJ:
     json.dump(TRAJ_LOG,open(f'{OUT}/traj_{TAG}.json','w')); print(f'轨迹落盘 {OUT}/traj_{TAG}.json ({len(TRAJ_LOG)}ep)',flush=True)
@@ -390,7 +406,7 @@ pdl=pred_lv-y[:,None]; tdl=truth-y[:,None]
 mp,mt=pdl.mean(1),tdl.mean(1)
 r2mean=float(1-((mp-mt)**2).sum()/((mt-mt.mean())**2).sum())
 r2h30=float(1-((pdl[:,29]-tdl[:,29])**2).sum()/((tdl[:,29]-tdl[:,29].mean())**2).sum())
-mods=('R729r斜坡地板+' if FLOOR else '')+('HQRY逐horizon查询+教师条件化+' if HQRY>=1 else '')+('PATCHTOK_patch轴+' if PATCHTOK==1 else '')+('零初始化残差头+' if (FLOOR and HQRY==0) else '')+('C1机理残差头+' if PHYS else '')+('C2特征token' if FEAT else '')+(f'{NFEAT}维' if FEAT else '')+(f'+UNIENC均匀编码器' if UNIENC else '')+(f'+FTSPLIT165x2' if FTSPLIT==2 else '')+(f'+FTSPLIT110x3' if FTSPLIT==3 else '')+(f'+MERGE5变量窗合并' if MERGE5 else '')+(f'+NOENC去编码器' if NOENC else '')
+mods=('R729r斜坡地板+' if FLOOR else '')+('HQRY逐horizon查询+教师条件化+' if HQRY>=1 else '')+('PATCHTOK_patch轴+' if PATCHTOK==1 else '')+('零初始化残差头+' if (FLOOR and HQRY==0) else '')+('C1机理残差头+' if PHYS else '')+('C2特征token' if FEAT else '')+(f'{NFEAT}维' if FEAT else '')+(f'+UNIENC均匀编码器' if UNIENC else '')+(f'+FTSPLIT165x2' if FTSPLIT==2 else '')+(f'+FTSPLIT110x3' if FTSPLIT==3 else '')+(f'+MERGE5变量窗合并' if MERGE5 else '')+(f'+NOENC去编码器' if NOENC else '')+(f'+DRVAUX驱动辅助头(λ={DRVW})' if DRVAUX else '')
 mods=mods.rstrip('+') if mods else '纯冠军架构'
 res={'model':f'iTransformer+{mods} (d{D_MODEL}, lr{LR}, 仅PV, 窗归一)','note':'vs run7wnM 0.5636; C1核T̂=softplus可学习初值16.5(闭环=开环92.4/5.6)','n':len(A),
  'mean_dy30_R2':r2mean,'delta_R2_h30':r2h30,'dy30_MAE':float(np.abs(mp-mt).mean()),'dy30_RMSE':float(np.sqrt(((mp-mt)**2).mean())),
