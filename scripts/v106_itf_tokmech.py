@@ -27,6 +27,7 @@ EMAW=os.environ.get('EMAW')=='1'; EMAD=float(os.environ.get('EMAD','0.999'))  # 
 NOISEJ=os.environ.get('NOISEJ')=='1'; NOISES=float(os.environ.get('NOISES','0.05'))  # ★输入噪声增广σ(z单位,仅train,预注册同文档臂G)
 assert not (EMAW and NOISEJ), 'EMA与NOISEJ为独立臂, 不组合'
 VALONLY=os.environ.get('VALONLY')=='1'  # 臂F前置: 只做val前向存向量, 不训练不读test
+BAGSEED=os.environ.get('BAGSEED','')  # 臂K: 训练锚bootstrap重采样(空=off; 预注册_真正改善三杠杆_1207.md臂K)
 MERGE5=int(os.environ.get('MERGE5','0'))   # 1=5根变量窗口合并为1个600维token
 WDATT=os.environ.get('WDATT','0')=='1'     # 路由复活臂: 编码器注意力参数免weight decay(裁决"死重是否被衰减压死")
 TRAJ=os.environ.get('TRAJ','0')=='1'       # 轨迹臂: 每epoch记录注意力范数+val(天生无用vs先活后死)
@@ -329,6 +330,11 @@ def predict(alist,model,Fm,tch=None,bs=1024):
             Tt=torch.from_numpy(tch[k:k+bs]).to(DEV) if tch is not None else None
             out.append(model(torch.from_numpy(X).to(DEV),torch.from_numpy(ok).to(DEV),torch.from_numpy(Fm[k:k+bs]).to(DEV),Tt).cpu().numpy())
     return np.concatenate(out)
+if BAGSEED!='':   # 臂K: bootstrap训练锚(特征z-score与教师统计已定, 仅重采样训练行; val/test不动)
+    _bg=np.random.default_rng(int(BAGSEED)); _bi=_bg.choice(len(AT),len(AT),replace=True)
+    ATb=AT[_bi]; Ftr=Ftr[_bi]; TCH_TR=TCH_TR[_bi] if TCH_TR is not None else None
+    print(f'BAGSEED={BAGSEED}: 训练锚bootstrap {len(AT)}行(唯一{len(set(_bi.tolist()))})',flush=True)
+    AT=ATb
 XT,MT,YT=windows(AT); XV,MV,YV=windows(AV)
 print(f'张量 train {XT.shape} 建好 {time.time()-t0:.0f}s',flush=True)
 CFA=int(os.environ.get('CFA','0'))  # ★交替闭式锚(机制创新骑SOTA): 每CFK轮对当前深残差闭式重解ridge729→更新地板tch; 正典原版=一次性拟合永久冻结
