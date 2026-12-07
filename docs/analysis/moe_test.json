@@ -1,0 +1,14 @@
+{
+ "test": {
+  "single_spike_mae": 0.1276657741676436,
+  "moe_spike_mae": 0.12450043544057884,
+  "single_r2": 0.7723935820802227,
+  "moe_r2": 0.7566450300100674,
+  "alive_line_spike": 0.1213,
+  "alive_line_r2": 0.76,
+  "alive": false
+ },
+ "g_test_mean_spike": 0.680104055298636,
+ "g_test_mean_flat": 0.07750507529559687,
+ "n_test_spikes": 2016
+}

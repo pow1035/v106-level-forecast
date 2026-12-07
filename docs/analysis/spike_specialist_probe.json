@@ -1,0 +1,43 @@
+{
+ "base_v2_spike_mae": 0.10028136018824066,
+ "new36_spikes_ridge": {
+  "specialist_mae": 0.2799192594480542,
+  "blend_w": 0.0,
+  "blend_mae": 0.10028136018824066
+ },
+ "new36_spikes_hgb": {
+  "specialist_mae": 0.2621666479710284,
+  "blend_w": 0.0,
+  "blend_mae": 0.10028136018824066
+ },
+ "new36_all_ridge": {
+  "specialist_mae": 0.28554677184014565,
+  "blend_w": 0.0,
+  "blend_mae": 0.10028136018824066
+ },
+ "new36_all_hgb": {
+  "specialist_mae": 0.2847129596524038,
+  "blend_w": 0.0,
+  "blend_mae": 0.10028136018824066
+ },
+ "new36+pred_spikes_ridge": {
+  "specialist_mae": 0.11795661068436623,
+  "blend_w": 0.95,
+  "blend_mae": 0.10021166867908633
+ },
+ "new36+pred_spikes_hgb": {
+  "specialist_mae": 0.072779749908378,
+  "blend_w": 0.1,
+  "blend_mae": 0.07226339728423592
+ },
+ "new36+pred_all_ridge": {
+  "specialist_mae": 0.10558027401339154,
+  "blend_w": 0.0,
+  "blend_mae": 0.10028136018824066
+ },
+ "new36+pred_all_hgb": {
+  "specialist_mae": 0.11494135760981325,
+  "blend_w": 0.95,
+  "blend_mae": 0.10021797456580644
+ }
+}
