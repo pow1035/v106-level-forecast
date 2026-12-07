@@ -23,6 +23,10 @@ UNIENC=int(os.environ.get('UNIENC','0'))   # 1=编码器注意力→固定等权
 FTSPLIT=int(os.environ.get('FTSPLIT','0')) # 2=330维特征token拆成165+165两token(通道均衡, 无重复)
 DRVAUX=os.environ.get('DRVAUX')=='1'; DRVW=float(os.environ.get('DRVW','0.3'))  # ★驱动预测辅助头: 池化主干态→FT_1037未来30min z路径(预注册_驱动预测辅助头_1207.md)
 assert not (DRVAUX and os.environ.get('FLOOR')!='1'), 'DRVAUX钩子在floor路径, 需FLOOR=1'
+EMAW=os.environ.get('EMAW')=='1'; EMAD=float(os.environ.get('EMAD','0.999'))  # ★EMA权重平均(预注册_真正改善三杠杆_1207.md臂E)
+NOISEJ=os.environ.get('NOISEJ')=='1'; NOISES=float(os.environ.get('NOISES','0.05'))  # ★输入噪声增广σ(z单位,仅train,预注册同文档臂G)
+assert not (EMAW and NOISEJ), 'EMA与NOISEJ为独立臂, 不组合'
+VALONLY=os.environ.get('VALONLY')=='1'  # 臂F前置: 只做val前向存向量, 不训练不读test
 MERGE5=int(os.environ.get('MERGE5','0'))   # 1=5根变量窗口合并为1个600维token
 WDATT=os.environ.get('WDATT','0')=='1'     # 路由复活臂: 编码器注意力参数免weight decay(裁决"死重是否被衰减压死")
 TRAJ=os.environ.get('TRAJ','0')=='1'       # 轨迹臂: 每epoch记录注意力范数+val(天生无用vs先活后死)
@@ -336,6 +340,17 @@ if CFA:
     _G=F7tr.T@F7tr + CFAA*np.eye(F7tr.shape[1]); _Ginv=np.linalg.inv(_G)
     print(f'CFA交替闭式锚: 729基座 alpha={CFAA} Ginv已缓存 ({time.time()-t0:.0f}s)',flush=True)
 model=ITF((1 if MERGE5 else len(CH)),LOOK,HOR,NFEAT,D=D_MODEL,EL=EL,DO=DO,phys=PHYS,useF=FEAT,floor=FLOOR).to(DEV)
+if VALONLY:   # 臂F前置: 同variant env重建类→load ckpt→val前向存mp向量; 零训练零test
+    model.load_state_dict(torch.load(f'{OUT}/itrfeat_{TAG}.pt',map_location=DEV))
+    model.eval()
+    _o=predict(AV,model,Fva,TCH_VA,1024)
+    _plv=_o[:,:,0]*sd+mu
+    _yv=pv[AV]; _tv=np.stack([pv[i+1:i+1+HOR] for i in AV])
+    _mpv=(_plv-_yv[:,None]).mean(1); _mtv=(_tv-_yv[:,None]).mean(1)
+    _vval=float(1-((_mpv-_mtv)**2).sum()/((_mtv-_mtv.mean())**2).sum())
+    np.savez(f'{OUT}/valpred_{TAG}.npz',mp=_mpv,anchors=AV,val_r2=_vval)
+    print(f'VALONLY {TAG}: val mean_dy30_R2={_vval:.4f} -> valpred_{TAG}.npz',flush=True)
+    raise SystemExit(0)
 if WDATT:  # 路由复活: 仅编码器注意力参数免WD, 其余保持正典
     _att=set()
     for _l in range(EL): _att |= {id(p) for p in model.enc.layers[_l].self_attn.parameters()}
@@ -345,6 +360,9 @@ else:
     opt=torch.optim.Adam(model.parameters(),lr=LR,weight_decay=WD)
 EPOCHS=1 if SMOKE else EPMAX; BS=256
 best=-1e9; bad=0; TRAJ_LOG=[]; tl_aux=0.0
+if EMAW:
+    ema_params=[p.detach().clone() for p in model.parameters()]
+    print(f'EMA跟踪启动 decay={EMAD}',flush=True)
 def val_score():
     o=predict(AV,model,Fva,TCH_VA,1024)
     plv=o[:,:,0]*sd+mu
@@ -371,6 +389,8 @@ for ep in range(EPOCHS):
         sel=perm[k:k+BS]
         X=torch.from_numpy(XT[sel]).to(DEV); Y=torch.from_numpy(YT[sel]).to(DEV)
         M=torch.from_numpy(MT[sel]).to(DEV); Fb=torch.from_numpy(Ftr[sel]).to(DEV)
+        if NOISEJ:   # 输入噪声增广: 仅train batch, 掩码内(z单位σ)
+            X=X+NOISES*torch.randn_like(X)*M.unsqueeze(-1)
         Tb=torch.from_numpy(TCH_TR[sel]).to(DEV) if TCH_TR is not None else None
         E=model(X,M,Fb,Tb)-Y
         loss=E[:,:,0].pow(2).mean()
@@ -381,6 +401,10 @@ for ep in range(EPOCHS):
         opt.zero_grad(); loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(),1.0)
         opt.step(); tl+=float(loss.detach())*len(sel)
+        if EMAW:
+            with torch.no_grad():
+                for p,em in zip(model.parameters(),ema_params):
+                    em.mul_(EMAD).add_(p, alpha=1.0-EMAD)
     v=val_score()
     mark=''
     if v>best: best=v; bad=0; torch.save(model.state_dict(),f'{OUT}/itrfeat_{TAG}.pt'); mark=' ★'
@@ -392,6 +416,20 @@ for ep in range(EPOCHS):
     _auxmsg=f' aux_mse {tl_aux/len(AT):.4f}' if DRVAUX else ''
     print(f'ep{ep+1} train_mse {tl/len(AT):.4f}{_auxmsg} val_meanΔR2 {v:.4f}{mark} ({time.time()-te:.0f}s)',flush=True)
     if bad>=PAT: print('早停',flush=True); break
+if EMAW and not SMOKE:
+    # val选优{best-ckpt, EMA}: 优者存为ckpt(选型只用val, 预注册臂E)
+    model.load_state_dict(torch.load(f'{OUT}/itrfeat_{TAG}.pt',map_location=DEV))
+    _vbest=val_score()
+    with torch.no_grad():
+        for p,em in zip(model.parameters(),ema_params): p.copy_(em)
+    _vema=val_score()
+    print(f'EMA选优: best-ckpt val {_vbest:.4f} vs EMA val {_vema:.4f}',flush=True)
+    if _vema>_vbest:
+        torch.save(model.state_dict(),f'{OUT}/itrfeat_{TAG}.pt'); best=_vema
+        print(f'EMA胜出并已存为ckpt best={best:.4f}',flush=True)
+    else:
+        model.load_state_dict(torch.load(f'{OUT}/itrfeat_{TAG}.pt',map_location=DEV))
+        print('best-ckpt胜出, EMA弃用',flush=True)
 if TRAJ:
     json.dump(TRAJ_LOG,open(f'{OUT}/traj_{TAG}.json','w')); print(f'轨迹落盘 {OUT}/traj_{TAG}.json ({len(TRAJ_LOG)}ep)',flush=True)
     if NOTEST: print('NOTEST=1: 轨迹臂到此为止, 不进门不读test',flush=True); raise SystemExit(0)
@@ -406,7 +444,7 @@ pdl=pred_lv-y[:,None]; tdl=truth-y[:,None]
 mp,mt=pdl.mean(1),tdl.mean(1)
 r2mean=float(1-((mp-mt)**2).sum()/((mt-mt.mean())**2).sum())
 r2h30=float(1-((pdl[:,29]-tdl[:,29])**2).sum()/((tdl[:,29]-tdl[:,29].mean())**2).sum())
-mods=('R729r斜坡地板+' if FLOOR else '')+('HQRY逐horizon查询+教师条件化+' if HQRY>=1 else '')+('PATCHTOK_patch轴+' if PATCHTOK==1 else '')+('零初始化残差头+' if (FLOOR and HQRY==0) else '')+('C1机理残差头+' if PHYS else '')+('C2特征token' if FEAT else '')+(f'{NFEAT}维' if FEAT else '')+(f'+UNIENC均匀编码器' if UNIENC else '')+(f'+FTSPLIT165x2' if FTSPLIT==2 else '')+(f'+FTSPLIT110x3' if FTSPLIT==3 else '')+(f'+MERGE5变量窗合并' if MERGE5 else '')+(f'+NOENC去编码器' if NOENC else '')+(f'+DRVAUX驱动辅助头(λ={DRVW})' if DRVAUX else '')
+mods=('R729r斜坡地板+' if FLOOR else '')+('HQRY逐horizon查询+教师条件化+' if HQRY>=1 else '')+('PATCHTOK_patch轴+' if PATCHTOK==1 else '')+('零初始化残差头+' if (FLOOR and HQRY==0) else '')+('C1机理残差头+' if PHYS else '')+('C2特征token' if FEAT else '')+(f'{NFEAT}维' if FEAT else '')+(f'+UNIENC均匀编码器' if UNIENC else '')+(f'+FTSPLIT165x2' if FTSPLIT==2 else '')+(f'+FTSPLIT110x3' if FTSPLIT==3 else '')+(f'+MERGE5变量窗合并' if MERGE5 else '')+(f'+NOENC去编码器' if NOENC else '')+(f'+DRVAUX驱动辅助头(λ={DRVW})' if DRVAUX else '')+(f'+EMA权重平均(d={EMAD})' if EMAW else '')+(f'+NOISEJ噪声增广(σ={NOISES})' if NOISEJ else '')
 mods=mods.rstrip('+') if mods else '纯冠军架构'
 res={'model':f'iTransformer+{mods} (d{D_MODEL}, lr{LR}, 仅PV, 窗归一)','note':'vs run7wnM 0.5636; C1核T̂=softplus可学习初值16.5(闭环=开环92.4/5.6)','n':len(A),
  'mean_dy30_R2':r2mean,'delta_R2_h30':r2h30,'dy30_MAE':float(np.abs(mp-mt).mean()),'dy30_RMSE':float(np.sqrt(((mp-mt)**2).mean())),
