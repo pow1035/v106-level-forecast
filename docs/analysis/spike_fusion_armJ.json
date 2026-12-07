@@ -1,0 +1,13 @@
+{
+ "weights": {
+  "itfhq_s2": 0.5624948754135914,
+  "itftoknosv_s1": 0.2772590286138555,
+  "itfhq_d768_s1": 0.16024609597255285
+ },
+ "test_spike_mae": 0.12222187964802658,
+ "test_single_spike_mae": 0.1276657741676436,
+ "alive_line": 0.1213,
+ "alive": false,
+ "test_r2": 0.7716502849610183,
+ "val_spike_mae_opt": 0.09642324942833902
+}
